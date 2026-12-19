@@ -1,0 +1,227 @@
+{
+  "chain": ["metal", "wood", "earth", "water", "fire", "metal"],
+  "chainText": "金 → 木 → 土 → 水 → 火 → 金",
+  "multipliers": {
+    "counter": 1.25,
+    "countered": 0.8,
+    "neutral": 1.0
+  },
+  "invertFlag": "flags.invertFiveElements",
+  "invertRule": "R15：周常「五行克制反转」（7.2 C5）共用 flags.invertFiveElements，反转后克制 ×0.8、被克 ×1.25，同步作用于生成端五行混编约束与战斗端克制判定",
+  "attachRules": {
+    "phase": "ON_STATUS_ATTACH",
+    "afterHitAndDodge": true,
+    "beforeDamage": true,
+    "probability": "技能触发率（默认 100%）+ 施法者状态命中% − 目标状态抵抗%",
+    "clampMin": 0.05,
+    "clampMax": 0.95,
+    "rngStream": "RNG_AFFIX",
+    "transformCountsAsAttach": true,
+    "artifactControlAutoSucceed": true,
+    "transformStackCapped": "状态转化已达 100% 时不再提升，但仍受目标状态抵抗降低",
+    "desc": "状态附着判定在命中／闪避之后、伤害计算之前，概率钳制 5%–95%；状态转化视为附着；法宝控制固定成功。"
+  },
+  "reactionRules": {
+    "phase": "ON_ELEMENT_REACTION",
+    "afterStatusAttach": true,
+    "beforeFreezeConvert": true,
+    "r4Order": ["metal", "water", "wood", "fire", "earth"],
+    "orderText": "R4 唯一生效口径：多反应按 金→水→木→火→土 固定顺序判定（覆盖 4.5 金→木→水→火→土）",
+    "maxPerTargetPerTurn": 1,
+    "needStacks": {
+      "armorBreak": 2,
+      "vinePoison": 2,
+      "frost": 2,
+      "burn": 1,
+      "rockPress": 1
+    },
+    "layerRule": "need(s)=1（灼烧／岩压，不可叠层状态、存在即为 1 层），其余 need(s)=2；L(s)：灼烧／岩压为存在性 1，裂甲／藤毒／寒霜为实际层数",
+    "comboCondition": "可反应(a,b) = 元素(a)≠元素(b) ∧ L(a)≥need(a) ∧ L(b)≥need(b) ∧ 组合∈reactions.json 十项",
+    "cost": {
+      "hero": { "mp": 15 },
+      "pet": { "spirit": 1 }
+    },
+    "interactivePrompt": "带附加技能指向可反应单位时提示是否额外消耗（人物 15 MP、灵宠 1 灵力）触发",
+    "excludedConceptExamples": ["烈焰毒", "冰裂", "爆盾"],
+    "cooldownCoexists": true,
+    "cooldownRule": "R10：B.1 道韵自动触发冷却约束来源，4.5／R4 每目标每回合最多 1 次反应约束目标，二者并存",
+    "reactionDamageRp": false,
+    "desc": "元素反应判定在状态附着后、冰封转化掷骰前；每目标每回合最多 1 次反应；多反应按 R4 金→水→木→火→土；反应伤害不单独产受击 RP；三条概念示例反应不生效。"
+  },
+  "reflectRules": {
+    "maxDepth": 2,
+    "secondLayerChanceAndMultiplier": 0.5,
+    "mark": "isReflect=true",
+    "rngStream": "RNG_REFLECT",
+    "reflectableAbnormalities": ["armorBreak", "vinePoison", "frost", "burn", "rockPress"],
+    "controlCannotAttach": ["stun", "freeze", "confusion", "taunt"],
+    "attachStacks": 1,
+    "chainOrder": ["反噬伤害", "附着", "反应判定", "反应结算", "冰封转化掷骰", "二次反噬"],
+    "noArtifactTrigger": true,
+    "desc": "反噬链统一标记 isReflect=true，最大深度 2，第 2 层概率与倍率减半、附着触发概率同步减半；仅五行异常可连锁且附着固定 1 层并受原层数上限约束，控制类不可由反噬附着；反噬伤害不触发法宝。"
+  },
+  "hooks": [
+    {
+      "hook": "CALC_DAMAGE",
+      "when": { "expr": "flag('invertFiveElements') == 0" },
+      "oncePer": "turn",
+      "priorityClass": "DAMAGE_MOD",
+      "ops": [
+        { "op": "MOD_STAT", "stat": "elementMultiplier", "counter": 1.25, "countered": 0.8, "neutral": 1.0, "desc": "五行克制 ×1.25、被克 ×0.8、无关 ×1.0" }
+      ]
+    },
+    {
+      "hook": "CALC_DAMAGE",
+      "when": { "expr": "flag('invertFiveElements') >= 1" },
+      "oncePer": "turn",
+      "priorityClass": "DAMAGE_MOD",
+      "ops": [
+        { "op": "MOD_STAT", "stat": "elementMultiplier", "counter": 0.8, "countered": 1.25, "neutral": 1.0, "desc": "R15 反转：五行克制 ×0.8、被克 ×1.25、无关 ×1.0" }
+      ]
+    },
+    {
+      "hook": "ON_ELEMENT_REACTION",
+      "when": { "expr": "flag('invertFiveElements') == 0" },
+      "oncePer": "targetTurn",
+      "priorityClass": "OTHER",
+      "ops": [
+        { "op": "EMIT_EVENT", "event": "REACTION_LIMIT", "maxPerTargetPerTurn": 1, "order": "metal>water>wood>fire>earth", "desc": "每目标每回合最多 1 次反应，多反应按 R4 金→水→木→火→土" }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "metal",
+      "name": "金",
+      "beats": ["wood"],
+      "beatenBy": ["fire"],
+      "counter": 1.25,
+      "countered": 0.8,
+      "neutral": 1.0,
+      "attachStatus": "armorBreak",
+      "attachStatusName": "裂甲",
+      "desc": "金克木（×1.25）、被火克（×0.8）；异常附着为裂甲（每层双防 −10%，上限 3 层）。",
+      "hooks": [
+        {
+          "hook": "CALC_DAMAGE",
+          "when": { "expr": "flag('invertFiveElements') == 0" },
+          "oncePer": "turn",
+          "priorityClass": "DAMAGE_MOD",
+          "ops": [
+            { "op": "MOD_STAT", "stat": "elementMultiplier", "vsElement": "wood", "value": 1.25, "desc": "金克木 ×1.25" },
+            { "op": "MOD_STAT", "stat": "elementMultiplier", "vsElement": "fire", "value": 0.8, "desc": "金被火克 ×0.8" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "water",
+      "name": "水",
+      "beats": ["fire"],
+      "beatenBy": ["earth"],
+      "counter": 1.25,
+      "countered": 0.8,
+      "neutral": 1.0,
+      "attachStatus": "frost",
+      "attachStatusName": "寒霜",
+      "desc": "水克火（×1.25）、被土克（×0.8）；异常附着为寒霜（每层速度 −8%，上限 3 层，≥2 层 65% 转冰封）。",
+      "hooks": [
+        {
+          "hook": "CALC_DAMAGE",
+          "when": { "expr": "flag('invertFiveElements') == 0" },
+          "oncePer": "turn",
+          "priorityClass": "DAMAGE_MOD",
+          "ops": [
+            { "op": "MOD_STAT", "stat": "elementMultiplier", "vsElement": "fire", "value": 1.25, "desc": "水克火 ×1.25" },
+            { "op": "MOD_STAT", "stat": "elementMultiplier", "vsElement": "earth", "value": 0.8, "desc": "水被土克 ×0.8" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wood",
+      "name": "木",
+      "beats": ["earth"],
+      "beatenBy": ["metal"],
+      "counter": 1.25,
+      "countered": 0.8,
+      "neutral": 1.0,
+      "attachStatus": "vinePoison",
+      "attachStatusName": "藤毒",
+      "desc": "木克土（×1.25）、被金克（×0.8）；异常附着为藤毒（每层每回合最大气血 8% 法伤，每层独立 3 回合，上限 3 层）。",
+      "hooks": [
+        {
+          "hook": "CALC_DAMAGE",
+          "when": { "expr": "flag('invertFiveElements') == 0" },
+          "oncePer": "turn",
+          "priorityClass": "DAMAGE_MOD",
+          "ops": [
+            { "op": "MOD_STAT", "stat": "elementMultiplier", "vsElement": "earth", "value": 1.25, "desc": "木克土 ×1.25" },
+            { "op": "MOD_STAT", "stat": "elementMultiplier", "vsElement": "metal", "value": 0.8, "desc": "木被金克 ×0.8" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fire",
+      "name": "火",
+      "beats": ["metal"],
+      "beatenBy": ["water"],
+      "counter": 1.25,
+      "countered": 0.8,
+      "neutral": 1.0,
+      "attachStatus": "burn",
+      "attachStatusName": "灼烧",
+      "desc": "火克金（×1.25）、被水克（×0.8）；异常附着为灼烧（每回合最大气血 8% 物伤，3 回合可刷新，受暴击直伤 +20%）。",
+      "hooks": [
+        {
+          "hook": "CALC_DAMAGE",
+          "when": { "expr": "flag('invertFiveElements') == 0" },
+          "oncePer": "turn",
+          "priorityClass": "DAMAGE_MOD",
+          "ops": [
+            { "op": "MOD_STAT", "stat": "elementMultiplier", "vsElement": "metal", "value": 1.25, "desc": "火克金 ×1.25" },
+            { "op": "MOD_STAT", "stat": "elementMultiplier", "vsElement": "water", "value": 0.8, "desc": "火被水克 ×0.8" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "earth",
+      "name": "土",
+      "beats": ["water"],
+      "beatenBy": ["wood"],
+      "counter": 1.25,
+      "countered": 0.8,
+      "neutral": 1.0,
+      "attachStatus": "rockPress",
+      "attachStatusName": "岩压",
+      "desc": "土克水（×1.25）、被木克（×0.8）；异常附着为岩压（伤害 −15%，2 回合可刷新）。",
+      "hooks": [
+        {
+          "hook": "CALC_DAMAGE",
+          "when": { "expr": "flag('invertFiveElements') == 0" },
+          "oncePer": "turn",
+          "priorityClass": "DAMAGE_MOD",
+          "ops": [
+            { "op": "MOD_STAT", "stat": "elementMultiplier", "vsElement": "water", "value": 1.25, "desc": "土克水 ×1.25" },
+            { "op": "MOD_STAT", "stat": "elementMultiplier", "vsElement": "wood", "value": 0.8, "desc": "土被木克 ×0.8" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "none",
+      "name": "无",
+      "beats": [],
+      "beatenBy": [],
+      "counter": 1.0,
+      "countered": 1.0,
+      "neutral": 1.0,
+      "attachStatus": null,
+      "attachStatusName": null,
+      "desc": "无五行属性：不参与相克链，五行修正恒为 ×1.0，无对应五行异常附着。",
+      "hooks": []
+    }
+  ]
+}

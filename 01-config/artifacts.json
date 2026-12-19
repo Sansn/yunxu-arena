@@ -1,0 +1,431 @@
+[
+  {
+    "id": "butianyu",
+    "name": "补天玉",
+    "trigger": "最后站立人物倒地时，在全灭判负前触发；倒地结算 → 补天玉检查 → 全灭判负",
+    "limits": {
+      "perBattle": 1,
+      "perRound": null,
+      "heroOnly": true,
+      "petApplicable": false,
+      "reviveHpRatio": 0.2,
+      "regenTurns": 3,
+      "regenPerTurnRatio": 0.1,
+      "preventsWipe": true,
+      "desc": "每场 1 次；仅人物可用（灵宠不适用补天玉）；扶起至 20% 气血 + 3 回合每回合回 10%；最后站立人物倒地时可阻止全灭判负"
+    },
+    "score": {
+      "formula": "S = Σattr×1.0 + V_effect + Σk_j + R_base",
+      "rBase": {
+        "fan": 0,
+        "liang": 5,
+        "zhen": 12,
+        "ji": 22,
+        "xian": 35
+      },
+      "kRule": "主动交互 −3、每场 1 次 −2、CD −1/回合",
+      "kModifiers": {
+        "activeInteraction": 0,
+        "perBattleOnce": -2,
+        "cooldownPerTurn": 0
+      },
+      "vEffect": 40,
+      "vEffectDesc": "补天玉(扶起+阻止判负)40",
+      "zhenBaseline": 50,
+      "xianBonus": 23,
+      "desc": "评分公式 S = Σattr×1.0 + V_effect + Σk_j + R_base；R_base 凡/良/珍/极/仙 = 0/5/12/22/35；修正 k：主动交互 −3、每场 1 次 −2、CD −1/回合；V_effect 补天玉(扶起+阻止判负)40；珍品基准分值 50；仙品同款 +23"
+    },
+    "desc": "人物倒地扶起至 20% 气血 + 3 回合每回合回 10%，每场 1 次；最后站立人物倒地时可在全灭判负前触发阻止判负。严格顺序：倒地结算 → 补天玉检查 → 全灭判负；灵宠不适用补天玉（R13）。评分 S = Σattr×1.0 + V_effect + Σk_j + R_base，V_effect=40，每场 1 次 k=−2，珍品基准 50，仙品同款 +23。",
+    "hooks": [
+      {
+        "hook": "ON_DOWNED",
+        "when": {
+          "expr": "flag('lastStandingHero') >= 1"
+        },
+        "oncePer": "battle",
+        "priorityClass": "DEFENSE_IMMUNE",
+        "ops": [
+          {
+            "op": "REVIVE",
+            "hpRatio": 0.2,
+            "clearNegativeHp": true,
+            "desc": "将倒地人物扶起至 20% 气血，清除负血并脱离倒地"
+          },
+          {
+            "op": "SET_FLAG",
+            "key": "butianyuRegenTurns",
+            "value": 3,
+            "desc": "标记 3 回合每回合回复 10% 气血"
+          }
+        ],
+        "desc": "补天玉触发：最后站立人物倒地时扶起至 20% 气血并清除负血"
+      },
+      {
+        "hook": "ON_TURN_END",
+        "when": {
+          "expr": "flag('butianyuRegenTurns') >= 1"
+        },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "HEAL",
+            "basis": "selfMaxHp",
+            "ratio": 0.1,
+            "desc": "每回合回复 10% 最大气血，持续 3 回合"
+          }
+        ],
+        "desc": "补天玉后续回复：3 回合每回合回 10% 气血"
+      },
+      {
+        "hook": "CHECK_WIN",
+        "when": {
+          "expr": "flag('butianyuTriggered') >= 1"
+        },
+        "oncePer": "battle",
+        "priorityClass": "DEFENSE_IMMUNE",
+        "ops": [
+          {
+            "op": "EMIT_EVENT",
+            "type": "REVIVE",
+            "desc": "补天玉在倒地结算后、全灭判负前触发，阻止判负"
+          }
+        ],
+        "desc": "补天玉阻止判负（R13 判定顺序：倒地结算 → 补天玉检查 → 全灭判负）"
+      }
+    ]
+  },
+  {
+    "id": "leiyingu",
+    "name": "雷音鼓",
+    "trigger": "每 3 回合开始时触发回合级法宝",
+    "limits": {
+      "perBattle": null,
+      "perRound": 1,
+      "everyNRounds": 3,
+      "cooldownTurns": 0,
+      "targetScope": "enemyAll",
+      "multiplier": 0.6,
+      "attackStat": "atkMag",
+      "desc": "每 3 回合敌方全体 60% 法攻伤害；每回合各限 1 次，无每场次数上限"
+    },
+    "score": {
+      "formula": "S = Σattr×1.0 + V_effect + Σk_j + R_base",
+      "rBase": {
+        "fan": 0,
+        "liang": 5,
+        "zhen": 12,
+        "ji": 22,
+        "xian": 35
+      },
+      "kRule": "主动交互 −3、每场 1 次 −2、CD −1/回合",
+      "kModifiers": {
+        "activeInteraction": 0,
+        "perBattleOnce": 0,
+        "cooldownPerTurn": 0
+      },
+      "vEffect": 28,
+      "vEffectDesc": "雷音鼓(全体周期伤害)28",
+      "zhenBaseline": 40,
+      "xianBonus": 23,
+      "desc": "评分公式 S = Σattr×1.0 + V_effect + Σk_j + R_base；R_base 凡/良/珍/极/仙 = 0/5/12/22/35；修正 k：主动交互 −3、每场 1 次 −2、CD −1/回合；V_effect 雷音鼓(全体周期伤害)28；珍品基准分值 40；仙品同款 +23"
+    },
+    "desc": "默认被动触发不占回合：每 3 回合敌方全体 60% 法攻伤害（回合开始触发回合级法宝）。评分 S = Σattr×1.0 + V_effect + Σk_j + R_base，V_effect=28，珍品基准 40，仙品同款 +23。",
+    "hooks": [
+      {
+        "hook": "ON_ROUND_START",
+        "when": {
+          "expr": "state.round > 0 && (state.round % 3) == 0"
+        },
+        "oncePer": "round",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "DAMAGE",
+            "targetScope": "enemyAll",
+            "multiplier": 0.6,
+            "attackStat": "atkMag",
+            "desc": "对敌方全体造成 60% 法攻伤害"
+          }
+        ],
+        "desc": "每 3 回合开始时对敌方全体造成 60% 法攻伤害"
+      }
+    ]
+  },
+  {
+    "id": "lihuojing",
+    "name": "离火镜",
+    "trigger": "受击（命中成立）时 30% 概率反弹 50% 伤害；护盾吸收后仍反弹",
+    "limits": {
+      "perBattle": null,
+      "perRound": null,
+      "chance": 0.3,
+      "reflectRatio": 0.5,
+      "reflectMaxDepth": 2,
+      "desc": "受击 30% 反弹 50%；反弹以「受击」（命中成立）触发，护盾吸收后仍反弹；反噬深度 ≤2、反噬伤害不触发法宝、控制类不可由反噬附着"
+    },
+    "score": {
+      "formula": "S = Σattr×1.0 + V_effect + Σk_j + R_base",
+      "rBase": {
+        "fan": 0,
+        "liang": 5,
+        "zhen": 12,
+        "ji": 22,
+        "xian": 35
+      },
+      "kRule": "主动交互 −3、每场 1 次 −2、CD −1/回合",
+      "kModifiers": {
+        "activeInteraction": 0,
+        "perBattleOnce": 0,
+        "cooldownPerTurn": 0
+      },
+      "vEffect": 18,
+      "vEffectDesc": "离火镜(受击反弹)18",
+      "zhenBaseline": 30,
+      "xianBonus": 23,
+      "desc": "评分公式 S = Σattr×1.0 + V_effect + Σk_j + R_base；R_base 凡/良/珍/极/仙 = 0/5/12/22/35；修正 k：主动交互 −3、每场 1 次 −2、CD −1/回合；V_effect 离火镜(受击反弹)18；珍品基准分值 30；仙品同款 +23"
+    },
+    "desc": "默认被动触发不占回合：受击 30% 反弹 50% 伤害；按 4.3 反噬链结算（深度 ≤2，第 2 层概率与倍率减半，反噬伤害不触发法宝，控制类不可由反噬附着）。评分 S = Σattr×1.0 + V_effect + Σk_j + R_base，V_effect=18，珍品基准 30，仙品同款 +23。",
+    "hooks": [
+      {
+        "hook": "PRE_DAMAGE",
+        "when": {
+          "expr": "true"
+        },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "REFLECT",
+            "chance": 0.3,
+            "ratio": 0.5,
+            "reflectMaxDepth": 2,
+            "desc": "受击 30% 概率反弹 50% 伤害（反噬深度 ≤2，反噬伤害不触发法宝）"
+          }
+        ],
+        "desc": "受击时 30% 反弹 50%，护盾吸收后仍触发"
+      }
+    ]
+  },
+  {
+    "id": "xuanbingjian",
+    "name": "玄冰鉴",
+    "trigger": "敌方气血每次从 ≥25% 穿越至 <25% 时发起交互冰封 1 回合",
+    "limits": {
+      "perBattle": 2,
+      "perSidePerRound": 1,
+      "perRound": 1,
+      "threshold": 0.25,
+      "freezeTurns": 1,
+      "fixedSuccess": true,
+      "deadlineSec": 10,
+      "clockSuspended": true,
+      "desc": "每方每回合 1 次、每场 2 次；血量每次从 ≥25% 穿越至 <25% 记为一次落入，被治疗回 ≥25% 后可再次触发，受每回合次数上限约束；法宝控制固定成功；冰封结束不保留 1 层寒霜（法宝冰封除外）",
+      "statusSpec": {
+        "statusId": "freeze",
+        "stacks": 1,
+        "turns": 1,
+        "noFrostOnExpire": true
+      }
+    },
+    "interaction": {
+      "type": "INTERACT_REQUEST",
+      "name": "玄冰鉴交互选择",
+      "prompt": "选择 1 名合格敌方目标冰封 1 回合，或放弃",
+      "legalTargets": {
+        "expr": "hp > 0 && hp / maxHp < 0.25 && flag('crossedBelow25') >= 1",
+        "desc": "当前气血落入 (0,25%) 的合格敌方单位；血量每次从 ≥25% 穿越至 <25% 记为一次落入，被治疗回 ≥25% 后可再次触发，受每方每回合 1 次、每场 2 次约束"
+      },
+      "deadlineSec": 10,
+      "clockSuspended": true,
+      "timeoutAction": "ABANDON",
+      "disconnectAction": "ABANDON",
+      "abandonSemantics": "超时 10 秒、点击放弃或交互决策期间断线均视为放弃、不判负；等待期间服务端挂起战斗时钟",
+      "options": [
+        {
+          "id": "freeze_target",
+          "name": "冰封选定目标",
+          "desc": "对合格目标施加冰封 1 回合；法宝控制固定成功；冰封结束不保留 1 层寒霜（法宝冰封除外）"
+        },
+        {
+          "id": "abandon",
+          "name": "放弃",
+          "desc": "放弃本次交互选择，不判负"
+        }
+      ],
+      "aiPolicy": {
+        "name": "AI 自动选择",
+        "desc": "AI 持有时按既定优先级自动选择，优先冰封速度最高／法攻最高的合格目标，不发起玩家请求",
+        "priority": [
+          "speed",
+          "atkMag"
+        ]
+      },
+      "desc": "交互请求携带合法目标列表 legalTargets[] 与 10 秒倒计时 deadlineTs，等待期间战斗时钟挂起；客户端提交 INTERACT_CHOICE，超时或断线视为放弃、不判负（7.4／7.5／R8）。"
+    },
+    "score": {
+      "formula": "S = Σattr×1.0 + V_effect + Σk_j + R_base",
+      "rBase": {
+        "fan": 0,
+        "liang": 5,
+        "zhen": 12,
+        "ji": 22,
+        "xian": 35
+      },
+      "kRule": "主动交互 −3、每场 1 次 −2、CD −1/回合",
+      "kModifiers": {
+        "activeInteraction": -3,
+        "perBattleOnce": 0,
+        "cooldownPerTurn": 0
+      },
+      "vEffect": 30,
+      "vEffectDesc": "玄冰鉴(交互强控)30",
+      "zhenBaseline": 39,
+      "zhenBaselineAI": 42,
+      "xianBonus": 23,
+      "desc": "评分公式 S = Σattr×1.0 + V_effect + Σk_j + R_base；R_base 凡/良/珍/极/仙 = 0/5/12/22/35；修正 k：主动交互 −3、每场 1 次 −2、CD −1/回合；V_effect 玄冰鉴(交互强控)30；珍品基准分值 39（AI 自动 42）；仙品同款 +23"
+    },
+    "desc": "敌方气血落入 (0,25%) 时交互冰封 1 回合，每方每回合 1 次、每场 2 次（R8）；「落入」判定：血量每次从 ≥25% 穿越至 <25% 记为一次落入，被治疗回 ≥25% 后可再次触发，受每回合次数上限约束。交互含合格目标列表、10 秒倒计时、放弃语义（超时／断线视为放弃、不判负，等待期间战斗时钟挂起）；法宝控制固定成功，冰封结束不保留 1 层寒霜；AI 持有时自动优先冰封速度最高／法攻最高的合格目标，不发起玩家请求。评分 S = Σattr×1.0 + V_effect + Σk_j + R_base，V_effect=30、主动交互 k=−3，珍品基准 39（AI 自动 42），仙品同款 +23。",
+    "hooks": [
+      {
+        "hook": "ON_HP_LOSS",
+        "when": {
+          "expr": "flag('crossedBelow25') >= 1"
+        },
+        "oncePer": "round",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "SET_FLAG",
+            "key": "pendingInteract",
+            "value": "xuanbingjian",
+            "desc": "敌方气血从 ≥25% 穿越至 <25%，标记待处理交互"
+          },
+          {
+            "op": "EMIT_EVENT",
+            "type": "INTERACT_REQUEST",
+            "desc": "推送合格目标列表与 10 秒倒计时，等待期间战斗时钟挂起；超时或断线视为放弃、不判负"
+          }
+        ],
+        "desc": "落入 (0,25%) 时发起玄冰鉴交互请求"
+      }
+    ]
+  },
+  {
+    "id": "huichunhulu",
+    "name": "回春葫芦",
+    "trigger": "友方最低血量 <50% 且 >0 时治疗 40% 法攻，2 回合 CD",
+    "limits": {
+      "perBattle": null,
+      "perRound": 1,
+      "cooldownTurns": 2,
+      "hpThreshold": 0.5,
+      "targetHpAbove": 0,
+      "targetScope": "lowestStandingAlly",
+      "multiplier": 0.4,
+      "attackStat": "atkMag",
+      "desc": "友方最低血量 <50% 且 >0 时治疗 40% 法攻，2 回合 CD；仅作用于气血 >0 的友方单位"
+    },
+    "score": {
+      "formula": "S = Σattr×1.0 + V_effect + Σk_j + R_base",
+      "rBase": {
+        "fan": 0,
+        "liang": 5,
+        "zhen": 12,
+        "ji": 22,
+        "xian": 35
+      },
+      "kRule": "主动交互 −3、每场 1 次 −2、CD −1/回合",
+      "kModifiers": {
+        "activeInteraction": 0,
+        "perBattleOnce": 0,
+        "cooldownPerTurn": -1,
+        "cooldownTurns": 2
+      },
+      "vEffect": 20,
+      "vEffectDesc": "回春葫芦(条件治疗)20",
+      "zhenBaseline": 30,
+      "xianBonus": 23,
+      "desc": "评分公式 S = Σattr×1.0 + V_effect + Σk_j + R_base；R_base 凡/良/珍/极/仙 = 0/5/12/22/35；修正 k：主动交互 −3、每场 1 次 −2、CD −1/回合；V_effect 回春葫芦(条件治疗)20；珍品基准分值 30；仙品同款 +23"
+    },
+    "desc": "默认被动触发不占回合：友方最低血量 <50% 且 >0 时治疗 40% 法攻，2 回合 CD。评分 S = Σattr×1.0 + V_effect + Σk_j + R_base，V_effect=20、CD −1/回合，珍品基准 30，仙品同款 +23。",
+    "hooks": [
+      {
+        "hook": "ON_ROUND_START",
+        "when": {
+          "expr": "flag('lowestAllyAbove0Below50') >= 1"
+        },
+        "oncePer": "round",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "HEAL",
+            "targetScope": "lowestStandingAlly",
+            "multiplier": 0.4,
+            "attackStat": "atkMag",
+            "cooldownTurns": 2,
+            "desc": "治疗友方最低血量（<50% 且 >0）单位，治疗量 = 40% 法攻，2 回合 CD"
+          }
+        ],
+        "desc": "友方最低血量 <50% 且 >0 时治疗 40% 法攻（2 回合 CD）"
+      }
+    ]
+  },
+  {
+    "id": "shehunling",
+    "name": "慑魂铃",
+    "trigger": "第 1 回合敌方全体双攻 −15% 持续 3 回合，每场 1 次",
+    "limits": {
+      "perBattle": 1,
+      "perRound": 1,
+      "triggerRound": 1,
+      "durationTurns": 3,
+      "statusId": "atkDown",
+      "targetScope": "enemyAll",
+      "desc": "开场第 1 回合触发，敌方全体减攻（双攻 −15%）持续 3 回合，每场 1 次"
+    },
+    "score": {
+      "formula": "S = Σattr×1.0 + V_effect + Σk_j + R_base",
+      "rBase": {
+        "fan": 0,
+        "liang": 5,
+        "zhen": 12,
+        "ji": 22,
+        "xian": 35
+      },
+      "kRule": "主动交互 −3、每场 1 次 −2、CD −1/回合",
+      "kModifiers": {
+        "activeInteraction": 0,
+        "perBattleOnce": -2,
+        "cooldownPerTurn": 0
+      },
+      "vEffect": 26,
+      "vEffectDesc": "慑魂铃(开场群体减益)26",
+      "zhenBaseline": 36,
+      "xianBonus": 23,
+      "desc": "评分公式 S = Σattr×1.0 + V_effect + Σk_j + R_base；R_base 凡/良/珍/极/仙 = 0/5/12/22/35；修正 k：主动交互 −3、每场 1 次 −2、CD −1/回合；V_effect 慑魂铃(开场群体减益)26；珍品基准分值 36；仙品同款 +23"
+    },
+    "desc": "默认被动触发不占回合：第 1 回合敌方全体双攻 −15% 持续 3 回合（减攻），每场 1 次。评分 S = Σattr×1.0 + V_effect + Σk_j + R_base，V_effect=26、每场 1 次 k=−2，珍品基准 36，仙品同款 +23。",
+    "hooks": [
+      {
+        "hook": "ON_BATTLE_INIT",
+        "when": {
+          "expr": "state.round == 1"
+        },
+        "oncePer": "battle",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "ADD_STATUS",
+            "statusId": "atkDown",
+            "stacks": 1,
+            "turns": 3,
+            "targetScope": "enemyAll",
+            "desc": "第 1 回合敌方全体获得减攻（双攻 −15%，持续 3 回合）"
+          }
+        ],
+        "desc": "开场第 1 回合敌方全体双攻 −15% 持续 3 回合，每场 1 次"
+      }
+    ]
+  }
+]

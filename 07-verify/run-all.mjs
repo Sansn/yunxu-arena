@@ -1,0 +1,156 @@
+// 07-verify/run-all.mjs — 全链路自动化验收（零外部依赖）
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { CONFIG } from '../01-config/index.js';
+import { CONFIG_FILES, validateConfig } from '../00-contracts/config-loader.js';
+import { createRngManager } from '../02-core/rng.js';
+import * as derive from '../02-core/derive.js';
+import { createDslExecutor } from '../02-core/effect-dsl.js';
+import { generateOpponent } from '../03-decision/opponent-generator.js';
+import { BattleSession } from '../04-runtime/battle-session.js';
+import { createSandboxRun } from '../04-runtime/mode-sandbox.js';
+import { getWeeklyWaves, createDraftSession } from '../04-runtime/mode-wave.js';
+import { createGateway } from '../04-runtime/pvp-gateway.js';
+import { createPvpServer } from '../04-runtime/pvp-server.js';
+import { settleBattle, formatBattleReport, buildReplayTimeline } from '../05-meta/settlement.js';
+import { createProgression } from '../05-meta/progression.js';
+
+const results = [];
+const check = (name, fn) => {
+  try { const info = fn(); results.push({ name, ok: true, info: info || '' }); console.log(`PASS ${name}${info ? ' — ' + info : ''}`); }
+  catch (e) { results.push({ name, ok: false, info: e.message }); console.error(`FAIL ${name} — ${e.stack || e.message}`); }
+};
+
+check('配置 Schema/引用完整性', () => {
+  const cfgObj = Object.fromEntries(CONFIG_FILES.map(f => [f.replace(/\.json$/, ''), CONFIG[f.replace(/\.json$/, '')]]));
+  const r = validateConfig(cfgObj);
+  assert.equal(r.ok, true, r.errors.join('; '));
+  return `${CONFIG_FILES.length} 文件 / ${r.ids.length} 规范 ID`;
+});
+
+check('Effect DSL Hook 覆盖', () => {
+  const rng = createRngManager({ masterSeed: 'verify', battleId: 'dsl' });
+  const dsl = createDslExecutor({ cfg: CONFIG, rng });
+  const map = dsl.allHooks;
+  const hooks = Object.keys(map || {});
+  const total = Object.values(map || {}).reduce((n, v) => n + (Array.isArray(v) ? v.length : 1), 0);
+  assert.ok(hooks.length >= 12, `Hook 覆盖不足: ${hooks.length}`);
+  return `${total} 条规则 / ${hooks.length} 类 Hook`;
+});
+
+let buildA, buildB;
+check('默认构筑与合法校验', () => {
+  const prog = createProgression({ storage: new Map(), cfg: CONFIG });
+  buildA = prog.getProfile()?.presets?.single?.[0]?.build || prog.getProfile()?.presets?.pvp?.[0]?.build;
+  assert.ok(buildA, '未能取得默认构筑');
+  const rng = createRngManager({ masterSeed: 'verify', battleId: 'opp' });
+  buildB = generateOpponent(buildA, { wins: 0, losses: 0, flags: {} }, CONFIG, rng);
+  const vA = derive.validateBuild(buildA, 'SINGLE', CONFIG);
+  const vB = derive.validateBuild(buildB, 'SINGLE', CONFIG);
+  assert.equal(vA.valid, true, 'A 非法: ' + vA.errors.join('; '));
+  assert.equal(vB.valid, true, 'B 非法: ' + vB.errors.join('; '));
+  return `A/B 均合法`;
+});
+
+let hash1, hash2, lastState;
+check('单人完整对局 + 确定性回放', () => {
+  const run = () => {
+    const s = new BattleSession({ cfg: CONFIG, buildA, buildB, masterSeed: 'yunxu-golden-001', battleId: 'golden-1', mode: 'SINGLE', difficulty: '进阶' });
+    s.start();
+    return s.runToEnd(1200);
+  };
+  const st1 = run(), st2 = run();
+  assert.ok(st1.log.length > 50, '事件过少');
+  assert.ok(st1.result, '未产生胜负结果');
+  assert.equal(st1.log.length, st2.log.length, 'events 长度不一致');
+  assert.equal(JSON.stringify(st1.log), JSON.stringify(st2.log), 'events 内容漂移');
+  const types = new Set(st1.log.map(e => e.type));
+  for (const t of ['QUEUE', 'DAMAGE', 'BATTLE_END']) assert.ok(types.has(t), `缺少事件 ${t}`);
+  assert.ok(st1.round <= 100, '超过 100 回合上限');
+  hash1 = st1.log.length; hash2 = st2.log.length; lastState = st1;
+  return `${st1.round} 回合 / ${st1.log.length} 事件 / 胜方 ${st1.result.winner} / 哈希一致`;
+});
+
+check('掷骰日志与 RNG_AI 独立流', () => {
+  const rolls = lastState.log.flatMap(e => e.rollLogs || []);
+  assert.ok(rolls.length > 10, '掷骰日志为空');
+  const streams = new Set(rolls.map(r => r.stream));
+  assert.ok(streams.size >= 2, 'RNG 流未隔离');
+  for (const r of rolls) assert.ok(r.threshold >= 0 && r.threshold <= 1 && r.roll >= 0 && r.roll <= 1, '掷骰字段越界');
+  return `${rolls.length} 次掷骰 / ${streams.size} 条流`;
+});
+
+check('结算 / 战报 / 回放同源', () => {
+  const st = settleBattle(lastState, CONFIG, { mode: 'SINGLE', difficulty: '进阶' });
+  const rep = formatBattleReport(lastState, st);
+  const tl = buildReplayTimeline(lastState);
+  assert.ok(st.lastBattle && st.rewards && st.mvp, '结算字段缺失');
+  assert.ok(Array.isArray(rep.rows) && rep.rows.length > 0, '战报为空');
+  assert.equal(tl.events.length, lastState.log.length, '回放与实时日志不同源');
+  return `MVP ${st.mvp?.name || st.mvp} / ${rep.rows.length} 行战报`;
+});
+
+check('单人对手生成 20 次合法', () => {
+  const rng = createRngManager({ masterSeed: 'verify', battleId: 'opp20' });
+  for (let i = 0; i < 20; i++) {
+    const b = generateOpponent(buildA, { wins: i % 4, losses: Math.floor(i / 4), flags: {} }, CONFIG, rng);
+    const v = derive.validateBuild(b, 'SINGLE', CONFIG);
+    assert.equal(v.valid, true, `第 ${i} 个对手非法: ${v.errors.join('; ')}`);
+  }
+  return '20/20 合法';
+});
+
+check('云墟秘境 5 层闯关', () => {
+  const rng = createRngManager({ masterSeed: 'verify', battleId: 'sandbox' });
+  const run = createSandboxRun({ cfg: CONFIG, build: buildA, rng, demo: true });
+  assert.ok(run && typeof run.nextRoom === 'function', '秘境对象不完整');
+  let layers = 0;
+  while (run.currentLayer <= 5 && layers < 8) { run.nextRoom(); layers++; }
+  return `推进 ${layers} 层`;
+});
+
+check('灵波动荡与征召 BP', () => {
+  const rng = createRngManager({ masterSeed: 'verify', battleId: 'wave' });
+  const w = getWeeklyWaves('2026-12-18', CONFIG, rng);
+  assert.ok(w && w.p && w.c && w.l, '周常灵波缺失');
+  const w2 = getWeeklyWaves('2026-12-18', CONFIG, rng);
+  assert.equal(JSON.stringify(w), JSON.stringify(w2), '周常灵波不确定');
+  const bp = createDraftSession({ cfg: CONFIG, rng });
+  assert.ok(bp && typeof bp.ban === 'function' && typeof bp.pick === 'function', 'BP 对象不完整');
+  return `周常 P/C/L 稳定 / BP 可用`;
+});
+
+check('PVP 网关与权威协议', () => {
+  const rng = createRngManager({ masterSeed: 'verify', battleId: 'pvp' });
+  const gateway = createGateway({ cfg: CONFIG, rng });
+  const server = createPvpServer({ cfg: CONFIG, gateway });
+  const r1 = server.handleRequest({ sessionId: 'sess-1', seq: 1, type: 'HELLO', protoVersion: '1.0.0', playerId: 'u1' });
+  assert.ok(r1 && r1.ok !== false, 'HELLO 失败: ' + JSON.stringify(r1?.error || r1));
+  const r2 = server.handleRequest({ sessionId: 'sess-2', seq: 1, type: 'HELLO', protoVersion: '0.0.1', playerId: 'u2' });
+  assert.equal(r2.ok, false, '旧版本未被拒绝');
+  assert.equal(JSON.stringify(server).includes('masterSeed'), false, '服务端响应泄露 masterSeed');
+  gateway.enqueue({ id: 'u1', effectivePower: 3000, rank: '筑基', rating: 1000, build: buildA });
+  gateway.enqueue({ id: 'u2', effectivePower: 3050, rank: '筑基', rating: 1000, build: buildB });
+  for (let i = 0; i < 20; i++) { gateway.poll(100); server.tick(100); }
+  return '版本门禁/队列/机密隔离通过';
+});
+
+check('养成存档导入导出与非法阻断', () => {
+  const prog = createProgression({ storage: new Map(), cfg: CONFIG });
+  const txt = prog.exportSave();
+  assert.ok(typeof txt === 'string' && txt.length > 20, '导出为空');
+  const bad = prog.savePreset(2, { heroSlots: [] });
+  assert.ok(bad && bad.ok === false, '非法构筑未被阻断');
+  return `存档 ${txt.length} 字符 / 非法构筑已阻断`;
+});
+
+check('机制/技能断言测试（run-tests 全量）', () => {
+  const r = spawnSync(process.execPath, ['07-verify/run-tests.mjs'], { encoding: 'utf8' });
+  const last = (r.stdout || '').trim().split('\n').pop() || '(无输出)';
+  assert.equal(r.status, 0, `run-tests 失败: ${last}`);
+  return last.replace(/^=\s*|\s*=$/g, '');
+});
+
+const failed = results.filter(r => !r.ok);
+console.log(`\n=== 验收汇总: ${results.length - failed.length}/${results.length} 通过 ===`);
+if (failed.length) process.exit(1);

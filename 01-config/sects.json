@@ -1,0 +1,221 @@
+[
+  {
+    "id": "common",
+    "name": "通用",
+    "element": "none",
+    "role": "通用基础",
+    "desc": "通用门派无五行属性与专属异常，仅提供通用技能「调息」：自身获得守势 25%（2 回合）并立即回复 15 MP；守势占唯一槽，与其他来源取最高不叠乘。",
+    "passive": {
+      "name": "无门派被动",
+      "desc": "通用无门派被动；技能「调息」提供守势 25%（2 回合）与回复 15 MP，守势占唯一槽取最高不叠乘。",
+      "hooks": []
+    },
+    "signatureSkillId": "hero_common_01",
+    "signatureMechanic": "调息：守势 25%（2 回合）+ 回复 15 MP",
+    "weakness": {
+      "counteredByElement": "none",
+      "anomaly": "none",
+      "desc": "无五行属性，不参与五行克制判定；无专属五行异常。"
+    },
+    "statBias": {
+      "text": "无",
+      "primary": [],
+      "recommendedAllocation": { "力": 0, "灵": 0, "体": 0, "敏": 0, "耐": 0 }
+    },
+    "hooks": []
+  },
+  {
+    "id": "lingxiao",
+    "name": "凌霄剑宗",
+    "element": "metal",
+    "role": "物理群攻",
+    "desc": "金行物理群攻门派。被动「剑意叠加」：每层剑意对该目标伤害 +5%，上限 5 层，切目标清零（霄河剑影套 6 件改为向下取整减半并重新绑定新目标）；五行异常为裂甲；副修时主修招牌机制基础效果 −15%（R5：仅削主修招牌基础值，同源取最高不叠乘）。",
+    "passive": {
+      "name": "剑意叠加",
+      "desc": "每层剑意对该目标伤害 +5%，上限 5 层，切目标清零；霄河剑影套 6 件改为层数向下取整减半并立即重新绑定新目标。副修时此基础值 −15%（5%→4.25%），不削道韵本身。",
+      "hooks": [
+        {
+          "hook": "RESOLVE_TARGET",
+          "when": { "expr": "true" },
+          "oncePer": "turn",
+          "priorityClass": "OTHER",
+          "ops": [
+            { "op": "ADD_MARK", "markId": "jianyi", "action": "resetOnTargetSwitch", "maxStacks": 5, "desc": "切换目标时剑意清零；霄河剑影套 6 件改为向下取整减半并重新绑定新目标" }
+          ]
+        },
+        {
+          "hook": "ON_STATUS_ATTACH",
+          "when": { "expr": "true" },
+          "oncePer": "turn",
+          "priorityClass": "OTHER",
+          "ops": [
+            { "op": "ADD_MARK", "markId": "jianyi", "stacks": 1, "maxStacks": 5, "target": "target", "desc": "每次攻击为该目标叠 1 层剑意，上限 5 层" }
+          ]
+        },
+        {
+          "hook": "PRE_DAMAGE",
+          "when": { "expr": "true" },
+          "oncePer": "turn",
+          "priorityClass": "DAMAGE_MOD",
+          "ops": [
+            { "op": "MOD_STAT", "stat": "damageBonus", "mode": "addPerMark", "markId": "jianyi", "value": 0.05, "maxStacks": 5, "desc": "剑意每层对该目标伤害 +5%，上限 5 层；副修时按 −15% 削为 4.25%/层" }
+          ]
+        }
+      ]
+    },
+    "signatureSkillId": "hero_lingxiao_01",
+    "signatureMechanic": "剑意叠加（每层对该目标伤害 +5%，上限 5 层，切目标清零）",
+    "weakness": {
+      "counteredByElement": "fire",
+      "anomaly": "裂甲",
+      "desc": "金行受火行克制（火→金：克制 ×1.25、被克 ×0.8）；五行异常为裂甲（每层双防 −10%，上限 3 层，每层 2 回合）。"
+    },
+    "statBias": {
+      "text": "力↑敏↑",
+      "primary": ["力", "敏"],
+      "recommendedAllocation": { "力": 22, "灵": 2, "体": 10, "敏": 12, "耐": 4 }
+    },
+    "hooks": []
+  },
+  {
+    "id": "qingteng",
+    "name": "青藤仙谷",
+    "element": "wood",
+    "role": "治疗/毒",
+    "desc": "木行治疗与毒伤门派。被动：攻击后为己方气血 >0 且百分比最低者回复其已损失生命 15%（仅主动攻击、群攻只触发 1 次、不扶起倒地）；五行异常为藤毒；副修时主修招牌机制基础效果 −15%（R5：仅削主修招牌基础值，同源取最高不叠乘）。",
+    "passive": {
+      "name": "攻击后回血（已损失生命 15%）",
+      "desc": "攻击后为己方气血 >0 且百分比最低者回复其已损失生命 15%（仅主动攻击、群攻只触发 1 次、不扶起倒地）。副修时此基础值 −15%（15%→12.75%），不削道韵本身。",
+      "hooks": [
+        {
+          "hook": "ON_ACTION_DONE",
+          "when": { "expr": "true" },
+          "oncePer": "turn",
+          "priorityClass": "OTHER",
+          "ops": [
+            { "op": "HEAL", "target": "allyLowestHpPercentStanding", "basis": "lostHp", "ratio": 0.15, "onlyActiveAttack": true, "groupAttackOnce": true, "noRevive": true, "desc": "为己方气血>0且百分比最低者回复其已损失生命15%；仅主动攻击、群攻只触发1次、不扶起倒地" }
+          ]
+        }
+      ]
+    },
+    "signatureSkillId": "hero_qingteng_01",
+    "signatureMechanic": "攻击后回复已损失生命 15% + 藤毒附着",
+    "weakness": {
+      "counteredByElement": "metal",
+      "anomaly": "藤毒",
+      "desc": "木行受金行克制（金→木：克制 ×1.25、被克 ×0.8）；五行异常为藤毒（每层每回合损失最大气血 8% 法术伤害，每层独立 3 回合，上限 3 层）。"
+    },
+    "statBias": {
+      "text": "体↑灵↑",
+      "primary": ["体", "灵"],
+      "recommendedAllocation": { "力": 2, "灵": 20, "体": 16, "敏": 8, "耐": 4 }
+    },
+    "hooks": []
+  },
+  {
+    "id": "canglan",
+    "name": "沧澜水榭",
+    "element": "water",
+    "role": "减速控制",
+    "desc": "水行减速控制门派。被动：攻击命中附加思潮侵蚀 1 层（状态抵抗 −5%/层，上限 3 层，2 回合）；寒霜每层速度 −8%，上限 3 层，≥2 层再附加 65% 转冰封；五行异常为寒霜/冰封；副修时主修招牌机制基础效果 −15%（R5：仅削主修招牌基础值，同源取最高不叠乘）。",
+    "passive": {
+      "name": "思潮侵蚀附着",
+      "desc": "攻击命中附加思潮侵蚀 1 层（状态抵抗 −5%/层，上限 3 层，2 回合）。副修时此基础值 −15%（5%→4.25%/层），不改变控制时长与状态类型，不削道韵本身。",
+      "hooks": [
+        {
+          "hook": "ON_STATUS_ATTACH",
+          "when": { "expr": "true" },
+          "oncePer": "turn",
+          "priorityClass": "OTHER",
+          "ops": [
+            { "op": "ADD_STATUS", "statusId": "thoughtErosion", "stacks": 1, "turns": 2, "maxStacks": 3, "chance": 1, "desc": "攻击命中附加思潮侵蚀 1 层：状态抵抗 −5%/层，上限 3 层，2 回合，再次攻击刷新" }
+          ]
+        }
+      ]
+    },
+    "signatureSkillId": "hero_canglan_01",
+    "signatureMechanic": "思潮侵蚀 1 层（状态抵抗 −5%/层，上限 3 层，2 回合）",
+    "weakness": {
+      "counteredByElement": "earth",
+      "anomaly": "寒霜/冰封",
+      "desc": "水行受土行克制（土→水：克制 ×1.25、被克 ×0.8）；五行异常为寒霜（每层速度 −8%，上限 3 层；≥2 层 65% 转冰封）与冰封（1 回合，受伤 −80%，结束保留 1 层寒霜）。"
+    },
+    "statBias": {
+      "text": "敏↑灵↑",
+      "primary": ["敏", "灵"],
+      "recommendedAllocation": { "力": 2, "灵": 20, "体": 10, "敏": 16, "耐": 2 }
+    },
+    "hooks": []
+  },
+  {
+    "id": "chiyan",
+    "name": "赤焰炎宗",
+    "element": "fire",
+    "role": "物理爆发",
+    "desc": "火行物理爆发门派。被动：连续攻击技能叠加暴击率（原文未给定具体叠值，不臆造）；五行异常为灼烧（每回合损失最大气血 8% 物理伤害，3 回合可刷新，受暴击直伤 +20%）；副修时主修招牌机制基础效果 −15%（R5：仅削主修招牌基础值，同源取最高不叠乘）。",
+    "passive": {
+      "name": "连续攻击叠加暴击率",
+      "desc": "连续攻击技能叠加暴击率（3.3 门派被动，原文未给定具体叠值，配置不臆造数值）；副修时该基础值按 −15% 折算，同源取最高不叠乘，不削道韵本身。",
+      "hooks": [
+        {
+          "hook": "ON_ACTION_DONE",
+          "when": { "expr": "true" },
+          "oncePer": "turn",
+          "priorityClass": "DAMAGE_MOD",
+          "ops": [
+            { "op": "SET_FLAG", "flag": "isAttacking", "value": 1, "desc": "赤焰炎宗连续攻击技能标记（3.3 门派被动：连续攻击技能叠加暴击率）" },
+            { "op": "MOD_STAT", "stat": "critRate", "mode": "stackOnConsecutiveAttack", "value": null, "desc": "连续攻击技能叠加暴击率；原文未给具体叠值，按引擎常量读取，不臆造" }
+          ]
+        }
+      ]
+    },
+    "signatureSkillId": "hero_chiyan_01",
+    "signatureMechanic": "连续攻击技能叠加暴击率 + 灼烧附着",
+    "weakness": {
+      "counteredByElement": "water",
+      "anomaly": "灼烧",
+      "desc": "火行受水行克制（水→火：克制 ×1.25、被克 ×0.8）；五行异常为灼烧（每回合损失最大气血 8% 物理伤害，3 回合可刷新，受暴击直伤 +20%，DOT 不暴击）。"
+    },
+    "statBias": {
+      "text": "力↑敏↑",
+      "primary": ["力", "敏"],
+      "recommendedAllocation": { "力": 24, "灵": 4, "体": 10, "敏": 10, "耐": 2 }
+    },
+    "hooks": []
+  },
+  {
+    "id": "panshi",
+    "name": "磐石禅门",
+    "element": "earth",
+    "role": "坦克/护盾",
+    "desc": "土行坦克与护盾门派。被动：攻击为自己与随机友方套 10% 最大气血护盾（群攻只触发 1 次，护盾按拥有者治疗系数结算、等额吸收最终伤害直到打破或 3 回合）；五行异常为嘲讽/岩压；副修时主修招牌机制基础效果 −15%（R5：仅削主修招牌基础值，同源取最高不叠乘）。",
+    "passive": {
+      "name": "护盾（最大气血 10%）",
+      "desc": "攻击为自己与随机友方套 10% 最大气血护盾（群攻只触发 1 次，生成时按拥有者治疗系数结算，直到打破或 3 回合）。副修时此基础值 −15%（10%→8.5%），不削道韵本身。",
+      "hooks": [
+        {
+          "hook": "ON_ACTION_DONE",
+          "when": { "expr": "true" },
+          "oncePer": "turn",
+          "priorityClass": "SHIELD",
+          "ops": [
+            { "op": "SHIELD", "target": "selfAndRandomAlly", "basis": "maxHp", "healCoeff": true, "ratio": 0.1, "turns": 3, "groupAttackOnce": true, "desc": "攻击为自己与随机友方套 10% 最大气血护盾；群攻只触发 1 次，生成时按拥有者治疗系数结算" }
+          ]
+        }
+      ]
+    },
+    "signatureSkillId": "hero_panshi_01",
+    "signatureMechanic": "攻击为自己与随机友方套 10% 最大气血护盾",
+    "weakness": {
+      "counteredByElement": "wood",
+      "anomaly": "嘲讽/岩压",
+      "desc": "土行受木行克制（木→土：克制 ×1.25、被克 ×0.8）；五行异常为嘲讽（敌方单体强制锁定 2 回合，防御可解嘲）与岩压（伤害 −15%，2 回合可刷新）。"
+    },
+    "statBias": {
+      "text": "体↑耐↑",
+      "primary": ["体", "耐"],
+      "recommendedAllocation": { "力": 10, "灵": 6, "体": 20, "敏": 4, "耐": 10 }
+    },
+    "hooks": []
+  }
+]

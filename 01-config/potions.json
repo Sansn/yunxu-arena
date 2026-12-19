@@ -1,0 +1,62 @@
+[
+  {
+    "id": "huiyuan",
+    "name": "回元丹",
+    "count": 1,
+    "effect": "目标回复 40% 最大气血，按目标治疗系数结算",
+    "limits": {
+      "perTeam": 1,
+      "perPotionPerBattle": 1,
+      "actionCost": 1,
+      "targetScope": "chosenAlly",
+      "targetStates": ["STANDING"],
+      "forbiddenStates": ["DOWNED", "DEAD", "SEVERED", "DORMANT"],
+      "healRatio": 0.40,
+      "basis": "targetMaxHp",
+      "applyTargetHealCoeff": true,
+      "desc": "每队 1 瓶、每瓶每局 1 次、消耗 1 次行动；不可作用于倒地／阵亡／灵契断绝单位（灵契沉睡亦不可选中）"
+    },
+    "desc": "回元丹：目标回复 40% 最大气血，按目标治疗系数结算；不可作用于倒地／阵亡／灵契断绝单位。每队共 4 瓶（回元丹×1／清浊散×2／怒焰丹×1），每瓶每局 1 次，战斗中消耗 1 次行动使用；消耗后通过 PVE 结算或竞技点数兑换补充，不进入声望数值体系。",
+    "hooks": [
+      { "hook": "ON_COMMAND", "when": { "expr": "true" }, "oncePer": "battle", "priorityClass": "OTHER", "ops": [{ "op": "HEAL", "targetScope": "chosenAlly", "basis": "targetMaxHp", "ratio": 0.40, "applyTargetHealCoeff": true, "desc": "目标回复 40% 最大气血，按目标治疗系数结算" }], "desc": "使用回元丹治疗目标 40% 最大气血（不可作用于倒地／阵亡／灵契断绝单位）" }
+    ]
+  },
+  {
+    "id": "qingzhuo",
+    "name": "清浊散",
+    "count": 2,
+    "effect": "清除全部负面状态，含混乱／眩晕／冰封／思潮侵蚀，不清除倒地／灵契断绝",
+    "limits": {
+      "perTeam": 2,
+      "perPotionPerBattle": 1,
+      "actionCost": 1,
+      "cleanseAll": true,
+      "includes": ["confusion", "stun", "freeze", "thoughtErosion"],
+      "excludes": ["DOWNED", "DEAD", "SEVERED", "DORMANT"],
+      "desc": "每队 2 瓶、每瓶每局 1 次、消耗 1 次行动；清除全部负面状态（含混乱／眩晕／冰封／思潮侵蚀），不清除倒地／灵契断绝；与灵宠「归元」同类效果不叠乘、按 3.4 编组序号取先"
+    },
+    "desc": "清浊散：清除全部负面状态，含混乱／眩晕／冰封／思潮侵蚀，不清除倒地／灵契断绝。每队共 4 瓶（回元丹×1／清浊散×2／怒焰丹×1），每瓶每局 1 次，战斗中消耗 1 次行动使用；消耗后通过 PVE 结算或竞技点数兑换补充，不进入声望数值体系。",
+    "hooks": [
+      { "hook": "ON_COMMAND", "when": { "expr": "true" }, "oncePer": "battle", "priorityClass": "DEFENSE_IMMUNE", "ops": [{ "op": "CLEANSE", "all": true, "statusIds": ["confusion", "stun", "freeze", "thoughtErosion"], "excludeStates": ["DOWNED", "DEAD", "SEVERED", "DORMANT"], "desc": "清除全部负面状态，含混乱／眩晕／冰封／思潮侵蚀；不清除倒地／灵契断绝" }], "desc": "使用清浊散清除目标全部负面状态" }
+    ]
+  },
+  {
+    "id": "nuyan",
+    "name": "怒焰丹",
+    "count": 1,
+    "effect": "目标 +30 RP，行动外来源，上限 200",
+    "limits": {
+      "perTeam": 1,
+      "perPotionPerBattle": 1,
+      "actionCost": 1,
+      "rpGain": 30,
+      "rpCap": 200,
+      "outOfAction": true,
+      "desc": "每队 1 瓶、每瓶每局 1 次、消耗 1 次行动；行动外 RP 来源，不受「≥100 不再增加」限制，受 200 上限钳制"
+    },
+    "desc": "怒焰丹：目标 +30 RP，行动外来源，上限 200（不受「≥100 不再增加」限制，受 200 上限钳制）。每队共 4 瓶（回元丹×1／清浊散×2／怒焰丹×1），每瓶每局 1 次，战斗中消耗 1 次行动使用；消耗后通过 PVE 结算或竞技点数兑换补充，不进入声望数值体系。",
+    "hooks": [
+      { "hook": "ON_COMMAND", "when": { "expr": "true" }, "oncePer": "battle", "priorityClass": "OTHER", "ops": [{ "op": "GAIN_RP", "target": "target", "value": 30, "outOfAction": true, "cap": 200, "desc": "目标 +30 RP，行动外来源，上限 200" }], "desc": "使用怒焰丹为目标增加 30 RP（行动外来源，上限 200）" }
+    ]
+  }
+]

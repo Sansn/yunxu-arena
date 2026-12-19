@@ -1,0 +1,669 @@
+[
+  {
+    "id": "pet_01",
+    "name": "云朵灵猴",
+    "element": "metal",
+    "role": "物理输出",
+    "desc": "五行金·物理输出；基础六维（气血/物攻/法攻/物防/法防/速度）95/16/8/7/6/12；成长曲线：早熟：前 3 级攻速成型快，后期趋缓；倾向·推荐加点：力·敏；攻击型 力12/灵2/体6/敏8/耐2；优势：先手与连击，裂甲压制；短板：双防低，怕集火。属性＝基础值 + 品种成长 + 30 点自由加点；成长率分 1–3 级与 4–5 级两段，逐项对基础值乘算并逐回合取整，替代 6.1 统一每级 +3% 口径，不增加 30 点加点点数。特有被动「跃云」自动生效、不可更换、不占 5 个技能槽、不受「1 羁绊 + 1 协战」上限约束。",
+    "baseStats": {
+      "hp": 95,
+      "atkPhys": 16,
+      "atkMag": 8,
+      "defPhys": 7,
+      "defMag": 6,
+      "speed": 12
+    },
+    "growth": {
+      "levels_1_3": {
+        "hp": 0.04,
+        "atkPhys": 0.05,
+        "atkMag": 0.02,
+        "defPhys": 0.02,
+        "defMag": 0.02,
+        "speed": 0.05
+      },
+      "levels_4_5": {
+        "hp": 0.02,
+        "atkPhys": 0.03,
+        "atkMag": 0.02,
+        "defPhys": 0.02,
+        "defMag": 0.02,
+        "speed": 0.03
+      }
+    },
+    "growthCurve": "早熟：前 3 级攻速成型快，后期趋缓",
+    "recommendedPointsText": "力·敏；攻击型 力12/灵2/体6/敏8/耐2",
+    "recommendedPoints": {
+      "str": 12,
+      "int": 2,
+      "con": 6,
+      "agi": 8,
+      "end": 2
+    },
+    "advantage": "先手与连击，裂甲压制",
+    "weakness": "双防低，怕集火",
+    "carrySkillCount": 5,
+    "uniquePassive": {
+      "name": "跃云",
+      "desc": "自身闪避成功（3% 基础判定）后：下回合首次攻击伤害 +20%，每回合 1 次。限制·联动：与通用羁绊「灵动身法」的闪避反击可同时生效（不属防御／护盾／伤害加成三类者按 3.4 并行）",
+      "trigger": "自身闪避成功（3% 基础判定）后",
+      "effect": "下回合首次攻击伤害 +20%，每回合 1 次",
+      "limits": "与通用羁绊「灵动身法」的闪避反击可同时生效（不属防御／护盾／伤害加成三类者按 3.4 并行）",
+      "occupiesCarrySlot": false,
+      "hooks": [
+        {
+          "hook": "CALC_DAMAGE",
+          "when": {
+            "expr": "attr('dodgeSuccess') == 1"
+          },
+          "oncePer": "turn",
+          "priorityClass": "OTHER",
+          "ops": [
+            {
+              "op": "SET_FLAG",
+              "flag": "yueyunReady",
+              "value": 1,
+              "desc": "闪避成功后标记下回合首次攻击增伤"
+            }
+          ]
+        },
+        {
+          "hook": "PRE_DAMAGE",
+          "when": {
+            "expr": "flag('yueyunReady') == 1"
+          },
+          "oncePer": "turn",
+          "priorityClass": "DAMAGE_MOD",
+          "ops": [
+            {
+              "op": "MOD_STAT",
+              "stat": "damageBonus",
+              "value": 0.2,
+              "desc": "下回合首次攻击伤害 +20%"
+            },
+            {
+              "op": "SET_FLAG",
+              "flag": "yueyunReady",
+              "value": 0,
+              "desc": "消耗本次增伤标记"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "pet_02",
+    "name": "捣药玉兔",
+    "element": "wood",
+    "role": "治疗辅助",
+    "desc": "五行木·治疗辅助；基础六维（气血/物攻/法攻/物防/法防/速度）100/7/14/8/11/9；成长曲线：晚成：后期治疗与法防跃升；倾向·推荐加点：灵·体；辅助型 力2/灵12/体6/敏8/耐2；优势：治疗量与法防，藤毒续航；短板：物防低、无物理输出。属性＝基础值 + 品种成长 + 30 点自由加点；成长率分 1–3 级与 4–5 级两段，逐项对基础值乘算并逐回合取整，替代 6.1 统一每级 +3% 口径，不增加 30 点加点点数。特有被动「捣药」自动生效、不可更换、不占 5 个技能槽、不受「1 羁绊 + 1 协战」上限约束。",
+    "baseStats": {
+      "hp": 100,
+      "atkPhys": 7,
+      "atkMag": 14,
+      "defPhys": 8,
+      "defMag": 11,
+      "speed": 9
+    },
+    "growth": {
+      "levels_1_3": {
+        "hp": 0.03,
+        "atkPhys": 0.01,
+        "atkMag": 0.03,
+        "defPhys": 0.02,
+        "defMag": 0.03,
+        "speed": 0.03
+      },
+      "levels_4_5": {
+        "hp": 0.05,
+        "atkPhys": 0.01,
+        "atkMag": 0.05,
+        "defPhys": 0.02,
+        "defMag": 0.05,
+        "speed": 0.02
+      }
+    },
+    "growthCurve": "晚成：后期治疗与法防跃升",
+    "recommendedPointsText": "灵·体；辅助型 力2/灵12/体6/敏8/耐2",
+    "recommendedPoints": {
+      "str": 2,
+      "int": 12,
+      "con": 6,
+      "agi": 8,
+      "end": 2
+    },
+    "advantage": "治疗量与法防，藤毒续航",
+    "weakness": "物防低、无物理输出",
+    "carrySkillCount": 5,
+    "uniquePassive": {
+      "name": "捣药",
+      "desc": "自身治疗技能成功回复友方后：额外回复目标最大气血 5%，每回合 1 次。限制·联动：与技能「清蕙」（自身被治疗 +10%）分工；不扶起倒地",
+      "trigger": "自身治疗技能成功回复友方后",
+      "effect": "额外回复目标最大气血 5%，每回合 1 次",
+      "limits": "与技能「清蕙」（自身被治疗 +10%）分工；不扶起倒地",
+      "occupiesCarrySlot": false,
+      "hooks": [
+        {
+          "hook": "ON_ACTION_DONE",
+          "when": {
+            "expr": "flag('healSucceeded') == 1"
+          },
+          "oncePer": "turn",
+          "priorityClass": "OTHER",
+          "ops": [
+            {
+              "op": "HEAL",
+              "target": "target",
+              "valuePctMaxHp": 0.05,
+              "reviveDowned": false,
+              "desc": "额外回复目标最大气血 5%，每回合 1 次，不扶起倒地"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "pet_03",
+    "name": "玄甲小龟",
+    "element": "earth",
+    "role": "守护坦克",
+    "desc": "五行土·守护坦克；基础六维（气血/物攻/法攻/物防/法防/速度）110/7/5/11/10/4；成长曲线：早熟：前期承伤即成型；倾向·推荐加点：体·耐；守护型 力4/灵2/体12/敏2/耐10；优势：气血与双防成长最高，护盾厚；短板：速度极低、无输出。属性＝基础值 + 品种成长 + 30 点自由加点；成长率分 1–3 级与 4–5 级两段，逐项对基础值乘算并逐回合取整，替代 6.1 统一每级 +3% 口径，不增加 30 点加点点数。特有被动「玄甲」自动生效、不可更换、不占 5 个技能槽、不受「1 羁绊 + 1 协战」上限约束。",
+    "baseStats": {
+      "hp": 110,
+      "atkPhys": 7,
+      "atkMag": 5,
+      "defPhys": 11,
+      "defMag": 10,
+      "speed": 4
+    },
+    "growth": {
+      "levels_1_3": {
+        "hp": 0.06,
+        "atkPhys": 0.01,
+        "atkMag": 0.01,
+        "defPhys": 0.05,
+        "defMag": 0.05,
+        "speed": 0.01
+      },
+      "levels_4_5": {
+        "hp": 0.03,
+        "atkPhys": 0.01,
+        "atkMag": 0.01,
+        "defPhys": 0.03,
+        "defMag": 0.03,
+        "speed": 0.01
+      }
+    },
+    "growthCurve": "早熟：前期承伤即成型",
+    "recommendedPointsText": "体·耐；守护型 力4/灵2/体12/敏2/耐10",
+    "recommendedPoints": {
+      "str": 4,
+      "int": 2,
+      "con": 12,
+      "agi": 2,
+      "end": 10
+    },
+    "advantage": "气血与双防成长最高，护盾厚",
+    "weakness": "速度极低、无输出",
+    "carrySkillCount": 5,
+    "uniquePassive": {
+      "name": "玄甲",
+      "desc": "自身受到伤害且当前气血 >50%：本次伤害减伤 15%（独立乘算）。限制·联动：与守势唯一槽不冲突、与技能「厚土」（DOT 减伤 30%）分工",
+      "trigger": "自身受到伤害且当前气血 >50%",
+      "effect": "本次伤害减伤 15%（独立乘算）",
+      "limits": "与守势唯一槽不冲突、与技能「厚土」（DOT 减伤 30%）分工",
+      "occupiesCarrySlot": false,
+      "hooks": [
+        {
+          "hook": "PRE_DAMAGE",
+          "when": {
+            "expr": "actor.hp > actor.maxHp * 0.5"
+          },
+          "oncePer": "turn",
+          "priorityClass": "DAMAGE_MOD",
+          "ops": [
+            {
+              "op": "MOD_STAT",
+              "stat": "damageReduction",
+              "value": 0.15,
+              "independent": true,
+              "desc": "本次伤害减伤 15%（独立乘算）"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "pet_04",
+    "name": "赤焰灵狐",
+    "element": "fire",
+    "role": "法术输出",
+    "desc": "五行火·法术输出；基础六维（气血/物攻/法攻/物防/法防/速度）92/8/17/6/8/11；成长曲线：晚成：后期法攻爆发；倾向·推荐加点：灵·敏；辅助型 力2/灵12/体6/敏8/耐2；优势：法术爆发、灼烧联动、速度优；短板：气血薄，怕控制集火。属性＝基础值 + 品种成长 + 30 点自由加点；成长率分 1–3 级与 4–5 级两段，逐项对基础值乘算并逐回合取整，替代 6.1 统一每级 +3% 口径，不增加 30 点加点点数。特有被动「狐火」自动生效、不可更换、不占 5 个技能槽、不受「1 羁绊 + 1 协战」上限约束。",
+    "baseStats": {
+      "hp": 92,
+      "atkPhys": 8,
+      "atkMag": 17,
+      "defPhys": 6,
+      "defMag": 8,
+      "speed": 11
+    },
+    "growth": {
+      "levels_1_3": {
+        "hp": 0.02,
+        "atkPhys": 0.01,
+        "atkMag": 0.04,
+        "defPhys": 0.02,
+        "defMag": 0.01,
+        "speed": 0.04
+      },
+      "levels_4_5": {
+        "hp": 0.04,
+        "atkPhys": 0.01,
+        "atkMag": 0.06,
+        "defPhys": 0.02,
+        "defMag": 0.03,
+        "speed": 0.03
+      }
+    },
+    "growthCurve": "晚成：后期法攻爆发",
+    "recommendedPointsText": "灵·敏；辅助型 力2/灵12/体6/敏8/耐2",
+    "recommendedPoints": {
+      "str": 2,
+      "int": 12,
+      "con": 6,
+      "agi": 8,
+      "end": 2
+    },
+    "advantage": "法术爆发、灼烧联动、速度优",
+    "weakness": "气血薄，怕控制集火",
+    "carrySkillCount": 5,
+    "uniquePassive": {
+      "name": "狐火",
+      "desc": "自身造成暴击时：给目标附加灼烧，每回合 1 次。限制·联动：与技能「余烬」（攻击灼烧目标 +12%）分工；灼烧按 4.4",
+      "trigger": "自身造成暴击时",
+      "effect": "给目标附加灼烧，每回合 1 次",
+      "limits": "与技能「余烬」（攻击灼烧目标 +12%）分工；灼烧按 4.4",
+      "occupiesCarrySlot": false,
+      "hooks": [
+        {
+          "hook": "ON_HP_LOSS",
+          "when": {
+            "expr": "flag('isCrit') == 1"
+          },
+          "oncePer": "turn",
+          "priorityClass": "OTHER",
+          "ops": [
+            {
+              "op": "ADD_STATUS",
+              "statusId": "burn",
+              "stacks": 1,
+              "turns": 3,
+              "desc": "自身造成暴击时给目标附加灼烧，每回合 1 次，灼烧按 4.4"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "pet_05",
+    "name": "机关木鸢",
+    "element": "water",
+    "role": "控制",
+    "desc": "五行水·控制；基础六维（气血/物攻/法攻/物防/法防/速度）95/8/14/6/9/13；成长曲线：早熟：先手控制前期到位；倾向·推荐加点：敏·灵；力2/灵8/体6/敏12/耐2；优势：速度成长最高、控制命中稳、寒霜联动；短板：气血与物防低、输出平庸。属性＝基础值 + 品种成长 + 30 点自由加点；成长率分 1–3 级与 4–5 级两段，逐项对基础值乘算并逐回合取整，替代 6.1 统一每级 +3% 口径，不增加 30 点加点点数。特有被动「机关芯」自动生效、不可更换、不占 5 个技能槽、不受「1 羁绊 + 1 协战」上限约束。",
+    "baseStats": {
+      "hp": 95,
+      "atkPhys": 8,
+      "atkMag": 14,
+      "defPhys": 6,
+      "defMag": 9,
+      "speed": 13
+    },
+    "growth": {
+      "levels_1_3": {
+        "hp": 0.03,
+        "atkPhys": 0.02,
+        "atkMag": 0.03,
+        "defPhys": 0.02,
+        "defMag": 0.03,
+        "speed": 0.06
+      },
+      "levels_4_5": {
+        "hp": 0.03,
+        "atkPhys": 0.02,
+        "atkMag": 0.03,
+        "defPhys": 0.02,
+        "defMag": 0.03,
+        "speed": 0.03
+      }
+    },
+    "growthCurve": "早熟：先手控制前期到位",
+    "recommendedPointsText": "敏·灵；力2/灵8/体6/敏12/耐2",
+    "recommendedPoints": {
+      "str": 2,
+      "int": 8,
+      "con": 6,
+      "agi": 12,
+      "end": 2
+    },
+    "advantage": "速度成长最高、控制命中稳、寒霜联动",
+    "weakness": "气血与物防低、输出平庸",
+    "carrySkillCount": 5,
+    "uniquePassive": {
+      "name": "机关芯",
+      "desc": "自身控制技能命中后：目标下回合状态抵抗 −10%。限制·联动：与思潮侵蚀（−5%/层）可叠加，最终附着阈值仍钳制 5%~95%",
+      "trigger": "自身控制技能命中后",
+      "effect": "目标下回合状态抵抗 −10%",
+      "limits": "与思潮侵蚀（−5%/层）可叠加，最终附着阈值仍钳制 5%~95%",
+      "occupiesCarrySlot": false,
+      "hooks": [
+        {
+          "hook": "ON_STATUS_ATTACH",
+          "when": {
+            "expr": "flag('controlHit') == 1"
+          },
+          "oncePer": "turn",
+          "priorityClass": "OTHER",
+          "ops": [
+            {
+              "op": "MOD_STAT",
+              "target": "target",
+              "stat": "statusResist",
+              "value": -0.1,
+              "turns": 2,
+              "desc": "目标下回合状态抵抗 −10%，最终附着阈值钳制 5%~95%"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "pet_06",
+    "name": "云岭雪狼",
+    "element": "metal",
+    "role": "爆发输出",
+    "desc": "五行金·爆发输出；基础六维（气血/物攻/法攻/物防/法防/速度）95/18/6/6/5/13；成长曲线：早熟：物攻前期爆发；倾向·推荐加点：力·敏；攻击型 力12/灵2/体6/敏8/耐2；优势：物攻成长最高、斩杀强；短板：双防最低、持续战弱。属性＝基础值 + 品种成长 + 30 点自由加点；成长率分 1–3 级与 4–5 级两段，逐项对基础值乘算并逐回合取整，替代 6.1 统一每级 +3% 口径，不增加 30 点加点点数。特有被动「追猎」自动生效、不可更换、不占 5 个技能槽、不受「1 羁绊 + 1 协战」上限约束。",
+    "baseStats": {
+      "hp": 95,
+      "atkPhys": 18,
+      "atkMag": 6,
+      "defPhys": 6,
+      "defMag": 5,
+      "speed": 13
+    },
+    "growth": {
+      "levels_1_3": {
+        "hp": 0.03,
+        "atkPhys": 0.06,
+        "atkMag": 0.01,
+        "defPhys": 0.02,
+        "defMag": 0.01,
+        "speed": 0.05
+      },
+      "levels_4_5": {
+        "hp": 0.03,
+        "atkPhys": 0.03,
+        "atkMag": 0.01,
+        "defPhys": 0.02,
+        "defMag": 0.01,
+        "speed": 0.03
+      }
+    },
+    "growthCurve": "早熟：物攻前期爆发",
+    "recommendedPointsText": "力·敏；攻击型 力12/灵2/体6/敏8/耐2",
+    "recommendedPoints": {
+      "str": 12,
+      "int": 2,
+      "con": 6,
+      "agi": 8,
+      "end": 2
+    },
+    "advantage": "物攻成长最高、斩杀强",
+    "weakness": "双防最低、持续战弱",
+    "carrySkillCount": 5,
+    "uniquePassive": {
+      "name": "追猎",
+      "desc": "攻击气血 <30% 的目标时：本次伤害 +25%。限制·联动：与通用羁绊「追猎本能」（无视目标 20% 防御）分属不同步骤、可叠加",
+      "trigger": "攻击气血 <30% 的目标时",
+      "effect": "本次伤害 +25%",
+      "limits": "与通用羁绊「追猎本能」（无视目标 20% 防御）分属不同步骤、可叠加",
+      "occupiesCarrySlot": false,
+      "hooks": [
+        {
+          "hook": "PRE_DAMAGE",
+          "when": {
+            "expr": "target.hp < target.maxHp * 0.3"
+          },
+          "oncePer": "turn",
+          "priorityClass": "DAMAGE_MOD",
+          "ops": [
+            {
+              "op": "MOD_STAT",
+              "stat": "damageBonus",
+              "value": 0.25,
+              "desc": "攻击气血 <30% 的目标时本次伤害 +25%"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "pet_07",
+    "name": "瑶池仙鹤",
+    "element": "water",
+    "role": "净化辅助",
+    "desc": "五行水·净化辅助；基础六维（气血/物攻/法攻/物防/法防/速度）100/6/13/7/12/9；成长曲线：晚成：后期法防与治疗成型；倾向·推荐加点：灵·体；辅助型 力2/灵12/体6/敏8/耐2；优势：法防最高、净化稳；短板：物攻极低、怕物理集火。属性＝基础值 + 品种成长 + 30 点自由加点；成长率分 1–3 级与 4–5 级两段，逐项对基础值乘算并逐回合取整，替代 6.1 统一每级 +3% 口径，不增加 30 点加点点数。特有被动「清唳」自动生效、不可更换、不占 5 个技能槽、不受「1 羁绊 + 1 协战」上限约束。",
+    "baseStats": {
+      "hp": 100,
+      "atkPhys": 6,
+      "atkMag": 13,
+      "defPhys": 7,
+      "defMag": 12,
+      "speed": 9
+    },
+    "growth": {
+      "levels_1_3": {
+        "hp": 0.03,
+        "atkPhys": 0.01,
+        "atkMag": 0.02,
+        "defPhys": 0.02,
+        "defMag": 0.04,
+        "speed": 0.03
+      },
+      "levels_4_5": {
+        "hp": 0.05,
+        "atkPhys": 0.01,
+        "atkMag": 0.04,
+        "defPhys": 0.03,
+        "defMag": 0.06,
+        "speed": 0.03
+      }
+    },
+    "growthCurve": "晚成：后期法防与治疗成型",
+    "recommendedPointsText": "灵·体；辅助型 力2/灵12/体6/敏8/耐2",
+    "recommendedPoints": {
+      "str": 2,
+      "int": 12,
+      "con": 6,
+      "agi": 8,
+      "end": 2
+    },
+    "advantage": "法防最高、净化稳",
+    "weakness": "物攻极低、怕物理集火",
+    "carrySkillCount": 5,
+    "uniquePassive": {
+      "name": "清唳",
+      "desc": "每 3 回合开始时：清除主人身上 1 个负面状态，每场 2 次。限制·联动：不占行动、不触发法宝；与技能「归元」（清自身）区分",
+      "trigger": "每 3 回合开始时",
+      "effect": "清除主人身上 1 个负面状态，每场 2 次",
+      "limits": "不占行动、不触发法宝；与技能「归元」（清自身）区分",
+      "occupiesCarrySlot": false,
+      "hooks": [
+        {
+          "hook": "ON_ROUND_START",
+          "when": {
+            "expr": "round % 3 == 0"
+          },
+          "oncePer": "round",
+          "priorityClass": "OTHER",
+          "ops": [
+            {
+              "op": "CLEANSE",
+              "target": "owner",
+              "count": 1,
+              "desc": "每 3 回合开始时清除主人身上 1 个负面状态，每场 2 次，不占行动、不触发法宝"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "pet_08",
+    "name": "岩甲地灵",
+    "element": "earth",
+    "role": "嘲讽守护",
+    "desc": "五行土·嘲讽守护；基础六维（气血/物攻/法攻/物防/法防/速度）110/9/5/11/9/5；成长曲线：均衡：全期平顺承伤；倾向·推荐加点：体·耐；守护型 力4/灵2/体12/敏2/耐10；优势：嘲讽稳、物理坦、反制低血目标；短板：速度与法攻低。属性＝基础值 + 品种成长 + 30 点自由加点；成长率分 1–3 级与 4–5 级两段，逐项对基础值乘算并逐回合取整，替代 6.1 统一每级 +3% 口径，不增加 30 点加点点数。特有被动「地脉」自动生效、不可更换、不占 5 个技能槽、不受「1 羁绊 + 1 协战」上限约束。",
+    "baseStats": {
+      "hp": 110,
+      "atkPhys": 9,
+      "atkMag": 5,
+      "defPhys": 11,
+      "defMag": 9,
+      "speed": 5
+    },
+    "growth": {
+      "levels_1_3": {
+        "hp": 0.04,
+        "atkPhys": 0.02,
+        "atkMag": 0.01,
+        "defPhys": 0.04,
+        "defMag": 0.03,
+        "speed": 0.01
+      },
+      "levels_4_5": {
+        "hp": 0.04,
+        "atkPhys": 0.02,
+        "atkMag": 0.01,
+        "defPhys": 0.04,
+        "defMag": 0.03,
+        "speed": 0.01
+      }
+    },
+    "growthCurve": "均衡：全期平顺承伤",
+    "recommendedPointsText": "体·耐；守护型 力4/灵2/体12/敏2/耐10",
+    "recommendedPoints": {
+      "str": 4,
+      "int": 2,
+      "con": 12,
+      "agi": 2,
+      "end": 10
+    },
+    "advantage": "嘲讽稳、物理坦、反制低血目标",
+    "weakness": "速度与法攻低",
+    "carrySkillCount": 5,
+    "uniquePassive": {
+      "name": "地脉",
+      "desc": "自身嘲讽生效期间：受到伤害减伤 20%（独立乘算）。限制·联动：与玄甲小龟「玄甲」同类效果取最高不叠乘；防御解嘲后失效",
+      "trigger": "自身嘲讽生效期间",
+      "effect": "受到伤害减伤 20%（独立乘算）",
+      "limits": "与玄甲小龟「玄甲」同类效果取最高不叠乘；防御解嘲后失效",
+      "occupiesCarrySlot": false,
+      "hooks": [
+        {
+          "hook": "PRE_DAMAGE",
+          "when": {
+            "expr": "has('taunt') == 1"
+          },
+          "oncePer": "turn",
+          "priorityClass": "DAMAGE_MOD",
+          "ops": [
+            {
+              "op": "MOD_STAT",
+              "stat": "damageReduction",
+              "value": 0.2,
+              "independent": true,
+              "desc": "自身嘲讽生效期间受到伤害减伤 20%（独立乘算），与玄甲取最高不叠乘"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "pet_09",
+    "name": "鎏金剑螳",
+    "element": "metal",
+    "role": "协战输出",
+    "desc": "五行金·协战输出；基础六维（气血/物攻/法攻/物防/法防/速度）96/17/7/8/6/12；成长曲线：晚成：后期物攻与速度同涨；倾向·推荐加点：力·敏；攻击型 力12/灵2/体6/敏8/耐2；优势：物攻高、剑意协战、裂甲增伤；短板：法防低、群攻弱。属性＝基础值 + 品种成长 + 30 点自由加点；成长率分 1–3 级与 4–5 级两段，逐项对基础值乘算并逐回合取整，替代 6.1 统一每级 +3% 口径，不增加 30 点加点点数。特有被动「借剑」自动生效、不可更换、不占 5 个技能槽、不受「1 羁绊 + 1 协战」上限约束。",
+    "baseStats": {
+      "hp": 96,
+      "atkPhys": 17,
+      "atkMag": 7,
+      "defPhys": 8,
+      "defMag": 6,
+      "speed": 12
+    },
+    "growth": {
+      "levels_1_3": {
+        "hp": 0.02,
+        "atkPhys": 0.04,
+        "atkMag": 0.02,
+        "defPhys": 0.02,
+        "defMag": 0.01,
+        "speed": 0.03
+      },
+      "levels_4_5": {
+        "hp": 0.04,
+        "atkPhys": 0.05,
+        "atkMag": 0.02,
+        "defPhys": 0.03,
+        "defMag": 0.02,
+        "speed": 0.04
+      }
+    },
+    "growthCurve": "晚成：后期物攻与速度同涨",
+    "recommendedPointsText": "力·敏；攻击型 力12/灵2/体6/敏8/耐2",
+    "recommendedPoints": {
+      "str": 12,
+      "int": 2,
+      "con": 6,
+      "agi": 8,
+      "end": 2
+    },
+    "advantage": "物攻高、剑意协战、裂甲增伤",
+    "weakness": "法防低、群攻弱",
+    "carrySkillCount": 5,
+    "uniquePassive": {
+      "name": "借剑",
+      "desc": "主人释放大招后：自身下次攻击伤害 +30%，每场 2 次。限制·联动：与专属羁绊「剑意同鸣」的免费协战斩击分工（一个是行动、一个是增伤）",
+      "trigger": "主人释放大招后",
+      "effect": "自身下次攻击伤害 +30%，每场 2 次",
+      "limits": "与专属羁绊「剑意同鸣」的免费协战斩击分工（一个是行动、一个是增伤）",
+      "occupiesCarrySlot": false,
+      "hooks": [
+        {
+          "hook": "ON_ACTION_DONE",
+          "when": {
+            "expr": "flag('ownerUltimateCast') == 1"
+          },
+          "oncePer": "round",
+          "priorityClass": "DAMAGE_MOD",
+          "ops": [
+            {
+              "op": "MOD_STAT",
+              "stat": "damageBonus",
+              "value": 0.3,
+              "desc": "主人释放大招后自身下次攻击伤害 +30%，每场 2 次"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

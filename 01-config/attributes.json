@@ -1,0 +1,793 @@
+{
+  "name": "属性派生、加点、境界与借用修为",
+  "desc": "《云墟仙战·擂台录》3.1 属性派生、3.2 加点境界与借用修为、3.4 推荐加点与灵宠灵力口径、3.6 境界战力加成系数；全部数值取自 docs/00-需求原文.md 与 00-contracts/precedence.md，公示于配队面板。",
+  "source": "3.1/3.2/3.4/3.6/4.7/R6",
+  "attributeMeta": {
+    "name": "五项属性与每点收益",
+    "desc": "顺序：力/灵/体/敏/耐；每点收益：力 +2 物攻；灵 +2 法攻、+3 MP；体 +16 气血、+0.3 双防；敏 +1.5 速度；耐 +1.6 物防、+1.2 法防。",
+    "source": "3.1",
+    "order": ["力", "灵", "体", "敏", "耐"],
+    "statMap": {
+      "力": "atkPhys",
+      "灵": "atkMag",
+      "体": "maxHp",
+      "敏": "speed",
+      "耐": "defPhys"
+    },
+    "perPoint": [
+      {
+        "attribute": "力",
+        "gains": {
+          "atkPhys": 2
+        },
+        "desc": "力 +2 物攻",
+        "source": "3.1",
+        "sources": {
+          "atkPhys": "3.1"
+        }
+      },
+      {
+        "attribute": "灵",
+        "gains": {
+          "atkMag": 2,
+          "mp": 3
+        },
+        "desc": "灵 +2 法攻、+3 MP",
+        "source": "3.1",
+        "sources": {
+          "atkMag": "3.1",
+          "mp": "3.1"
+        }
+      },
+      {
+        "attribute": "体",
+        "gains": {
+          "maxHp": 16,
+          "defPhys": 0.3,
+          "defMag": 0.3
+        },
+        "desc": "体 +16 气血、+0.3 双防",
+        "source": "3.1",
+        "sources": {
+          "maxHp": "3.1",
+          "defPhys": "3.1",
+          "defMag": "3.1"
+        }
+      },
+      {
+        "attribute": "敏",
+        "gains": {
+          "speed": 1.5
+        },
+        "desc": "敏 +1.5 速度",
+        "source": "3.1",
+        "sources": {
+          "speed": "3.1"
+        }
+      },
+      {
+        "attribute": "耐",
+        "gains": {
+          "defPhys": 1.6,
+          "defMag": 1.2
+        },
+        "desc": "耐 +1.6 物防、+1.2 法防",
+        "source": "3.1",
+        "sources": {
+          "defPhys": "3.1",
+          "defMag": "3.1"
+        }
+      }
+    ]
+  },
+  "derivation": [
+    {
+      "key": "maxHp",
+      "name": "气血",
+      "desc": "气血 = 150 + 体 × 16",
+      "formula": "150 + 体 × 16",
+      "base": 150,
+      "terms": [
+        {
+          "attribute": "体",
+          "coefficient": 16,
+          "source": "3.1"
+        }
+      ],
+      "source": "3.1",
+      "sources": {
+        "150": "3.1",
+        "体×16": "3.1"
+      }
+    },
+    {
+      "key": "maxMp",
+      "name": "法力",
+      "desc": "法力 = 80 + 灵 × 3",
+      "formula": "80 + 灵 × 3",
+      "base": 80,
+      "terms": [
+        {
+          "attribute": "灵",
+          "coefficient": 3,
+          "source": "3.1"
+        }
+      ],
+      "source": "3.1",
+      "sources": {
+        "80": "3.1",
+        "灵×3": "3.1"
+      }
+    },
+    {
+      "key": "atkPhys",
+      "name": "物攻",
+      "desc": "物攻 = 20 + 力 × 2",
+      "formula": "20 + 力 × 2",
+      "base": 20,
+      "terms": [
+        {
+          "attribute": "力",
+          "coefficient": 2,
+          "source": "3.1"
+        }
+      ],
+      "source": "3.1",
+      "sources": {
+        "20": "3.1",
+        "力×2": "3.1"
+      }
+    },
+    {
+      "key": "atkMag",
+      "name": "法攻",
+      "desc": "法攻 = 20 + 灵 × 2",
+      "formula": "20 + 灵 × 2",
+      "base": 20,
+      "terms": [
+        {
+          "attribute": "灵",
+          "coefficient": 2,
+          "source": "3.1"
+        }
+      ],
+      "source": "3.1",
+      "sources": {
+        "20": "3.1",
+        "灵×2": "3.1"
+      }
+    },
+    {
+      "key": "defPhys",
+      "name": "物防",
+      "desc": "物防 = 10 + 耐 × 1.6 + 体 × 0.3",
+      "formula": "10 + 耐 × 1.6 + 体 × 0.3",
+      "base": 10,
+      "terms": [
+        {
+          "attribute": "耐",
+          "coefficient": 1.6,
+          "source": "3.1"
+        },
+        {
+          "attribute": "体",
+          "coefficient": 0.3,
+          "source": "3.1"
+        }
+      ],
+      "source": "3.1",
+      "sources": {
+        "10": "3.1",
+        "耐×1.6": "3.1",
+        "体×0.3": "3.1"
+      }
+    },
+    {
+      "key": "defMag",
+      "name": "法防",
+      "desc": "法防 = 10 + 耐 × 1.2 + 体 × 0.3",
+      "formula": "10 + 耐 × 1.2 + 体 × 0.3",
+      "base": 10,
+      "terms": [
+        {
+          "attribute": "耐",
+          "coefficient": 1.2,
+          "source": "3.1"
+        },
+        {
+          "attribute": "体",
+          "coefficient": 0.3,
+          "source": "3.1"
+        }
+      ],
+      "source": "3.1",
+      "sources": {
+        "10": "3.1",
+        "耐×1.2": "3.1",
+        "体×0.3": "3.1"
+      }
+    },
+    {
+      "key": "speed",
+      "name": "速度",
+      "desc": "速度 = 10 + 敏 × 1.5",
+      "formula": "10 + 敏 × 1.5",
+      "base": 10,
+      "terms": [
+        {
+          "attribute": "敏",
+          "coefficient": 1.5,
+          "source": "3.1"
+        }
+      ],
+      "source": "3.1",
+      "sources": {
+        "10": "3.1",
+        "敏×1.5": "3.1"
+      }
+    }
+  ],
+  "pointGain": {
+    "name": "加点点数来源",
+    "desc": "每角色 50 点自由分配，可一键重置；每满 10 点分配触发境界；每只灵宠 30 点自由加点；升级不增加加点点数；属性重置首次免费，之后人物 30 声望/次、灵宠 15 声望/次。",
+    "source": "3.2/3.4/6.1/6.3",
+    "perLevel": 0,
+    "freePoints": 50,
+    "petFreePoints": 30,
+    "realmStepPoints": 10,
+    "resetCostHero": 30,
+    "resetCostPet": 15,
+    "firstResetFree": true,
+    "oneClickReset": true,
+    "petLevelCap": 5,
+    "sources": {
+      "perLevel": "3.2/3.4/6.1（升级不增加 50/30 点自由加点）",
+      "freePoints": "3.2",
+      "petFreePoints": "3.4/6.3",
+      "realmStepPoints": "3.2",
+      "resetCostHero": "6.1",
+      "resetCostPet": "6.1",
+      "firstResetFree": "6.1",
+      "oneClickReset": "3.2",
+      "petLevelCap": "6.1"
+    }
+  },
+  "recommendedPoints": {
+    "name": "推荐加点",
+    "desc": "顺序：力/灵/体/敏/耐；人物每套合计 50 点，灵宠每套合计 30 点，配队界面实时公示。",
+    "source": "3.2/3.4",
+    "order": ["力", "灵", "体", "敏", "耐"],
+    "heroes": [
+      {
+        "sectId": "lingxiao",
+        "name": "凌霄剑宗推荐加点",
+        "desc": "凌霄 22/2/10/12/4（力22/灵2/体10/敏12/耐4），合计 50 点。",
+        "vector": [22, 2, 10, 12, 4],
+        "allocation": {
+          "力": 22,
+          "灵": 2,
+          "体": 10,
+          "敏": 12,
+          "耐": 4
+        },
+        "sum": 50,
+        "source": "3.2",
+        "sources": {
+          "力": "3.2",
+          "灵": "3.2",
+          "体": "3.2",
+          "敏": "3.2",
+          "耐": "3.2"
+        }
+      },
+      {
+        "sectId": "qingteng",
+        "name": "青藤仙谷推荐加点",
+        "desc": "青藤 2/20/16/8/4（力2/灵20/体16/敏8/耐4），合计 50 点。",
+        "vector": [2, 20, 16, 8, 4],
+        "allocation": {
+          "力": 2,
+          "灵": 20,
+          "体": 16,
+          "敏": 8,
+          "耐": 4
+        },
+        "sum": 50,
+        "source": "3.2",
+        "sources": {
+          "力": "3.2",
+          "灵": "3.2",
+          "体": "3.2",
+          "敏": "3.2",
+          "耐": "3.2"
+        }
+      },
+      {
+        "sectId": "canglan",
+        "name": "沧澜水榭推荐加点",
+        "desc": "沧澜 2/20/10/16/2（力2/灵20/体10/敏16/耐2），合计 50 点。",
+        "vector": [2, 20, 10, 16, 2],
+        "allocation": {
+          "力": 2,
+          "灵": 20,
+          "体": 10,
+          "敏": 16,
+          "耐": 2
+        },
+        "sum": 50,
+        "source": "3.2",
+        "sources": {
+          "力": "3.2",
+          "灵": "3.2",
+          "体": "3.2",
+          "敏": "3.2",
+          "耐": "3.2"
+        }
+      },
+      {
+        "sectId": "chiyan",
+        "name": "赤焰炎宗推荐加点",
+        "desc": "赤焰 24/4/10/10/2（力24/灵4/体10/敏10/耐2），合计 50 点。",
+        "vector": [24, 4, 10, 10, 2],
+        "allocation": {
+          "力": 24,
+          "灵": 4,
+          "体": 10,
+          "敏": 10,
+          "耐": 2
+        },
+        "sum": 50,
+        "source": "3.2",
+        "sources": {
+          "力": "3.2",
+          "灵": "3.2",
+          "体": "3.2",
+          "敏": "3.2",
+          "耐": "3.2"
+        }
+      },
+      {
+        "sectId": "panshi",
+        "name": "磐石禅门推荐加点",
+        "desc": "磐石 10/6/20/4/10（力10/灵6/体20/敏4/耐10），合计 50 点。",
+        "vector": [10, 6, 20, 4, 10],
+        "allocation": {
+          "力": 10,
+          "灵": 6,
+          "体": 20,
+          "敏": 4,
+          "耐": 10
+        },
+        "sum": 50,
+        "source": "3.2",
+        "sources": {
+          "力": "3.2",
+          "灵": "3.2",
+          "体": "3.2",
+          "敏": "3.2",
+          "耐": "3.2"
+        }
+      }
+    ],
+    "pets": [
+      {
+        "key": "attack",
+        "name": "攻击型灵宠推荐加点",
+        "desc": "攻击 力12/灵2/体6/敏8/耐2，合计 30 点；适用云朵灵猴、云岭雪狼、鎏金剑螳。",
+        "vector": [12, 2, 6, 8, 2],
+        "allocation": {
+          "力": 12,
+          "灵": 2,
+          "体": 6,
+          "敏": 8,
+          "耐": 2
+        },
+        "sum": 30,
+        "source": "3.4",
+        "sources": {
+          "力": "3.4",
+          "灵": "3.4",
+          "体": "3.4",
+          "敏": "3.4",
+          "耐": "3.4"
+        }
+      },
+      {
+        "key": "support",
+        "name": "辅助型灵宠推荐加点",
+        "desc": "辅助 力2/灵12/体6/敏8/耐2，合计 30 点；适用捣药玉兔、赤焰灵狐、瑶池仙鹤。",
+        "vector": [2, 12, 6, 8, 2],
+        "allocation": {
+          "力": 2,
+          "灵": 12,
+          "体": 6,
+          "敏": 8,
+          "耐": 2
+        },
+        "sum": 30,
+        "source": "3.4",
+        "sources": {
+          "力": "3.4",
+          "灵": "3.4",
+          "体": "3.4",
+          "敏": "3.4",
+          "耐": "3.4"
+        }
+      },
+      {
+        "key": "guard",
+        "name": "守护型灵宠推荐加点",
+        "desc": "守护 力4/灵2/体12/敏2/耐10，合计 30 点；适用玄甲小龟、岩甲地灵（机关木鸢另见 3.4 表 力2/灵8/体6/敏12/耐2）。",
+        "vector": [4, 2, 12, 2, 10],
+        "allocation": {
+          "力": 4,
+          "灵": 2,
+          "体": 12,
+          "敏": 2,
+          "耐": 10
+        },
+        "sum": 30,
+        "source": "3.4",
+        "sources": {
+          "力": "3.4",
+          "灵": "3.4",
+          "体": "3.4",
+          "敏": "3.4",
+          "耐": "3.4"
+        }
+      }
+    ],
+    "petExtra": {
+      "name": "机关木鸢专属推荐加点",
+      "desc": "力2/灵8/体6/敏12/耐2，合计 30 点；取自 3.4 基础成长配置表。",
+      "vector": [2, 8, 6, 12, 2],
+      "sum": 30,
+      "source": "3.4 基础成长配置表"
+    }
+  },
+  "realmConfig": {
+    "name": "境界判定与战力加成通则",
+    "desc": "每角色 50 点自由分配，每满 10 点分配触发境界（炼气/筑基/金丹/元婴/化神）；境界按已分配（含借入）点数实时判定；借出方因借点掉境界时保留原境界被动（R6 默认同时保留战力加成系数）；有效战力加成系数上限 +50%。",
+    "source": "3.2/3.6/R6",
+    "stepPoints": 10,
+    "realmCount": 5,
+    "powerBonusCap": 0.5,
+    "judgeByAllocatedIncludingBorrowed": true,
+    "keepOriginalPassiveOnBorrowOut": true,
+    "keepOriginalPowerCoefOnBorrowOut": true,
+    "sources": {
+      "stepPoints": "3.2",
+      "realmCount": "3.2",
+      "powerBonusCap": "3.6",
+      "judgeByAllocatedIncludingBorrowed": "3.2",
+      "keepOriginalPassiveOnBorrowOut": "3.2",
+      "keepOriginalPowerCoefOnBorrowOut": "R6"
+    }
+  },
+  "realms": [
+    {
+      "key": "lianqi",
+      "name": "炼气",
+      "desc": "已分配点数 ≥10 触发；被动 +5% 气血；战力加成系数 +4%。",
+      "minAllocatedPoints": 10,
+      "powerCoef": 0.04,
+      "passive": {
+        "name": "炼气被动·气血 +5%",
+        "desc": "自身气血 +5%（作用于 3.1 派生后属性）。",
+        "stat": "maxHp",
+        "value": 0.05,
+        "mode": "multiply",
+        "source": "3.2",
+        "hooks": [
+          {
+            "hook": "ON_BATTLE_INIT",
+            "oncePer": "battle",
+            "priorityClass": "OTHER",
+            "ops": [
+              {
+                "op": "MOD_STAT",
+                "stat": "maxHp",
+                "value": 0.05,
+                "mode": "multiply",
+                "desc": "炼气 +5% 气血"
+              }
+            ]
+          }
+        ]
+      },
+      "source": "3.2/3.6",
+      "sources": {
+        "minAllocatedPoints": "3.2",
+        "powerCoef": "3.6",
+        "passive.value": "3.2"
+      }
+    },
+    {
+      "key": "zhuji",
+      "name": "筑基",
+      "desc": "已分配点数 ≥20 触发；被动 +3% 双攻；战力加成系数 +3%。",
+      "minAllocatedPoints": 20,
+      "powerCoef": 0.03,
+      "passive": {
+        "name": "筑基被动·双攻 +3%",
+        "desc": "自身物攻与法攻各 +3%（作用于 3.1 派生后属性）。",
+        "stats": ["atkPhys", "atkMag"],
+        "value": 0.03,
+        "mode": "multiply",
+        "source": "3.2",
+        "hooks": [
+          {
+            "hook": "ON_BATTLE_INIT",
+            "oncePer": "battle",
+            "priorityClass": "OTHER",
+            "ops": [
+              {
+                "op": "MOD_STAT",
+                "stat": "atkPhys",
+                "value": 0.03,
+                "mode": "multiply",
+                "desc": "筑基 +3% 物攻"
+              },
+              {
+                "op": "MOD_STAT",
+                "stat": "atkMag",
+                "value": 0.03,
+                "mode": "multiply",
+                "desc": "筑基 +3% 法攻"
+              }
+            ]
+          }
+        ]
+      },
+      "source": "3.2/3.6",
+      "sources": {
+        "minAllocatedPoints": "3.2",
+        "powerCoef": "3.6",
+        "passive.value": "3.2"
+      }
+    },
+    {
+      "key": "jindan",
+      "name": "金丹",
+      "desc": "已分配点数 ≥30 触发；被动 +4% 速度；战力加成系数 +3%。",
+      "minAllocatedPoints": 30,
+      "powerCoef": 0.03,
+      "passive": {
+        "name": "金丹被动·速度 +4%",
+        "desc": "自身速度 +4%（作用于 3.1 派生后属性）。",
+        "stat": "speed",
+        "value": 0.04,
+        "mode": "multiply",
+        "source": "3.2",
+        "hooks": [
+          {
+            "hook": "ON_BATTLE_INIT",
+            "oncePer": "battle",
+            "priorityClass": "OTHER",
+            "ops": [
+              {
+                "op": "MOD_STAT",
+                "stat": "speed",
+                "value": 0.04,
+                "mode": "multiply",
+                "desc": "金丹 +4% 速度"
+              }
+            ]
+          }
+        ]
+      },
+      "source": "3.2/3.6",
+      "sources": {
+        "minAllocatedPoints": "3.2",
+        "powerCoef": "3.6",
+        "passive.value": "3.2"
+      }
+    },
+    {
+      "key": "yuanying",
+      "name": "元婴",
+      "desc": "已分配点数 ≥40 触发；被动 +5% 暴击率；战力加成系数 +5%。",
+      "minAllocatedPoints": 40,
+      "powerCoef": 0.05,
+      "passive": {
+        "name": "元婴被动·暴击率 +5%",
+        "desc": "自身暴击率 +5%（与 4.3 基础暴击率 5% 相加）。",
+        "stat": "critRate",
+        "value": 0.05,
+        "mode": "add",
+        "source": "3.2",
+        "hooks": [
+          {
+            "hook": "ON_BATTLE_INIT",
+            "oncePer": "battle",
+            "priorityClass": "OTHER",
+            "ops": [
+              {
+                "op": "MOD_STAT",
+                "stat": "critRate",
+                "value": 0.05,
+                "mode": "add",
+                "desc": "元婴 +5% 暴击率"
+              }
+            ]
+          }
+        ]
+      },
+      "source": "3.2/3.6",
+      "sources": {
+        "minAllocatedPoints": "3.2",
+        "powerCoef": "3.6",
+        "passive.value": "3.2"
+      }
+    },
+    {
+      "key": "huashen",
+      "name": "化神",
+      "desc": "已分配点数 ≥50 触发；被动 +15% 大招伤害；战力加成系数 +8%。",
+      "minAllocatedPoints": 50,
+      "powerCoef": 0.08,
+      "passive": {
+        "name": "化神被动·大招伤害 +15%",
+        "desc": "自身释放大招时伤害 +15%。",
+        "stat": "ultDamage",
+        "value": 0.15,
+        "mode": "multiply",
+        "source": "3.2",
+        "hooks": [
+          {
+            "hook": "PRE_DAMAGE",
+            "when": {
+              "expr": "flag('isUltimate') == 1"
+            },
+            "oncePer": "turn",
+            "priorityClass": "DAMAGE_MOD",
+            "ops": [
+              {
+                "op": "MOD_STAT",
+                "stat": "ultDamage",
+                "value": 0.15,
+                "mode": "multiply",
+                "desc": "化神 +15% 大招伤害"
+              }
+            ]
+          }
+        ]
+      },
+      "source": "3.2/3.6",
+      "sources": {
+        "minAllocatedPoints": "3.2",
+        "powerCoef": "3.6",
+        "passive.value": "3.2"
+      }
+    }
+  ],
+  "borrow": {
+    "name": "借用修为",
+    "desc": "可借点数 = 50 − 当前已分配点数；借出方扣 3 点、借入方得 2 点（1 点蒸发）；境界按已分配（含借入）点数实时判定；借出方因借点掉境界时保留原境界被动，仅被动保留（R6 默认同时保留原战力加成系数）。",
+    "source": "3.2/2.3/R6",
+    "outCost": 3,
+    "inGain": 2,
+    "evaporation": 1,
+    "keepOriginalRealmPassive": true,
+    "keepOriginalPowerCoef": true,
+    "judgeRealmByAllocatedIncludingBorrowed": true,
+    "maxBorrow": {
+      "name": "借点上限口径",
+      "desc": "可借点数 = 50 − 当前已分配点数；借出方可借点数 ≥ 3 × 借出次数（2.3 战前校验）；借入方已分配（含借入）点数不超过 50 点。",
+      "source": "3.2/2.3",
+      "availableToLendFormula": "50 − 当前已分配点数",
+      "maxLendTimesFormula": "floor((50 − 当前已分配点数) / 3)",
+      "maxBorrowInPointsFormula": "50 − 当前已分配点数",
+      "maxBorrowInTimesFormula": "floor((50 − 当前已分配点数) / 2)",
+      "validationRule": "借出方可借点数 ≥ 3 × 借出次数",
+      "sources": {
+        "availableToLendFormula": "3.2",
+        "maxLendTimesFormula": "3.2/2.3",
+        "maxBorrowInPointsFormula": "3.2",
+        "maxBorrowInTimesFormula": "3.2",
+        "validationRule": "2.3"
+      }
+    },
+    "sources": {
+      "outCost": "3.2",
+      "inGain": "3.2",
+      "evaporation": "3.2",
+      "keepOriginalRealmPassive": "3.2",
+      "keepOriginalPowerCoef": "R6",
+      "judgeRealmByAllocatedIncludingBorrowed": "3.2"
+    },
+    "hooks": [
+      {
+        "hook": "ON_BATTLE_INIT",
+        "when": {
+          "expr": "flag('realmDowngradedByBorrow') == 1"
+        },
+        "oncePer": "battle",
+        "priorityClass": "DEFENSE_IMMUNE",
+        "ops": [
+          {
+            "op": "SET_FLAG",
+            "key": "keepOriginalRealmPassive",
+            "value": true,
+            "desc": "借出方因借点掉境界时保留原境界被动与战力加成系数"
+          }
+        ]
+      }
+    ]
+  },
+  "healCoeff": {
+    "name": "治疗系数",
+    "desc": "治疗系数 = 1 + 灵 × 0.02；其中「灵」取借用修为后已分配的有效点数；配队角色卡实时公示该系数，治疗与护盾预估按该系数展示；复苏固定 50% 不受系数影响，单独注明。",
+    "formula": "1 + 灵 × 0.02",
+    "base": 1.0,
+    "perSpirit": 0.02,
+    "spiritSource": "借用修为后已分配的有效「灵」点数（含借入）",
+    "publicDisplayInTeamBuilder": true,
+    "shieldEstimateUsesHealCoeff": true,
+    "reviveFixedPct": 0.5,
+    "reviveUnaffectedByHealCoeff": true,
+    "source": "3.1/4.4/4.7/3.6",
+    "sources": {
+      "base": "3.1",
+      "perSpirit": "3.1",
+      "spiritSource": "3.1",
+      "reviveFixedPct": "4.7/3.1",
+      "reviveUnaffectedByHealCoeff": "3.1/4.7"
+    },
+    "hooks": [
+      {
+        "hook": "ON_BATTLE_INIT",
+        "oncePer": "battle",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "MOD_STAT",
+            "stat": "healCoeff",
+            "mode": "set",
+            "valueExpr": "1 + attr('ling') * 0.02",
+            "desc": "治疗系数 = 1 + 灵（借用修为后已分配有效点数，非灵宠灵力）× 0.02"
+          }
+        ]
+      },
+      {
+        "hook": "ON_HP_LOSS",
+        "when": {
+          "expr": "flag('isRevive') == 1"
+        },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "HEAL",
+            "ratioOfMaxHp": 0.5,
+            "ignoreHealCoeff": true,
+            "desc": "复苏固定 50%，不受治疗系数影响"
+          }
+        ]
+      }
+    ]
+  },
+  "petAttributes": {
+    "name": "灵宠属性与加点口径",
+    "desc": "六项属性（气血/物攻/法攻/物防/法防/速度）＝基础值 + 品种成长 + 30 点自由加点；基础六项之和约为人物队伍均值的 2/3；六项属性总值约为人物队伍均值 2/3；灵宠不设 MP，用灵力（初始 3、上限 5、每回合 +1）；「灵」只提供 +2 法攻，不提供 MP。",
+    "source": "3.4/4.6",
+    "freePoints": 30,
+    "spiritGivesMp": false,
+    "spiritGivesMagAtk": 2,
+    "sixStatsTotalRatioToHeroAvg": 0.6666666666666666,
+    "baseSixStatsRatioToHeroAvg": 0.6666666666666666,
+    "spiritInitial": 3,
+    "spiritCap": 5,
+    "spiritPerRound": 1,
+    "sources": {
+      "freePoints": "3.4",
+      "spiritGivesMp": "3.4",
+      "spiritGivesMagAtk": "3.4",
+      "sixStatsTotalRatioToHeroAvg": "3.4（约为 2/3）",
+      "baseSixStatsRatioToHeroAvg": "3.4（约为 2/3）",
+      "spiritInitial": "3.4/4.6",
+      "spiritCap": "3.4/4.6",
+      "spiritPerRound": "3.4/4.6"
+    }
+  }
+}

@@ -1,0 +1,1060 @@
+{
+  "name": "全局常量",
+  "desc": "《云墟仙战·擂台录》全局战斗与配队常量；所有数值取自 docs/00-需求原文.md 及 00-contracts/precedence.md 唯一生效口径，均在配队面板或战斗日志中公开，无隐藏规则。",
+  "source": "0/1.2",
+  "fiveElements": {
+    "name": "五行相克",
+    "desc": "相克链 金→木→土→水→火→金；克制 ×1.25、被克 ×0.8、无关 ×1.0；异常附着：金裂甲/木藤毒/水寒霜（→冰封）/火灼烧/土岩压；配队界面标注，周常五行克制反转共用 flags.invertFiveElements。",
+    "source": "4.5/4.3/R15/7.2 C5",
+    "chain": [
+      "metal",
+      "wood",
+      "earth",
+      "water",
+      "fire",
+      "metal"
+    ],
+    "chainName": "金→木→土→水→火→金",
+    "advantage": 1.25,
+    "disadvantage": 0.8,
+    "neutral": 1.0,
+    "elementStatusMap": {
+      "metal": "armorBreak",
+      "wood": "vinePoison",
+      "water": "frost",
+      "fire": "burn",
+      "earth": "rockPress"
+    },
+    "invertFlag": "invertFiveElements",
+    "invertAdvantage": 0.8,
+    "invertDisadvantage": 1.25,
+    "sources": {
+      "chain": "4.5",
+      "advantage": "4.3/4.5",
+      "disadvantage": "4.3/4.5",
+      "neutral": "4.3",
+      "elementStatusMap": "4.5/4.4",
+      "invertFlag": "R15/2.2/7.2 C5",
+      "invertAdvantage": "7.2 C5",
+      "invertDisadvantage": "7.2 C5"
+    }
+  },
+  "combat": {
+    "name": "伤害结算与战斗事件常量",
+    "desc": "4.3 calcDamage 十步常量、护盾交互矩阵、状态附着钳制、反噬链深度与元素反应上限、4.4 关键状态数值、8 章伤害预估。",
+    "source": "4.3/4.4/4.5/8/R4/R11",
+    "critRate": 0.05,
+    "critMult": 1.5,
+    "dodge": 0.03,
+    "variance": 0.05,
+    "varianceLow": 0.95,
+    "varianceHigh": 1.05,
+    "baseDenominator": 280,
+    "minDamage": 1,
+    "defenseFactor": 0.3,
+    "statusAttachClamp": [
+      0.05,
+      0.95
+    ],
+    "statusAttachDefaultChance": 1.0,
+    "statusHitBase": 0.0,
+    "statusResistBase": 0.0,
+    "statusTransformCap": 1.0,
+    "reflectMaxDepth": 2,
+    "reflectSecondLayerScale": 0.5,
+    "reflectControlStatusForbidden": true,
+    "reflectStacksFixed": 1,
+    "reactionMaxPerTargetPerTurn": 1,
+    "reactionOrder": [
+      "metal",
+      "water",
+      "wood",
+      "fire",
+      "earth"
+    ],
+    "reactionOrderName": "金→水→木→火→土",
+    "reactionOrderBasis": "R4 唯一生效口径（裁决 4.3 正文「金→木→水→火→土」与 4.5/dsl-spec.js 的顺序冲突）",
+    "freezeDamageTakenMult": 0.8,
+    "freezeConvertChance": 0.65,
+    "freezeConvertChanceWithSet4": 1.0,
+    "frostStacksForFreezeConvert": 2,
+    "freezeConvertOrder": "状态附着 → 元素反应判定/结算 → 冰封转化 → 二次反噬（R4）",
+    "calcDamageSteps": [
+      "1 命中（rand > hit 未命中）与闪避（rand < 0.03）",
+      "2 有效攻击 = 对应属性 ×(1 − 攻击下降) 或 ×(1 + 攻击提升)",
+      "3 有效防御 = 法攻技能取法防，否则物防；×(1 − 防御下降)，下限 0",
+      "4 基础值 = 有效攻击 × 技能倍率 − 有效防御 × 0.3",
+      "5 五行修正 = 基础值 × 系数（克制 1.25 / 被克 0.8 / 无关 1.0）",
+      "6 防御减伤 = ×(1 − 有效防御 / (有效防御 + 280))",
+      "7 守势减伤 = ×(1 − 守势值)，唯一槽取最高不叠乘",
+      "8 随机浮动 = ×rand(0.95, 1.05)",
+      "9 暴击 = rand < 0.05 时 ×1.5",
+      "10 最终伤害 = max(1, round(结果))"
+    ],
+    "guardSlot": {
+      "name": "守势唯一槽",
+      "desc": "调息 25% / 狮子吼 30% / 防御 30%，取最高不叠乘，2 回合计时；防御的 +50% 双防与受击额外 +10 RP 独立生效。",
+      "source": "4.3/4.4/4.2/R11",
+      "values": {
+        "tiaoxi": 0.25,
+        "lionRoar": 0.3,
+        "defend": 0.3
+      },
+      "duration": 2,
+      "takeHighestOnly": true,
+      "sources": {
+        "tiaoxi": "3.3 通用·调息/4.3",
+        "lionRoar": "3.3 磐石·狮子吼/4.3",
+        "defend": "4.2/4.3",
+        "duration": "4.3/4.4",
+        "takeHighestOnly": "R11"
+      }
+    },
+    "defendDefBonus": 0.5,
+    "dot": {
+      "name": "持续伤害",
+      "desc": "藤毒每层每回合损失最大气血 8% 法术伤害（上限 3 层，每层独立 3 回合）；灼烧每回合损失最大气血 8% 物理伤害（3 回合可刷新，受暴击直伤 +20%）；DOT 不经五行/浮动/暴击，不触发反噬与受击 RP，仍受守势与下限 1 约束。",
+      "source": "4.3/4.4",
+      "vinePoisonPctMaxHpPerStack": 0.08,
+      "vinePoisonStacksMax": 3,
+      "vinePoisonTurnsPerStack": 3,
+      "burnPctMaxHp": 0.08,
+      "burnTurns": 3,
+      "burnCritDirectDamageBonus": 0.2,
+      "sources": {
+        "vinePoisonPctMaxHpPerStack": "4.3/4.4",
+        "vinePoisonStacksMax": "4.3/4.4",
+        "vinePoisonTurnsPerStack": "4.3/4.4",
+        "burnPctMaxHp": "4.3/4.4",
+        "burnTurns": "4.3/4.4",
+        "burnCritDirectDamageBonus": "4.3/4.4"
+      }
+    },
+    "estimate": {
+      "name": "伤害预估",
+      "desc": "base = max(1, 基础值 × 五行系数 × 防御减伤 × 守势系数)（先取下限，不含浮动与暴击）；低 max(1, round(base × 0.95))／高 max(1, round(base × 1.05))／暴击 round(base × 1.5)／均值 round(base)。",
+      "source": "8",
+      "baseMin": 1,
+      "lowMult": 0.95,
+      "highMult": 1.05,
+      "critMult": 1.5,
+      "meanMult": 1.0,
+      "sources": {
+        "baseMin": "8",
+        "lowMult": "8",
+        "highMult": "8",
+        "critMult": "8",
+        "meanMult": "8"
+      }
+    },
+    "shieldMatrix": [
+      {
+        "event": "技能直伤（命中）",
+        "absorb": true,
+        "hpLoss": "final−absorb",
+        "hitRp": "仅掉血部分",
+        "reflect": true,
+        "source": "4.3 护盾交互矩阵"
+      },
+      {
+        "event": "DOT（藤毒/灼烧）",
+        "absorb": true,
+        "hpLoss": "final−absorb",
+        "hitRp": false,
+        "reflect": false,
+        "source": "4.3 护盾交互矩阵"
+      },
+      {
+        "event": "元素反应伤害",
+        "absorb": true,
+        "hpLoss": "final−absorb",
+        "hitRp": false,
+        "reflect": false,
+        "source": "4.3 护盾交互矩阵"
+      },
+      {
+        "event": "反噬/反弹伤害",
+        "absorb": true,
+        "hpLoss": "final−absorb",
+        "hitRp": "仅掉血部分",
+        "reflect": true,
+        "reflectMaxDepth": 2,
+        "source": "4.3 护盾交互矩阵"
+      },
+      {
+        "event": "倒地自动负血递增",
+        "absorb": false,
+        "hpLoss": "直接加深",
+        "hitRp": false,
+        "reflect": false,
+        "source": "4.3 护盾交互矩阵"
+      },
+      {
+        "event": "自损（燃血/焚心）",
+        "absorb": false,
+        "hpLoss": "直接扣（最低留 1）",
+        "hitRp": false,
+        "reflect": false,
+        "source": "4.3 护盾交互矩阵"
+      }
+    ],
+    "sources": {
+      "critRate": "4.3",
+      "critMult": "4.3",
+      "dodge": "4.3",
+      "variance": "4.3",
+      "varianceLow": "4.3",
+      "varianceHigh": "4.3",
+      "baseDenominator": "4.3",
+      "minDamage": "4.3",
+      "defenseFactor": "4.3 步骤 4",
+      "statusAttachClamp": "4.3",
+      "statusAttachDefaultChance": "4.3",
+      "statusHitBase": "4.3",
+      "statusResistBase": "4.3",
+      "statusTransformCap": "4.3",
+      "reflectMaxDepth": "4.3/dsl-spec.js",
+      "reflectSecondLayerScale": "4.3",
+      "reflectControlStatusForbidden": "4.3",
+      "reflectStacksFixed": "4.3",
+      "reactionMaxPerTargetPerTurn": "4.3/4.5/R4/dsl-spec.js",
+      "reactionOrder": "R4/dsl-spec.js",
+      "freezeDamageTakenMult": "4.4",
+      "freezeConvertChance": "4.4/5.1",
+      "freezeConvertChanceWithSet4": "4.4/5.1/B.3 寒汐凝冰套 4 件",
+      "frostStacksForFreezeConvert": "4.4",
+      "defendDefBonus": "4.2/R11"
+    },
+    "consecutiveCritPerStack": 0.03,
+    "consecutiveCritMaxStacks": 3,
+    "consecutiveCritSource": "3.3 门派被动「连续攻击技能叠加暴击率」原文未给具体叠值，取引擎默认常量（配置可调）"
+  },
+  "rp": {
+    "name": "RP 资源与溢出边界",
+    "desc": "RP 初始 0；完成行动 +15（≥100 不再增加，混乱代打不计）；受击 RP＝本次实际扣除生命百分比 ×100、单次上限 +75，仅此部分可溢出至硬上限 200；护盾吸收部分不产 RP；大招满 100 释放、固定消耗 100、溢出结转不清零，溢出 100–200 每 20 RP +5% 伤害/效果，满 200 后每保留 1 回合再 +5%，合计上限 +30%；释放后蓄势回合数（RP 溢出满 200 后的保留回合计数）清零。",
+    "source": "4.6/4.2/4.1/2.2/3.4/R7",
+    "initial": 0,
+    "actionGain": 15,
+    "softCap": 100,
+    "ultCost": 100,
+    "overflowCap": 200,
+    "hardCap": 200,
+    "overflowStepRp": 20,
+    "overflowStepBonus": 0.05,
+    "overflowBonusMax": 0.3,
+    "overflowPerRound": 0.05,
+    "overflowPerRoundPct": 5,
+    "hitGain": 10,
+    "hitGainCondition": "仅防御态受击额外 +10 RP（4.2）；非防御态无固定 +10 受击 RP",
+    "hitFlatGainDefault": 0,
+    "hitPercentFactor": 100,
+    "hitCap": 75,
+    "shieldAbsorbGain": 0,
+    "defendGain": 10,
+    "defendActionGain": 15,
+    "chaosSubstituteGain": 0,
+    "skipWhenStunnedOrFrozen": true,
+    "notGrantedAtTurnEnd": true,
+    "outOfActionSoftCapExempt": true,
+    "resetOverflowHoldRoundsOnUlt": true,
+    "negativeHpHitRpBasis": "本次实际扣除生命值 / 最大生命值（负血单位同样按本次实际扣除量计，不按负血增量）",
+    "outOfActionSources": [
+      {
+        "name": "怒焰丹",
+        "amount": 30,
+        "source": "3.5/4.6"
+      },
+      {
+        "name": "战意 buff",
+        "amount": 15,
+        "source": "2.2/4.6"
+      },
+      {
+        "name": "猎血追命套 6 件",
+        "amount": 20,
+        "source": "B.3/4.6"
+      },
+      {
+        "name": "怒气共生充能",
+        "amount": 20,
+        "source": "3.4"
+      }
+    ],
+    "boundaryCases": [
+      {
+        "case": "95 → 行动",
+        "result": 100,
+        "desc": "95→行动=100（截尾）",
+        "source": "4.6"
+      },
+      {
+        "case": "105 → 行动",
+        "result": 105,
+        "desc": "105→行动=105（不增）",
+        "source": "4.6"
+      },
+      {
+        "case": "190 → 受击 +75",
+        "result": 200,
+        "desc": "190→受击+75=200（钳制）",
+        "source": "4.6"
+      },
+      {
+        "case": "120 → 大招",
+        "carryOver": 20,
+        "bonus": 0.05,
+        "desc": "120→大招结转 20、加成 +5%",
+        "source": "4.6"
+      },
+      {
+        "case": "混乱代打",
+        "result": 0,
+        "desc": "混乱代打 0 不计",
+        "source": "4.6/4.2"
+      }
+    ],
+    "mp": {
+      "name": "人物 MP",
+      "desc": "初始 = 80 + 灵 × 3；每回合 +10。",
+      "source": "4.6/4.1",
+      "base": 80,
+      "perSpirit": 3,
+      "perRoundRegen": 10,
+      "sources": {
+        "base": "4.6/3.1",
+        "perSpirit": "4.6/3.1",
+        "perRoundRegen": "4.6/4.1"
+      }
+    },
+    "spirit": {
+      "name": "灵宠灵力",
+      "desc": "灵宠不设 MP，用灵力：初始 3、上限 5、每回合 +1；「灵」只提供 +2 法攻，不提供 MP。",
+      "source": "3.4/4.6",
+      "initial": 3,
+      "cap": 5,
+      "perRoundRegen": 1,
+      "sources": {
+        "initial": "3.4/4.6",
+        "cap": "3.4/4.6",
+        "perRoundRegen": "3.4/4.6"
+      }
+    },
+    "petCapDogma": {
+      "name": "灵宠 RP 上限口径",
+      "desc": "灵宠 RP 初始 0；完成行动 +15（≥100 不再增加）；受击 RP＝损失生命百分比 ×100、单次上限 +75，仅此可溢出，硬上限 200；不设独立大招，RP ≥100 时仅按怒气共生为主人充能（主人获 RP 时灵宠同步获 30%，可为主人充能 20、每局 2 次后自身清零；「守锐」被动时同步量 30%→36%）。",
+      "source": "4.6/3.4/3.4 宠物技能·守锐",
+      "initial": 0,
+      "actionGain": 15,
+      "softCap": 100,
+      "hitPercentFactor": 100,
+      "hitCap": 75,
+      "hardCap": 200,
+      "hasUltimate": false,
+      "rageSymbiosisSyncRatio": 0.3,
+      "rageSymbiosisSyncRatioWithPassive": 0.36,
+      "rageSymbiosisChargeAmount": 20,
+      "rageSymbiosisPerBattleUses": 2,
+      "rageSymbiosisMinRp": 100,
+      "sources": {
+        "initial": "4.6",
+        "actionGain": "4.6",
+        "softCap": "4.6",
+        "hitPercentFactor": "4.6",
+        "hitCap": "4.6",
+        "hardCap": "4.6",
+        "hasUltimate": "4.6/3.4",
+        "rageSymbiosisSyncRatio": "3.4 协战·怒气共生",
+        "rageSymbiosisSyncRatioWithPassive": "3.4 灵宠技能·守锐",
+        "rageSymbiosisChargeAmount": "3.4 协战·怒气共生",
+        "rageSymbiosisPerBattleUses": "3.4 协战·怒气共生",
+        "rageSymbiosisMinRp": "3.4 协战·怒气共生"
+      },
+      "hooks": [
+        {
+          "hook": "ON_ACTION_DONE",
+          "when": {
+            "expr": "flag('isPet') == 1"
+          },
+          "oncePer": "turn",
+          "priorityClass": "OTHER",
+          "ops": [
+            {
+              "op": "GAIN_RP",
+              "amount": 15,
+              "softCap": 100,
+              "desc": "灵宠完成行动 +15 RP，≥100 不再增加"
+            }
+          ]
+        }
+      ]
+    },
+    "sources": {
+      "initial": "4.6",
+      "actionGain": "4.6",
+      "softCap": "4.6",
+      "ultCost": "4.6",
+      "overflowCap": "4.6",
+      "hardCap": "4.6",
+      "overflowStepRp": "4.6",
+      "overflowStepBonus": "4.6",
+      "overflowBonusMax": "4.6",
+      "overflowPerRound": "4.6",
+      "overflowPerRoundPct": "4.6",
+      "hitGain": "4.2（防御态受击额外 +10 RP）",
+      "hitFlatGainDefault": "4.6",
+      "hitPercentFactor": "4.6",
+      "hitCap": "4.6",
+      "shieldAbsorbGain": "4.3/4.6",
+      "defendGain": "4.2",
+      "defendActionGain": "4.6",
+      "chaosSubstituteGain": "4.2/4.6",
+      "skipWhenStunnedOrFrozen": "4.6",
+      "notGrantedAtTurnEnd": "4.1",
+      "outOfActionSoftCapExempt": "4.6",
+      "resetOverflowHoldRoundsOnUlt": "4.6/R7"
+    },
+    "hooks": [
+      {
+        "hook": "ON_ACTION_DONE",
+        "when": {
+          "expr": "flag('isChaosSubstitute') == 0 && flag('isDefending') == 0"
+        },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "GAIN_RP",
+            "amount": 15,
+            "softCap": 100,
+            "hardCap": 200,
+            "desc": "完成行动 +15 RP，≥100 不再增加；混乱代打不计"
+          }
+        ]
+      },
+      {
+        "hook": "ON_HP_LOSS",
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "GAIN_RP",
+            "percentOfMaxHpFactor": 100,
+            "maxPerHit": 75,
+            "hardCap": 200,
+            "shieldAbsorbGain": 0,
+            "desc": "受击 RP＝本次实际扣除生命百分比 ×100，单次上限 +75，护盾吸收部分不产 RP，仅此部分可溢出至 200"
+          }
+        ]
+      },
+      {
+        "hook": "ON_HP_LOSS",
+        "when": {
+          "expr": "flag('isDefending') == 1"
+        },
+        "oncePer": "round",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "GAIN_RP",
+            "amount": 10,
+            "hardCap": 200,
+            "desc": "防御受击额外 +10 RP，与受击 RP 叠加"
+          }
+        ]
+      }
+    ]
+  },
+  "downed": {
+    "name": "倒地、负血、阵亡与扶起",
+    "desc": "人物气血可降为负，累计跨越 −50% 即彻底阵亡（无需恰好等于），不可被治疗/复苏扶起；倒地每回合自动扣血 10%/15%/20%/25%/30%（之后维持 30%），护盾不拦、不产 RP；倒地受伤害梯度减伤 第 1 回合 −70%、第 2 回合 −50%、第 3 回合起 −30%；灵宠气血归零进入灵契断绝，不走负血梯度。顺序严格为：倒地结算 → 补天玉检查 → 全灭判负。",
+    "source": "4.7/R13/R14",
+    "sequence": [
+      0.1,
+      0.15,
+      0.2,
+      0.25,
+      0.3
+    ],
+    "sequenceAfterRound5": 0.3,
+    "damageReduction": [
+      0.7,
+      0.5,
+      0.3
+    ],
+    "damageReductionFromRound": 3,
+    "deathLine": -0.5,
+    "deathOnStrictCross": true,
+    "reviveTarget": {
+      "name": "扶起比例与复苏配额",
+      "desc": "扶起：普通治疗 30%、「复苏」50%，均为固定值不受治疗系数影响；复苏 CD 3 回合、每局每角色最多 2 次；灵宠施放复苏消耗目标主人的次数，与人物复苏共用同一 2 次配额，同时额外消耗灵宠自身 2 点灵力（灵力不足则不触发）；普通回春类治疗仅作用于气血 >0 单位，不拉负血。",
+      "source": "4.7/3.1",
+      "normalHealPct": 0.3,
+      "reviveSkillPct": 0.5,
+      "fixedNotAffectedByHealCoeff": true,
+      "reviveCooldownRounds": 3,
+      "reviveMaxPerHeroPerBattle": 2,
+      "petReviveSharesOwnerQuota": true,
+      "petReviveSpiritCost": 2,
+      "petReviveBlockedIfSpiritInsufficient": true,
+      "normalHealOnlyAboveZero": true,
+      "sources": {
+        "normalHealPct": "4.7",
+        "reviveSkillPct": "4.7/3.1",
+        "fixedNotAffectedByHealCoeff": "4.7/3.1",
+        "reviveCooldownRounds": "4.7",
+        "reviveMaxPerHeroPerBattle": "4.7",
+        "petReviveSharesOwnerQuota": "4.7",
+        "petReviveSpiritCost": "4.7"
+      }
+    },
+    "butianyuRevive": {
+      "artifactId": "butianyu",
+      "name": "补天玉（倒地检查）",
+      "desc": "人物倒地扶起至 20% 气血 + 3 回合每回合回 10%，每场 1 次；最后站立人物倒地时可在全灭判负前触发并扶起，阻止判负；扶起成功清除负血并脱离倒地；灵宠不适用。",
+      "source": "3.5/4.7/R13",
+      "revivePct": 0.2,
+      "healPctPerRound": 0.1,
+      "healRounds": 3,
+      "usesPerBattle": 1,
+      "heroOnly": true,
+      "blocksWipe": true,
+      "sources": {
+        "revivePct": "3.5",
+        "healPctPerRound": "3.5",
+        "healRounds": "3.5",
+        "usesPerBattle": "3.5",
+        "heroOnly": "4.7/R13",
+        "blocksWipe": "4.7/R13"
+      }
+    },
+    "renewBond": {
+      "name": "燃血续契 / 中断续契",
+      "desc": "灵宠气血归零进入灵契断绝（本局退场、不走负血梯度，仍计入全灭判负），每个灵宠只能由该主人复活；「燃血续契」不占回合行动、不计入技能池与携带上限，施放后技能名自动改为「中断续契」；续契每回合结束扣主人 10% 最大气血与 10% 最大法力，成功扣一次计 1 个已扣成功回合，满 5 自动结束并隐藏技能；主人气血或法力低于 30% 时本回合不扣、不计成功回合，恢复到 ≥30% 后继续；灵宠按已扣成功回合数 ×20% 最大气血归队；「中断续契」不占回合行动，主动使用按 ×20% 归队，主人中途阵亡时于回合结束时自动使用按 ×10% 归队。",
+      "source": "4.7/R14",
+      "tickPctMaxHp": 0.1,
+      "tickPctMaxMp": 0.1,
+      "tickThresholdPct": 0.3,
+      "maxSuccessfulTicks": 5,
+      "returnPctPerSuccessfulTick": 0.2,
+      "interruptReturnPctPerSuccessfulTick": 0.2,
+      "ownerDeathAutoInterruptReturnPctPerSuccessfulTick": 0.1,
+      "usesTurnAction": false,
+      "countsInSkillPool": false,
+      "sources": {
+        "tickPctMaxHp": "4.7",
+        "tickPctMaxMp": "4.7",
+        "tickThresholdPct": "4.7",
+        "maxSuccessfulTicks": "4.7",
+        "returnPctPerSuccessfulTick": "4.7",
+        "interruptReturnPctPerSuccessfulTick": "4.7",
+        "ownerDeathAutoInterruptReturnPctPerSuccessfulTick": "4.7"
+      }
+    },
+    "sacrificeDormant": {
+      "name": "献祭爆发与灵契沉睡",
+      "desc": "献祭后立即获得灵宠最大气血 30% 护盾、自身 3 回合伤害 +30%；灵宠进入灵契沉睡，2 回合后以 50% 最大气血、清除异常归队；沉睡期间不可选中/不可行动/不计入存活单位数/不参与 100 回合气血占比求和/不走负血流程，计入全灭判负；献祭不触发任何亡语。",
+      "source": "4.7/附录 B 献祭爆发条/R14",
+      "shieldPctPetMaxHp": 0.3,
+      "damageBonus": 0.3,
+      "damageBonusRounds": 3,
+      "dormantRounds": 2,
+      "returnPctMaxHp": 0.5,
+      "countsInWipe": true,
+      "isAlive": false,
+      "triggersDeathrattle": false,
+      "sources": {
+        "shieldPctPetMaxHp": "附录 B 献祭爆发",
+        "damageBonus": "附录 B 献祭爆发",
+        "damageBonusRounds": "附录 B 献祭爆发",
+        "dormantRounds": "4.7/附录 B 献祭爆发",
+        "returnPctMaxHp": "4.7/附录 B 献祭爆发",
+        "countsInWipe": "4.7/R14",
+        "isAlive": "4.7",
+        "triggersDeathrattle": "4.7/R14"
+      }
+    },
+    "statusFields": [
+      {
+        "status": "STANDING",
+        "name": "站立",
+        "isAlive": true,
+        "countsInWipe": true,
+        "isTargetable": true,
+        "allowsNegativeHp": false,
+        "source": "4.7"
+      },
+      {
+        "status": "DOWNED",
+        "name": "倒地",
+        "isAlive": false,
+        "countsInWipe": true,
+        "isTargetable": "仅扶起/复苏类",
+        "allowsNegativeHp": true,
+        "source": "4.7"
+      },
+      {
+        "status": "DEAD",
+        "name": "阵亡",
+        "isAlive": false,
+        "countsInWipe": true,
+        "isTargetable": false,
+        "allowsNegativeHp": true,
+        "deathLine": -0.5,
+        "source": "4.7"
+      },
+      {
+        "status": "SEVERED",
+        "name": "灵契断绝",
+        "isAlive": false,
+        "countsInWipe": true,
+        "isTargetable": false,
+        "allowsNegativeHp": false,
+        "source": "4.7"
+      },
+      {
+        "status": "DORMANT",
+        "name": "灵契沉睡",
+        "isAlive": false,
+        "countsInWipe": true,
+        "isTargetable": false,
+        "allowsNegativeHp": false,
+        "source": "4.7/R14"
+      }
+    ],
+    "resolutionOrder": [
+      "倒地结算（伤害、倒地状态与负血变化，含回合自动递增）",
+      "补天玉检查（仅人物最后站立者倒地时可触发并阻止判负）",
+      "全灭判负（仅当补天玉未触发且一方 10 单位全部倒地/阵亡/断绝/沉睡）"
+    ],
+    "turnOrderCheck": [
+      "回合开始（回合级法宝→行动序列，剔除眩晕/冰封）",
+      "单位行动后结算",
+      "灵宠气血归零入断绝",
+      "倒地结算后补天玉检查（仅人物最后站立者，阻止判负）",
+      "全灭判负",
+      "回合末（MP+10/DOT/状态−1/续契扣血/沉睡计时）",
+      "第 100 回合判定（① 存活数 ② 气血百分比之和 ③ 平局）"
+    ],
+    "roundCapJudgement": {
+      "name": "100 回合上限判定",
+      "desc": "① 存活单位数（气血 >0，人宠同权；倒地/阵亡/灵契断绝/灵契沉睡不计）多者胜；② 相同则比较存活单位当前气血百分比之和；③ 仍相同判平局：单人按挑战方负，PVP 双方不计胜点、按竞技点产出公式各得平局档竞技点。",
+      "source": "4.7",
+      "steps": [
+        "存活单位数",
+        "存活单位当前气血百分比之和",
+        "平局（单人按挑战方负/PVP 各得平局档竞技点）"
+      ],
+      "roundCap": 100
+    },
+    "sources": {
+      "sequence": "4.7",
+      "sequenceAfterRound5": "4.7",
+      "damageReduction": "4.7",
+      "damageReductionFromRound": "4.7",
+      "deathLine": "4.7",
+      "deathOnStrictCross": "4.7",
+      "resolutionOrder": "4.7/R13"
+    },
+    "hooks": [
+      {
+        "hook": "ON_DOWNED",
+        "when": {
+          "expr": "attr('downedGain') == 0"
+        },
+        "oncePer": "turn",
+        "priorityClass": "DEFENSE_IMMUNE",
+        "ops": [
+          {
+            "op": "TRUE_DAMAGE",
+            "ratioOfMaxHp": 0.1,
+            "bypassShield": true,
+            "hitRp": false,
+            "reflect": false,
+            "desc": "倒地后第 1 回合自动扣最大气血 10%，护盾不拦、不产 RP、不触发反噬"
+          }
+        ]
+      },
+      {
+        "hook": "ON_DOWNED",
+        "when": {
+          "expr": "attr('downedGain') == 1"
+        },
+        "oncePer": "turn",
+        "priorityClass": "DEFENSE_IMMUNE",
+        "ops": [
+          {
+            "op": "TRUE_DAMAGE",
+            "ratioOfMaxHp": 0.15,
+            "bypassShield": true,
+            "hitRp": false,
+            "reflect": false,
+            "desc": "倒地后第 2 回合自动扣最大气血 15%"
+          }
+        ]
+      },
+      {
+        "hook": "ON_DOWNED",
+        "when": {
+          "expr": "attr('downedGain') == 2"
+        },
+        "oncePer": "turn",
+        "priorityClass": "DEFENSE_IMMUNE",
+        "ops": [
+          {
+            "op": "TRUE_DAMAGE",
+            "ratioOfMaxHp": 0.2,
+            "bypassShield": true,
+            "hitRp": false,
+            "reflect": false,
+            "desc": "倒地后第 3 回合自动扣最大气血 20%"
+          }
+        ]
+      },
+      {
+        "hook": "ON_DOWNED",
+        "when": {
+          "expr": "attr('downedGain') == 3"
+        },
+        "oncePer": "turn",
+        "priorityClass": "DEFENSE_IMMUNE",
+        "ops": [
+          {
+            "op": "TRUE_DAMAGE",
+            "ratioOfMaxHp": 0.25,
+            "bypassShield": true,
+            "hitRp": false,
+            "reflect": false,
+            "desc": "倒地后第 4 回合自动扣最大气血 25%"
+          }
+        ]
+      },
+      {
+        "hook": "ON_DOWNED",
+        "when": {
+          "expr": "attr('downedGain') >= 4"
+        },
+        "oncePer": "turn",
+        "priorityClass": "DEFENSE_IMMUNE",
+        "ops": [
+          {
+            "op": "TRUE_DAMAGE",
+            "ratioOfMaxHp": 0.3,
+            "bypassShield": true,
+            "hitRp": false,
+            "reflect": false,
+            "desc": "倒地后第 5 回合起维持自动扣最大气血 30%"
+          }
+        ]
+      },
+      {
+        "hook": "PRE_DAMAGE",
+        "when": {
+          "expr": "attr('downedGain') == 0"
+        },
+        "oncePer": "turn",
+        "priorityClass": "DEFENSE_IMMUNE",
+        "ops": [
+          {
+            "op": "MOD_STAT",
+            "stat": "damageReduction",
+            "value": 0.7,
+            "mode": "set",
+            "desc": "倒地第 1 回合受伤害 −70%"
+          }
+        ]
+      },
+      {
+        "hook": "PRE_DAMAGE",
+        "when": {
+          "expr": "attr('downedGain') == 1"
+        },
+        "oncePer": "turn",
+        "priorityClass": "DEFENSE_IMMUNE",
+        "ops": [
+          {
+            "op": "MOD_STAT",
+            "stat": "damageReduction",
+            "value": 0.5,
+            "mode": "set",
+            "desc": "倒地第 2 回合受伤害 −50%"
+          }
+        ]
+      },
+      {
+        "hook": "PRE_DAMAGE",
+        "when": {
+          "expr": "attr('downedGain') >= 2"
+        },
+        "oncePer": "turn",
+        "priorityClass": "DEFENSE_IMMUNE",
+        "ops": [
+          {
+            "op": "MOD_STAT",
+            "stat": "damageReduction",
+            "value": 0.3,
+            "mode": "set",
+            "desc": "倒地第 3 回合起受伤害 −30%"
+          }
+        ]
+      },
+      {
+        "hook": "ON_HP_LOSS",
+        "when": {
+          "expr": "attr('hp') / attr('maxHp') <= -0.5"
+        },
+        "oncePer": "battle",
+        "priorityClass": "DEFENSE_IMMUNE",
+        "ops": [
+          {
+            "op": "SET_FLAG",
+            "key": "status",
+            "value": "DEAD",
+            "desc": "累计跨越 −50% 即彻底阵亡（无需恰好等于），不可被治疗/复苏扶起"
+          }
+        ]
+      },
+      {
+        "hook": "ON_DOWNED",
+        "when": {
+          "expr": "flag('lastStandingHeroDowned') == 1"
+        },
+        "oncePer": "battle",
+        "priorityClass": "DEFENSE_IMMUNE",
+        "ops": [
+          {
+            "op": "REVIVE",
+            "ratioOfMaxHp": 0.2,
+            "clearNegativeHp": true,
+            "healPctPerRound": 0.1,
+            "healRounds": 3,
+            "blocksWipe": true,
+            "desc": "补天玉检查：最后站立人物倒地时扶起至 20% 气血 + 3 回合每回合回 10%，每场 1 次，阻止判负；灵宠不适用"
+          }
+        ]
+      }
+    ]
+  },
+  "adjacent": {
+    "name": "相邻单位",
+    "desc": "按编组序号 ±1 的存活单位，序号 ±1 无存活者不再向外寻找；适用于腐蚀渗甲、青萝缠心套等一切相邻效果。",
+    "source": "8",
+    "rule": "groupIndex ±1 存活单位，不向外扩展",
+    "offsets": [
+      -1,
+      1
+    ],
+    "expandBeyondOneStep": false,
+    "requireAlive": true,
+    "appliesTo": [
+      "腐蚀渗甲",
+      "青萝缠心套 4 件",
+      "一切相邻效果"
+    ],
+    "sources": {
+      "offsets": "8",
+      "expandBeyondOneStep": "8",
+      "requireAlive": "8",
+      "appliesTo": "8/B.4 腐蚀渗甲/B.3 青萝缠心套 4 件"
+    },
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "when": {
+          "expr": "adjacentAlive() >= 1"
+        },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "EMIT_EVENT",
+            "event": "ADJACENT_RESOLVED",
+            "offsets": [
+              -1,
+              1
+            ],
+            "expandBeyondOneStep": false,
+            "desc": "解析编组序号 ±1 存活单位（不向外扩展），供一切相邻效果调用"
+          }
+        ]
+      }
+    ]
+  },
+  "queue": {
+    "name": "回合与行动队列",
+    "desc": "回合开始触发回合级法宝 → 按速度降序生成行动序列（同速随机/按编组序号升序，人宠混编）；未选「延迟行动」者按速度降序，选延迟者按速度升序，两者分阶段，双方规则一致；被冰封/眩晕者跳过行动且不入队；每单位每回合 1 次行动，行动模式不可中途变更。",
+    "source": "4.1/5.1",
+    "heroBeforePet": true,
+    "heroBeforePetBasis": "同速按编组序号升序，人物 0–4 先于灵宠 5–9（5.1 掷骰序）",
+    "delayRule": "未选「延迟行动」者按速度降序；选延迟者按速度升序；两者分阶段，双方规则一致；宠物独立选择延迟",
+    "normalSort": "DESC",
+    "delaySort": "ASC",
+    "firstLastRule": "匹配判定的先后手仅影响初始状态，不影响延迟行动阶段的速度升序排序",
+    "excludeStatuses": [
+      "stun",
+      "freeze"
+    ],
+    "sameSpeedTieBreak": "groupIndex 升序；同速随机由 RNG_ACTION 洗牌（4.1/5.1）",
+    "actionsPerUnitPerTurn": 1,
+    "canChangeActionModeMidTurn": false,
+    "turnEnd": {
+      "name": "回合末结算",
+      "desc": "回合末 MP +10、DOT 结算、状态回合数 −1；RP 不在回合末发放。",
+      "source": "4.1/4.6",
+      "mpRegen": 10,
+      "statusTurnDec": 1,
+      "dotSettled": true,
+      "rpGrantedAtTurnEnd": false,
+      "sources": {
+        "mpRegen": "4.1/4.6",
+        "statusTurnDec": "4.1",
+        "dotSettled": "4.1",
+        "rpGrantedAtTurnEnd": "4.1"
+      }
+    },
+    "sources": {
+      "heroBeforePet": "5.1 编组序号升序",
+      "delayRule": "4.1",
+      "normalSort": "4.1",
+      "delaySort": "4.1",
+      "firstLastRule": "4.1",
+      "excludeStatuses": "4.1",
+      "actionsPerUnitPerTurn": "4.1",
+      "canChangeActionModeMidTurn": "4.1"
+    }
+  },
+  "group": {
+    "name": "编组与单位上限",
+    "desc": "每方 5 名人物 + 5 只灵宠（共 10 单位），双方共 20 单位；人物编组序号 0–4、灵宠 5–9，单位 ID A0..A9 / B0..B9；一切遍历按 unitId 升序；100 回合硬上限。",
+    "source": "1.1/precedence.md§0",
+    "heroPerSide": 5,
+    "petPerSide": 5,
+    "unitsPerSide": 10,
+    "unitsTotal": 20,
+    "groupIndexHero": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "groupIndexPet": [
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "unitIdPrefixSideA": "A",
+    "unitIdPrefixSideB": "B",
+    "roundCap": 100,
+    "targetDurationMinutesMin": 15,
+    "targetDurationMinutesMax": 40,
+    "normalRoundsMin": 20,
+    "normalRoundsMax": 35,
+    "sources": {
+      "heroPerSide": "1.1",
+      "petPerSide": "1.1",
+      "unitsPerSide": "1.1/4.7",
+      "unitsTotal": "1.1",
+      "groupIndexHero": "precedence.md§0",
+      "groupIndexPet": "precedence.md§0",
+      "unitIdPrefixSideA": "precedence.md§0",
+      "unitIdPrefixSideB": "precedence.md§0",
+      "roundCap": "1.1/4.7",
+      "targetDurationMinutesMin": "1.1",
+      "targetDurationMinutesMax": "1.1",
+      "normalRoundsMin": "1.1",
+      "normalRoundsMax": "1.1"
+    }
+  },
+  "effectPriority": {
+    "name": "3.4 效果触发优先级",
+    "desc": "防御/免疫 > 护盾 > 伤害加成；同级按编组序号升序；每类每目标每时点最多触发 1 次；未列入三类的效果可并行，资源竞争（每回合仅 1 次额外行动）按编组序号先到先得。",
+    "source": "3.4/precedence.md§3",
+    "classes": {
+      "DEFENSE_IMMUNE": 3,
+      "SHIELD": 2,
+      "DAMAGE_MOD": 1,
+      "OTHER": 0
+    },
+    "sameClassTieBreak": "groupIndex 升序",
+    "maxTriggersPerClassPerTargetPerMoment": 1,
+    "resourceContention": "按编组序号先到先得",
+    "sources": {
+      "classes": "precedence.md§3/dsl-spec.js",
+      "sameClassTieBreak": "3.4/precedence.md§3",
+      "maxTriggersPerClassPerTargetPerMoment": "3.4/precedence.md§3",
+      "resourceContention": "3.4/precedence.md§3"
+    }
+  },
+  "rngStreams": {
+    "name": "确定性随机流",
+    "desc": "各 RNG 流独立 PRNG，禁止共用一条流；seed(stream)=SHA256(master_seed||':'||battleId||':'||stream)[0:8]，PRNG 统一 xoshiro256** 或 PCG64，禁用宿主随机；掷骰序按编组序号升序、禁依赖哈希表顺序。",
+    "source": "5.1/precedence.md§2",
+    "streams": [
+      "RNG_INIT",
+      "RNG_ACTION",
+      "RNG_HIT",
+      "RNG_DODGE",
+      "RNG_FLOAT",
+      "RNG_CRIT",
+      "RNG_AFFIX",
+      "RNG_TRANSFORM",
+      "RNG_REFLECT",
+      "RNG_AI",
+      "RNG_CHAOS",
+      "RNG_MODE",
+      "RNG_LOOT"
+    ],
+    "seedHashPrefixLength": 8,
+    "order": "编组序号升序；calcDamage 按 1命中→1闪避→8浮动→9暴击消费；反噬链深度 1→2；附着→反应→冰封转化→二次反噬",
+    "sources": {
+      "streams": "5.1",
+      "seedHashPrefixLength": "5.1",
+      "order": "5.1"
+    }
+  },
+  "difficulty": {
+    "name": "AI 难度分级",
+    "desc": "仅改变 AI 决策准确率（切磋 70% / 进阶 90% / 论道 100% 且集火协同），不改数值。",
+    "source": "1.2/4.2",
+    "practice": 0.7,
+    "advanced": 0.9,
+    "lundao": 1.0,
+    "names": {
+      "practice": "切磋",
+      "advanced": "进阶",
+      "lundao": "论道"
+    },
+    "sources": {
+      "practice": "1.2/4.2",
+      "advanced": "1.2/4.2",
+      "lundao": "1.2/4.2"
+    }
+  },
+  "presentation": {
+    "name": "表现层可验收要求",
+    "desc": "敌方在上、我方在下，人宠编组、宠物在人物后方；1280×720 起所有单位完整可见、无滚动条；动画时长 1.5–2s，单人可 2 倍速；倒地读秒条显示负血百分比、−50% 阵亡线与下一回合自动增量；灵契沉睡显示「N 回合后返回」。",
+    "source": "8",
+    "layoutMinWidth": 1280,
+    "layoutMinHeight": 720,
+    "animationSecondsMin": 1.5,
+    "animationSecondsMax": 2.0,
+    "singlePlayerMaxSpeed": 2.0,
+    "deathLineDisplay": -0.5,
+    "sources": {
+      "layoutMinWidth": "8",
+      "layoutMinHeight": "8",
+      "animationSecondsMin": "8",
+      "animationSecondsMax": "8",
+      "singlePlayerMaxSpeed": "8",
+      "deathLineDisplay": "8"
+    }
+  },
+  "flags": {
+    "name": "全局配置布尔量",
+    "desc": "周常「五行克制反转」与 7.2 C5「五行颠倒」共用 invertFiveElements，同步作用于生成端五行混编约束与战斗端克制系数。",
+    "source": "R15/2.2/7.2 C5",
+    "invertFiveElements": false
+  }
+}

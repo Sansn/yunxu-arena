@@ -1,0 +1,568 @@
+[
+  {
+    "id": "bond_01",
+    "name": "剑意同鸣",
+    "type": "专属",
+    "isExclusive": true,
+    "petId": "pet_09",
+    "petName": "鎏金剑螳",
+    "petElement": "metal",
+    "sectId": "lingxiao",
+    "sectName": "凌霄剑宗",
+    "subSectElement": "metal",
+    "activationCondition": {
+      "petId": "pet_09",
+      "petElement": "metal",
+      "subSectElement": "metal",
+      "subSectIds": [
+        "lingxiao"
+      ],
+      "text": "灵宠品种为鎏金剑螳（金）且角色副修门派五行为金（凌霄剑宗）时自动生效；门派不匹配则不生效；专属与通用同类时专属优先、通用不生效；每宠最多 1 专属羁绊 + 1 套协战体系，道韵不受此上限约束。"
+    },
+    "priority": "EXCLUSIVE",
+    "priorityClass": "OTHER",
+    "desc": "主人每次叠加剑意层数时，灵宠同步获得 1 层剑意；灵宠攻击会消耗自身剑意提升伤害。主人释放大招时，灵宠立即对同一目标触发一次免费协战斩击，不占用灵宠本回合行动。【生效条件】灵宠品种为鎏金剑螳（金）且角色副修门派五行为金（凌霄剑宗）时自动生效；门派不匹配则不生效；专属与通用同类时专属优先、通用不生效；每宠最多 1 专属羁绊 + 1 套协战体系，道韵不受此上限约束。",
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "when": {
+          "expr": "flag('ownerJianyiStack') == 1"
+        },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "ADD_MARK",
+            "markId": "jianyi",
+            "stacks": 1,
+            "desc": "主人每次叠加剑意层数时，灵宠同步获得 1 层剑意",
+            "target": "self"
+          }
+        ]
+      },
+      {
+        "hook": "PRE_DAMAGE",
+        "when": {
+          "expr": "attr('jianyi') >= 1"
+        },
+        "oncePer": "turn",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          {
+            "op": "MOD_STAT",
+            "stat": "damageBonus",
+            "expr": "attr('jianyi') * 0.05",
+            "consumeMark": "jianyi",
+            "desc": "灵宠攻击消耗自身剑意提升伤害（每层剑意 +5%）"
+          }
+        ]
+      },
+      {
+        "hook": "ON_ACTION_DONE",
+        "when": {
+          "expr": "flag('ownerUltimateCast') == 1"
+        },
+        "oncePer": "round",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "FREE_ATTACK",
+            "target": "ownerTarget",
+            "consumeAction": false,
+            "desc": "主人释放大招时，灵宠立即对同一目标触发一次免费协战斩击，不占用灵宠本回合行动"
+          }
+        ]
+      }
+    ],
+    "priorityText": "专属优先（专属羁绊 > 通用羁绊；同时满足时通用不生效）",
+    "limits": "每只灵宠最多同时生效 1 个专属羁绊 + 1 套协战体系；超出部分配队界面置灰、不生效且不报错；效果触发优先级 DEFENSE_IMMUNE(3) > SHIELD(2) > DAMAGE_MOD(1) > OTHER(0)，同级按编组序号升序，每类每目标每时点最多触发 1 次。"
+  },
+  {
+    "id": "bond_02",
+    "name": "藤萝共生",
+    "type": "专属",
+    "isExclusive": true,
+    "petId": "pet_02",
+    "petName": "捣药玉兔",
+    "petElement": "wood",
+    "sectId": "qingteng",
+    "sectName": "青藤仙谷",
+    "subSectElement": "wood",
+    "activationCondition": {
+      "petId": "pet_02",
+      "petElement": "wood",
+      "subSectElement": "wood",
+      "subSectIds": [
+        "qingteng"
+      ],
+      "text": "灵宠品种为捣药玉兔（木）且角色副修门派五行为木（青藤仙谷）时自动生效；门派不匹配则不生效；专属与通用同类时专属优先、通用不生效；每宠最多 1 专属羁绊 + 1 套协战体系。"
+    },
+    "priority": "EXCLUSIVE",
+    "priorityClass": "OTHER",
+    "desc": "主人施加的藤毒同步复制 1 层到灵宠的攻击目标；灵宠受击时，主人自动转移自身 10% 当前气血为灵宠承伤（每回合最多 1 次）；主人释放治疗技能时，灵宠同步获得等量治疗。【生效条件】灵宠品种为捣药玉兔（木）且角色副修门派五行为木（青藤仙谷）时自动生效；门派不匹配则不生效；专属与通用同类时专属优先、通用不生效；每宠最多 1 专属羁绊 + 1 套协战体系。",
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "when": {
+          "expr": "flag('ownerVinePoisonAttached') == 1"
+        },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "ADD_STATUS",
+            "statusId": "vinePoison",
+            "stacks": 1,
+            "turns": 3,
+            "desc": "主人施加的藤毒同步复制 1 层到灵宠的攻击目标"
+          }
+        ]
+      },
+      {
+        "hook": "PRE_DAMAGE",
+        "oncePer": "turn",
+        "priorityClass": "SHIELD",
+        "ops": [
+          {
+            "op": "LIFELINK",
+            "target": "pet",
+            "shareCurrentHp": 0.1,
+            "desc": "灵宠受击时，主人自动转移自身 10% 当前气血为灵宠承伤（每回合最多 1 次）"
+          }
+        ]
+      },
+      {
+        "hook": "ON_ACTION_DONE",
+        "when": {
+          "expr": "flag('ownerHealCast') == 1"
+        },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "HEAL",
+            "target": "pet",
+            "amount": "equalToOwnerHeal",
+            "desc": "主人释放治疗技能时，灵宠同步获得等量治疗"
+          }
+        ]
+      }
+    ],
+    "priorityText": "专属优先（专属羁绊 > 通用羁绊；同时满足时通用不生效）",
+    "limits": "每只灵宠最多同时生效 1 个专属羁绊 + 1 套协战体系；超出部分配队界面置灰、不生效且不报错；效果触发优先级 DEFENSE_IMMUNE(3) > SHIELD(2) > DAMAGE_MOD(1) > OTHER(0)，同级按编组序号升序，每类每目标每时点最多触发 1 次。"
+  },
+  {
+    "id": "bond_03",
+    "name": "寒汐共振",
+    "type": "专属",
+    "isExclusive": true,
+    "petId": "pet_07",
+    "petName": "瑶池仙鹤",
+    "petElement": "water",
+    "sectId": "canglan",
+    "sectName": "沧澜水榭",
+    "subSectElement": "water",
+    "activationCondition": {
+      "petId": "pet_07",
+      "petElement": "water",
+      "subSectElement": "water",
+      "subSectIds": [
+        "canglan"
+      ],
+      "text": "灵宠品种为瑶池仙鹤（水）且角色副修门派五行为水（沧澜水榭）时自动生效；门派不匹配则不生效；专属与通用同类时专属优先、通用不生效；每宠最多 1 专属羁绊 + 1 套协战体系。"
+    },
+    "priority": "EXCLUSIVE",
+    "priorityClass": "OTHER",
+    "desc": "主人的寒霜/冰封效果持续时间延长 1 回合；主人成功冰封目标时，灵宠立即对该目标释放一次免费水系普攻，必定附加 1 层寒霜，不占用灵宠行动轮次。【生效条件】灵宠品种为瑶池仙鹤（水）且角色副修门派五行为水（沧澜水榭）时自动生效；门派不匹配则不生效；专属与通用同类时专属优先、通用不生效；每宠最多 1 专属羁绊 + 1 套协战体系。",
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "when": {
+          "expr": "has('frost') == 1 || has('freeze') == 1"
+        },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "REFRESH_STATUS",
+            "statusId": "frost",
+            "extendTurns": 1,
+            "desc": "主人的寒霜效果持续时间延长 1 回合"
+          },
+          {
+            "op": "REFRESH_STATUS",
+            "statusId": "freeze",
+            "extendTurns": 1,
+            "desc": "主人的冰封效果持续时间延长 1 回合"
+          }
+        ]
+      },
+      {
+        "hook": "ON_ACTION_DONE",
+        "when": {
+          "expr": "flag('ownerFreezeSuccess') == 1"
+        },
+        "oncePer": "round",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "FREE_ATTACK",
+            "target": "ownerTarget",
+            "skillId": "pet_water_01",
+            "consumeAction": false,
+            "desc": "主人成功冰封目标时，灵宠立即对该目标释放一次免费水系普攻"
+          }
+        ]
+      },
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "when": {
+          "expr": "flag('ownerFreezeSuccess') == 1"
+        },
+        "oncePer": "round",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "ADD_STATUS",
+            "statusId": "frost",
+            "stacks": 1,
+            "chance": 1,
+            "desc": "免费水系普攻必定附加 1 层寒霜"
+          }
+        ]
+      }
+    ],
+    "priorityText": "专属优先（专属羁绊 > 通用羁绊；同时满足时通用不生效）",
+    "limits": "每只灵宠最多同时生效 1 个专属羁绊 + 1 套协战体系；超出部分配队界面置灰、不生效且不报错；效果触发优先级 DEFENSE_IMMUNE(3) > SHIELD(2) > DAMAGE_MOD(1) > OTHER(0)，同级按编组序号升序，每类每目标每时点最多触发 1 次。"
+  },
+  {
+    "id": "bond_04",
+    "name": "焚焰同心",
+    "type": "专属",
+    "isExclusive": true,
+    "petId": "pet_04",
+    "petName": "赤焰灵狐",
+    "petElement": "fire",
+    "sectId": "chiyan",
+    "sectName": "赤焰炎宗",
+    "subSectElement": "fire",
+    "activationCondition": {
+      "petId": "pet_04",
+      "petElement": "fire",
+      "subSectElement": "fire",
+      "subSectIds": [
+        "chiyan"
+      ],
+      "text": "灵宠品种为赤焰灵狐（火）且角色副修门派五行为火（赤焰炎宗）时自动生效；门派不匹配则不生效；专属与通用同类时专属优先、通用不生效；每宠最多 1 专属羁绊 + 1 套协战体系。"
+    },
+    "priority": "EXCLUSIVE",
+    "priorityClass": "OTHER",
+    "desc": "主人的灼烧有 30% 概率额外叠加 1 层；主人触发暴击时，灵宠下一次攻击必定暴击（每 2 回合最多 1 次）。【生效条件】灵宠品种为赤焰灵狐（火）且角色副修门派五行为火（赤焰炎宗）时自动生效；门派不匹配则不生效；专属与通用同类时专属优先、通用不生效；每宠最多 1 专属羁绊 + 1 套协战体系。",
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "when": {
+          "expr": "flag('ownerBurnAttached') == 1"
+        },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "STACK_STATUS",
+            "statusId": "burn",
+            "stacks": 1,
+            "turns": 3,
+            "chance": 0.3,
+            "desc": "主人的灼烧有 30% 概率额外叠加 1 层"
+          }
+        ]
+      },
+      {
+        "hook": "ON_HP_LOSS",
+        "when": {
+          "expr": "flag('ownerCrit') == 1"
+        },
+        "oncePer": "round",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          {
+            "op": "MOD_STAT",
+            "stat": "critRate",
+            "value": 1,
+            "consumeOnNextAttack": true,
+            "desc": "主人触发暴击时，灵宠下一次攻击必定暴击（每 2 回合最多 1 次）"
+          }
+        ]
+      }
+    ],
+    "priorityText": "专属优先（专属羁绊 > 通用羁绊；同时满足时通用不生效）",
+    "limits": "每只灵宠最多同时生效 1 个专属羁绊 + 1 套协战体系；超出部分配队界面置灰、不生效且不报错；效果触发优先级 DEFENSE_IMMUNE(3) > SHIELD(2) > DAMAGE_MOD(1) > OTHER(0)，同级按编组序号升序，每类每目标每时点最多触发 1 次。"
+  },
+  {
+    "id": "bond_05",
+    "name": "岩盾共守",
+    "type": "专属",
+    "isExclusive": true,
+    "petId": "pet_03",
+    "petName": "玄甲小龟",
+    "petElement": "earth",
+    "sectId": "panshi",
+    "sectName": "磐石禅门",
+    "subSectElement": "earth",
+    "activationCondition": {
+      "petId": "pet_03",
+      "petElement": "earth",
+      "subSectElement": "earth",
+      "subSectIds": [
+        "panshi"
+      ],
+      "text": "灵宠品种为玄甲小龟（土）且角色副修门派五行为土（磐石禅门）时自动生效；门派不匹配则不生效；专属与通用同类时专属优先、通用不生效；每宠最多 1 专属羁绊 + 1 套协战体系。"
+    },
+    "priority": "EXCLUSIVE",
+    "priorityClass": "SHIELD",
+    "desc": "主人获得的护盾同步给灵宠 30% 等值护盾；主人开启嘲讽时，灵宠获得 50% 减伤，且自动优先攻击对主人出手的敌方单位。【生效条件】灵宠品种为玄甲小龟（土）且角色副修门派五行为土（磐石禅门）时自动生效；门派不匹配则不生效；专属与通用同类时专属优先、通用不生效；每宠最多 1 专属羁绊 + 1 套协战体系。",
+    "hooks": [
+      {
+        "hook": "APPLY_SHIELD",
+        "oncePer": "turn",
+        "priorityClass": "SHIELD",
+        "ops": [
+          {
+            "op": "SHIELD",
+            "target": "pet",
+            "ratio": 0.3,
+            "desc": "主人获得的护盾同步给灵宠 30% 等值护盾"
+          }
+        ]
+      },
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "when": {
+          "expr": "flag('ownerTauntActive') == 1"
+        },
+        "oncePer": "turn",
+        "priorityClass": "DEFENSE_IMMUNE",
+        "ops": [
+          {
+            "op": "MOD_STAT",
+            "target": "pet",
+            "stat": "damageReduction",
+            "value": 0.5,
+            "desc": "主人开启嘲讽时，灵宠获得 50% 减伤"
+          }
+        ]
+      },
+      {
+        "hook": "RESOLVE_TARGET",
+        "when": {
+          "expr": "flag('ownerTauntActive') == 1"
+        },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "SET_FLAG",
+            "flag": "preferOwnerAttacker",
+            "value": 1,
+            "desc": "主人开启嘲讽时，灵宠自动优先攻击对主人出手的敌方单位"
+          }
+        ]
+      }
+    ],
+    "priorityText": "专属优先（专属羁绊 > 通用羁绊；同时满足时通用不生效）",
+    "limits": "每只灵宠最多同时生效 1 个专属羁绊 + 1 套协战体系；超出部分配队界面置灰、不生效且不报错；效果触发优先级 DEFENSE_IMMUNE(3) > SHIELD(2) > DAMAGE_MOD(1) > OTHER(0)，同级按编组序号升序，每类每目标每时点最多触发 1 次。"
+  },
+  {
+    "id": "bond_06",
+    "name": "灵动身法",
+    "type": "通用",
+    "isExclusive": false,
+    "petId": "pet_01",
+    "petName": "云朵灵猴",
+    "petElement": "metal",
+    "sectId": null,
+    "sectName": null,
+    "subSectElement": null,
+    "activationCondition": {
+      "petId": "pet_01",
+      "petElement": "metal",
+      "subSectElement": null,
+      "subSectIds": [
+        "lingxiao",
+        "qingteng",
+        "canglan",
+        "chiyan",
+        "panshi"
+      ],
+      "text": "通用羁绊适配全门派，灵宠品种为云朵灵猴即可激活（不要求副修门派五行）；与专属羁绊同类时专属优先、通用不生效；每宠最多 1 羁绊 + 1 协战。"
+    },
+    "priority": "COMMON",
+    "priorityClass": "OTHER",
+    "desc": "主人闪避成功后，灵宠立即对攻击者触发一次反击，不占用行动轮次；与云朵灵猴特有被动「跃云」可同时生效（按 3.4 优先级非防御／护盾／伤害加成三类者并行）。【生效条件】通用羁绊适配全门派，灵宠品种为云朵灵猴即可激活（不要求副修门派五行）；与专属羁绊同类时专属优先、通用不生效；每宠最多 1 羁绊 + 1 协战。",
+    "hooks": [
+      {
+        "hook": "CALC_DAMAGE",
+        "when": {
+          "expr": "flag('ownerDodgeSuccess') == 1"
+        },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "FREE_ATTACK",
+            "target": "attacker",
+            "consumeAction": false,
+            "desc": "主人闪避成功后，灵宠立即对攻击者触发一次反击，不占用行动轮次"
+          }
+        ]
+      }
+    ],
+    "priorityText": "通用（专属优先，通用不生效）",
+    "limits": "每只灵宠最多同时生效 1 个专属羁绊 + 1 套协战体系；超出部分配队界面置灰、不生效且不报错；效果触发优先级 DEFENSE_IMMUNE(3) > SHIELD(2) > DAMAGE_MOD(1) > OTHER(0)，同级按编组序号升序，每类每目标每时点最多触发 1 次。"
+  },
+  {
+    "id": "bond_07",
+    "name": "机关联动",
+    "type": "通用",
+    "isExclusive": false,
+    "petId": "pet_05",
+    "petName": "机关木鸢",
+    "petElement": "water",
+    "sectId": null,
+    "sectName": null,
+    "subSectElement": null,
+    "activationCondition": {
+      "petId": "pet_05",
+      "petElement": "water",
+      "subSectElement": null,
+      "subSectIds": [
+        "lingxiao",
+        "qingteng",
+        "canglan",
+        "chiyan",
+        "panshi"
+      ],
+      "text": "通用羁绊适配全门派，灵宠品种为机关木鸢即可激活（不要求副修门派五行）；与专属羁绊同类时专属优先、通用不生效；每宠最多 1 羁绊 + 1 协战。"
+    },
+    "priority": "COMMON",
+    "priorityClass": "OTHER",
+    "desc": "主人释放法宝后，灵宠立即获得 1 次额外行动机会（每局最多 2 次）；资源竞争按 3.4 编组序号先到先得。【生效条件】通用羁绊适配全门派，灵宠品种为机关木鸢即可激活（不要求副修门派五行）；与专属羁绊同类时专属优先、通用不生效；每宠最多 1 羁绊 + 1 协战。",
+    "hooks": [
+      {
+        "hook": "ON_ACTION_DONE",
+        "when": {
+          "expr": "flag('ownerArtifactCast') == 1"
+        },
+        "oncePer": "round",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "EXTRA_ACTION",
+            "target": "pet",
+            "desc": "主人释放法宝后，灵宠立即获得 1 次额外行动机会（每局最多 2 次）"
+          }
+        ]
+      }
+    ],
+    "priorityText": "通用（专属优先，通用不生效）",
+    "limits": "每只灵宠最多同时生效 1 个专属羁绊 + 1 套协战体系；超出部分配队界面置灰、不生效且不报错；效果触发优先级 DEFENSE_IMMUNE(3) > SHIELD(2) > DAMAGE_MOD(1) > OTHER(0)，同级按编组序号升序，每类每目标每时点最多触发 1 次。"
+  },
+  {
+    "id": "bond_08",
+    "name": "追猎本能",
+    "type": "通用",
+    "isExclusive": false,
+    "petId": "pet_06",
+    "petName": "云岭雪狼",
+    "petElement": "metal",
+    "sectId": null,
+    "sectName": null,
+    "subSectElement": null,
+    "activationCondition": {
+      "petId": "pet_06",
+      "petElement": "metal",
+      "subSectElement": null,
+      "subSectIds": [
+        "lingxiao",
+        "qingteng",
+        "canglan",
+        "chiyan",
+        "panshi"
+      ],
+      "text": "通用羁绊适配全门派，灵宠品种为云岭雪狼即可激活（不要求副修门派五行）；与专属羁绊同类时专属优先、通用不生效；每宠最多 1 羁绊 + 1 协战。"
+    },
+    "priority": "COMMON",
+    "priorityClass": "DAMAGE_MOD",
+    "desc": "目标血量低于 30% 时，主人与灵宠的攻击均可无视目标 20% 防御；与云岭雪狼特有被动「追猎」（伤害 +25%）分属不同步骤、可叠加。【生效条件】通用羁绊适配全门派，灵宠品种为云岭雪狼即可激活（不要求副修门派五行）；与专属羁绊同类时专属优先、通用不生效；每宠最多 1 羁绊 + 1 协战。",
+    "hooks": [
+      {
+        "hook": "PRE_DAMAGE",
+        "when": {
+          "expr": "target.hp < target.maxHp * 0.3"
+        },
+        "oncePer": "turn",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          {
+            "op": "MOD_STAT",
+            "stat": "ignoreDefenseRatio",
+            "value": 0.2,
+            "desc": "目标血量低于 30% 时，主人与灵宠攻击无视目标 20% 防御",
+            "target": "ownerAndSelf"
+          }
+        ]
+      }
+    ],
+    "priorityText": "通用（专属优先，通用不生效）",
+    "limits": "每只灵宠最多同时生效 1 个专属羁绊 + 1 套协战体系；超出部分配队界面置灰、不生效且不报错；效果触发优先级 DEFENSE_IMMUNE(3) > SHIELD(2) > DAMAGE_MOD(1) > OTHER(0)，同级按编组序号升序，每类每目标每时点最多触发 1 次。"
+  },
+  {
+    "id": "bond_09",
+    "name": "大地庇护",
+    "type": "通用",
+    "isExclusive": false,
+    "petId": "pet_08",
+    "petName": "岩甲地灵",
+    "petElement": "earth",
+    "sectId": null,
+    "sectName": null,
+    "subSectElement": null,
+    "activationCondition": {
+      "petId": "pet_08",
+      "petElement": "earth",
+      "subSectElement": null,
+      "subSectIds": [
+        "lingxiao",
+        "qingteng",
+        "canglan",
+        "chiyan",
+        "panshi"
+      ],
+      "text": "通用羁绊适配全门派，灵宠品种为岩甲地灵即可激活（不要求副修门派五行）；与专属羁绊同类时专属优先、通用不生效；每宠最多 1 羁绊 + 1 协战。"
+    },
+    "priority": "COMMON",
+    "priorityClass": "SHIELD",
+    "desc": "主人进入倒地状态时，灵宠立即为主人附加一层吸收护盾，护盾在复活后持续 2 回合（每局仅触发 1 次）。该护盾仅阻挡外部伤害造成的负血加深，不阻挡倒地单位每回合的自动负血递增（10%／15%／20%／25%／30%）。【生效条件】通用羁绊适配全门派，灵宠品种为岩甲地灵即可激活（不要求副修门派五行）；与专属羁绊同类时专属优先、通用不生效；每宠最多 1 羁绊 + 1 协战。",
+    "hooks": [
+      {
+        "hook": "ON_DOWNED",
+        "oncePer": "battle",
+        "priorityClass": "SHIELD",
+        "ops": [
+          {
+            "op": "SHIELD",
+            "target": "owner",
+            "statusId": "shield",
+            "blocksExternalDamageOnly": true,
+            "turnsAfterRevive": 2,
+            "desc": "主人倒地时附加吸收护盾（主人最大气血 20%×治疗系数），复活后持续 2 回合；仅阻挡外部伤害造成的负血加深，不阻挡自动负血递增（10%/15%/20%/25%/30%）",
+            "ratio": 0.2,
+            "healCoeff": true
+          }
+        ]
+      }
+    ],
+    "priorityText": "通用（专属优先，通用不生效）",
+    "limits": "每只灵宠最多同时生效 1 个专属羁绊 + 1 套协战体系；超出部分配队界面置灰、不生效且不报错；效果触发优先级 DEFENSE_IMMUNE(3) > SHIELD(2) > DAMAGE_MOD(1) > OTHER(0)，同级按编组序号升序，每类每目标每时点最多触发 1 次。"
+  }
+]

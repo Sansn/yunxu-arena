@@ -1,0 +1,377 @@
+[
+  {
+    "id": "stun",
+    "name": "眩晕",
+    "effect": "跳过行动、不进队列；可与混乱共存；被眩晕者不能选防御、不获得行动 RP",
+    "duration": 1,
+    "stacksMax": 1,
+    "stackUnit": "唯一槽",
+    "priorityClass": "DEFENSE_IMMUNE",
+    "source": "控制技（岩缚等）",
+    "desc": "眩晕 1 回合：序列生成时剔除行动队列并跳过行动，被控跳过不获得行动 RP；与混乱可共存，眩晕期间不能选择防御。",
+    "hooks": [
+      {
+        "hook": "BUILD_ACTION_QUEUE",
+        "when": { "expr": "has('stun') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "DEFENSE_IMMUNE",
+        "ops": [
+          { "op": "SET_FLAG", "flag": "skipAction", "value": true, "desc": "眩晕单位跳过行动、不进行动队列" },
+          { "op": "EMIT_EVENT", "event": "STATUS_SKIP_ACTION", "statusId": "stun", "desc": "公示眩晕跳过行动与不获得行动 RP" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "freeze",
+    "name": "冰封",
+    "effect": "跳过行动、不进队列；受伤 −80%；结束保留 1 层寒霜（法宝冰封除外）",
+    "duration": 1,
+    "stacksMax": 1,
+    "stackUnit": "唯一槽",
+    "priorityClass": "DEFENSE_IMMUNE",
+    "source": "控制技（冰封咒／冰牢／玄冰鉴）；寒霜 ≥2 层再附加 65% 转冰封（寒汐凝冰套 4 件 100%），转化掷骰在元素反应结算后",
+    "desc": "冰封 1 回合：不进行动队列、跳过行动，受到伤害 −80%；结束保留 1 层寒霜，玄冰鉴等法宝冰封除外；寒霜 ≥2 层转化掷骰按 R4 在元素反应判定／结算之后执行。",
+    "hooks": [
+      {
+        "hook": "BUILD_ACTION_QUEUE",
+        "when": { "expr": "has('freeze') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "DEFENSE_IMMUNE",
+        "ops": [
+          { "op": "SET_FLAG", "flag": "skipAction", "value": true, "desc": "冰封单位跳过行动、不进行动队列" }
+        ]
+      },
+      {
+        "hook": "PRE_DAMAGE",
+        "when": { "expr": "has('freeze') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "DEFENSE_IMMUNE",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "incomingDamageMultiplier", "value": 0.2, "desc": "冰封受伤 −80%（即乘以 0.2）" }
+        ]
+      },
+      {
+        "hook": "ON_TURN_END",
+        "when": { "expr": "has('freeze') >= 1 && flag('freezeFromArtifact') == 0" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_STATUS", "statusId": "frost", "stacks": 1, "turns": 0, "desc": "冰封结束保留 1 层寒霜（法宝冰封除外）" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "confusion",
+    "name": "混乱",
+    "effect": "系统代打随机己方单体普攻，不耗 MP、不触发被动与 RP；与眩晕共存；进入行动队列",
+    "duration": 1,
+    "stacksMax": 1,
+    "stackUnit": "唯一槽",
+    "priorityClass": "DEFENSE_IMMUNE",
+    "source": "蒸汽冲击／寒焰爆",
+    "desc": "混乱 1 回合：轮到该单位时由系统代打，随机攻击一名己方存活单位的单体普攻，不消耗 MP、不触发被动、不获得行动 RP，结算后视为已行动；优先于嘲讽锁定，与眩晕共存。",
+    "hooks": [
+      {
+        "hook": "ON_COMMAND",
+        "when": { "expr": "has('confusion') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "DEFENSE_IMMUNE",
+        "ops": [
+          { "op": "SUBSTITUTE_ACTION", "actionType": "ALLY_BASIC_ATTACK", "target": "RANDOM_ALIVE_ALLY", "rngStream": "RNG_CHAOS", "costMp": 0, "triggerPassive": false, "gainRp": false, "desc": "系统代打随机己方单体普攻，不耗 MP、不触发被动与 RP" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "vinePoison",
+    "name": "藤毒",
+    "effect": "每层每回合损失最大气血 8%（法术伤害，受法防影响）；DOT 不经五行／浮动／暴击、不触发反噬与受击 RP，受守势与伤害下限 1 约束；护盾可吸收，吸收部分不走下限 1",
+    "duration": 3,
+    "stacksMax": 3,
+    "stackUnit": "每层独立",
+    "priorityClass": "OTHER",
+    "source": "青藤仙谷／木系灵宠",
+    "desc": "藤毒上限 3 层，每层独立计 3 回合；每层每回合造成最大气血 8% 法术伤害（受法防影响），DOT 不受五行、浮动、暴击影响且不产受击 RP、不触发反噬，仍受守势与下限 1 约束。",
+    "hooks": [
+      {
+        "hook": "ON_TURN_END",
+        "when": { "expr": "stacks('vinePoison') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "DAMAGE", "statusId": "vinePoison", "damageType": "magic", "pctMaxHp": 0.08, "perStack": true, "ignoreElement": true, "ignoreFloat": true, "noCrit": true, "noReflect": true, "noHitRp": true, "shieldAbsorb": true, "minDamage": 1, "desc": "每层每回合损失最大气血 8% 法术伤害（受法防影响）" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "burn",
+    "name": "灼烧",
+    "effect": "每回合损失最大气血 8%（物理伤害，受物防影响）；受暴击直伤 +20%；DOT 不暴击；DOT 不经五行／浮动／暴击、不触发反噬与受击 RP，受守势与伤害下限 1 约束",
+    "duration": 3,
+    "stacksMax": 1,
+    "stackUnit": "可刷新",
+    "priorityClass": "OTHER",
+    "source": "赤焰炎宗／火系灵宠",
+    "desc": "灼烧 3 回合可刷新（不可叠层）；每回合造成最大气血 8% 物理伤害（受物防影响），受到暴击直伤 +20%；DOT 不暴击、不受五行与浮动影响、不产受击 RP、不触发反噬，仍受守势与下限 1 约束。",
+    "hooks": [
+      {
+        "hook": "ON_TURN_END",
+        "when": { "expr": "has('burn') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "DAMAGE", "statusId": "burn", "damageType": "physical", "pctMaxHp": 0.08, "perStack": false, "ignoreElement": true, "ignoreFloat": true, "noCrit": true, "noReflect": true, "noHitRp": true, "shieldAbsorb": true, "minDamage": 1, "desc": "每回合损失最大气血 8% 物理伤害（受物防影响）" }
+        ]
+      },
+      {
+        "hook": "CALC_DAMAGE",
+        "when": { "expr": "has('burn') >= 1 && flag('isCritDirect') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "incomingCritDirectMultiplier", "value": 1.2, "desc": "灼烧目标受到暴击直伤 +20%（DOT 不暴击）" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "atkDown",
+    "name": "减攻",
+    "effect": "双攻 −15%",
+    "duration": 3,
+    "stacksMax": 1,
+    "stackUnit": "唯一槽",
+    "priorityClass": "DAMAGE_MOD",
+    "source": "慑魂铃等（4.4 减攻）",
+    "desc": "减攻 3 回合：有效物攻与法攻各 −15%；与岩压（伤害 −15%）分属不同结算步骤，各自生效。",
+    "hooks": [
+      {
+        "hook": "CALC_DAMAGE",
+        "when": { "expr": "has('atkDown') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "atkPhys", "value": 0.85, "desc": "有效物攻 −15%" },
+          { "op": "MOD_STAT", "stat": "atkMag", "value": 0.85, "desc": "有效法攻 −15%" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "defDown",
+    "name": "减防",
+    "effect": "双防 −20%",
+    "duration": 3,
+    "stacksMax": 1,
+    "stackUnit": "唯一槽",
+    "priorityClass": "DAMAGE_MOD",
+    "source": "破甲剑意（4.4 减防）",
+    "desc": "减防 3 回合：有效物防与法防各 −20%；与裂甲（每层双防 −10%）独立并存、各自生效。",
+    "hooks": [
+      {
+        "hook": "CALC_DAMAGE",
+        "when": { "expr": "has('defDown') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "defPhys", "value": 0.8, "desc": "有效物防 −20%" },
+          { "op": "MOD_STAT", "stat": "defMag", "value": 0.8, "desc": "有效法防 −20%" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "armorBreak",
+    "name": "裂甲",
+    "effect": "每层双防 −10%，上限 3 层；熔甲爆燃可翻倍突破上限",
+    "duration": 2,
+    "stacksMax": 3,
+    "stackUnit": "每层独立",
+    "priorityClass": "DAMAGE_MOD",
+    "source": "凌霄剑宗／金系灵宠",
+    "desc": "裂甲每层独立 2 回合、上限 3 层，每层使双防 −10%；与减防独立并存、各自生效；「熔甲爆燃」可翻倍突破层数上限并刷新持续时间。",
+    "hooks": [
+      {
+        "hook": "CALC_DAMAGE",
+        "when": { "expr": "stacks('armorBreak') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "defPhys", "expr": "1 - 0.1 * stacks('armorBreak')", "desc": "每层物防 −10%，按实际层数结算" },
+          { "op": "MOD_STAT", "stat": "defMag", "expr": "1 - 0.1 * stacks('armorBreak')", "desc": "每层法防 −10%，按实际层数结算" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "frost",
+    "name": "寒霜",
+    "effect": "每层速度 −8%，上限 3 层；≥2 层再附加 65% 转冰封（寒汐凝冰套 4 件 100%）",
+    "duration": null,
+    "stacksMax": 3,
+    "stackUnit": "每层独立",
+    "priorityClass": "DAMAGE_MOD",
+    "source": "沧澜水榭／水系灵宠；冰封结束保留 1 层",
+    "desc": "寒霜每层速度 −8%、上限 3 层（效果表持续栏为「—」，无固定回合数，靠反应消耗或净化移除）；≥2 层时再附加 65% 概率转化为冰封（寒汐凝冰套 4 件提升至 100%），转化掷骰在元素反应判定／结算之后（R4）。",
+    "hooks": [
+      {
+        "hook": "BUILD_ACTION_QUEUE",
+        "when": { "expr": "stacks('frost') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "speed", "expr": "1 - 0.08 * stacks('frost')", "desc": "每层速度 −8%，按实际层数结算" }
+        ]
+      },
+      {
+        "hook": "ON_FREEZE_CONVERT",
+        "when": { "expr": "stacks('frost') >= 2 && flag('hanxi4pc') == 0" },
+        "oncePer": "targetTurn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_STATUS", "statusId": "freeze", "stacks": 1, "turns": 1, "chance": 0.65, "rngStream": "RNG_TRANSFORM", "desc": "寒霜 ≥2 层时 65% 概率转化为冰封 1 回合" }
+        ]
+      },
+      {
+        "hook": "ON_FREEZE_CONVERT",
+        "when": { "expr": "stacks('frost') >= 2 && flag('hanxi4pc') >= 1" },
+        "oncePer": "targetTurn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_STATUS", "statusId": "freeze", "stacks": 1, "turns": 1, "chance": 1.0, "rngStream": "RNG_TRANSFORM", "desc": "寒汐凝冰套 4 件：寒霜 ≥2 层时冰封转化概率提升至 100%" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rockPress",
+    "name": "岩压",
+    "effect": "伤害 −15%",
+    "duration": 2,
+    "stacksMax": 1,
+    "stackUnit": "可刷新",
+    "priorityClass": "DAMAGE_MOD",
+    "source": "磐石禅门／土系灵宠",
+    "desc": "岩压 2 回合可刷新（不可叠层）：目标造成伤害 −15%；与减攻（双攻 −15%）分属不同结算步骤。",
+    "hooks": [
+      {
+        "hook": "CALC_DAMAGE",
+        "when": { "expr": "has('rockPress') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "outgoingDamageMultiplier", "value": 0.85, "desc": "岩压使伤害 −15%" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "thoughtErosion",
+    "name": "思潮侵蚀",
+    "effect": "状态抵抗 −5%/层，上限 3 层",
+    "duration": 2,
+    "stacksMax": 3,
+    "stackUnit": "每层独立",
+    "priorityClass": "OTHER",
+    "source": "沧澜水榭被动／蚀念波",
+    "desc": "思潮侵蚀 2 回合、再次攻击刷新，上限 3 层，每层使状态抵抗 −5%；最终附着概率仍钳制在 5%–95%；与同源效果不叠乘。",
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "when": { "expr": "stacks('thoughtErosion') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "statusResist", "expr": "-0.05 * stacks('thoughtErosion')", "desc": "每层状态抵抗 −5%（附着阈值钳制 5%–95%）" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "shield",
+    "name": "护盾",
+    "effect": "等额吸收最终伤害（生成时按拥有者治疗系数结算）；吸收部分不掉血、不产受击 RP、不触发需实际掉血的效果；归零即打破，每盾触发一次",
+    "duration": 3,
+    "stacksMax": 1,
+    "stackUnit": "唯一槽",
+    "priorityClass": "SHIELD",
+    "source": "金钟罩／水雾迷踪／炽炎护体／灵光护体／磐石甲／门派被动等",
+    "desc": "护盾直到打破或 3 回合，等额吸收最终伤害；吸收部分不掉血、不产受击 RP、不触发需实际掉血的效果；DOT、元素反应伤害可被吸收且不产 RP；倒地自动负血递增与自损护盾不拦；归零即打破（每盾一次）。",
+    "hooks": [
+      {
+        "hook": "APPLY_SHIELD",
+        "when": { "expr": "has('shield') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "SHIELD",
+        "ops": [
+          { "op": "SHIELD", "statusId": "shield", "absorbMode": "EQUAL_FINAL_DAMAGE", "settleByHealCoeff": true, "noHpLossOnAbsorb": true, "noRpOnAbsorb": true, "desc": "按拥有者治疗系数结算护盾值，等额吸收最终伤害，吸收部分不掉血不产 RP" }
+        ]
+      },
+      {
+        "hook": "ON_HP_LOSS",
+        "when": { "expr": "has('shield') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "SHIELD",
+        "ops": [
+          { "op": "EMIT_EVENT", "event": "SHIELD_BREAK", "statusId": "shield", "onShieldZero": true, "desc": "护盾归零即打破，每盾仅触发一次" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "taunt",
+    "name": "嘲讽",
+    "effect": "敌方单体强制以最高伤害倍数的单体技能攻击该单位；无单体技能回退普攻；仅约束单体目标选择，不改群攻与 DOT；防御可解嘲（仅免目标锁定）",
+    "duration": 2,
+    "stacksMax": 1,
+    "stackUnit": "唯一槽",
+    "priorityClass": "DEFENSE_IMMUNE",
+    "source": "狮子吼／嘲讽吼",
+    "desc": "嘲讽 2 回合：敌方单体必须用最高伤害倍数的单体技能锁定该单位，无可用单体技能回退普攻且不解除锁定；群攻／AOE 与 DOT 不受影响；防御可解嘲（仅免目标锁定，不解除眩晕／冰封／混乱本身）。",
+    "hooks": [
+      {
+        "hook": "RESOLVE_TARGET",
+        "when": { "expr": "has('taunt') >= 1 && flag('tauntImmune') == 0" },
+        "oncePer": "turn",
+        "priorityClass": "DEFENSE_IMMUNE",
+        "ops": [
+          { "op": "TAUNT", "statusId": "taunt", "scope": "SINGLE_TARGET_ONLY", "pick": "HIGHEST_DAMAGE_MULTIPLIER_SINGLE_SKILL", "fallback": "BASIC_ATTACK", "desc": "强制锁定最高伤害倍数的单体技能，无单体技能回退普攻" }
+        ]
+      },
+      {
+        "hook": "ON_COMMAND",
+        "when": { "owner": "any", "expr": "defendFlag == true" },
+        "oncePer": "turn",
+        "priorityClass": "DEFENSE_IMMUNE",
+        "ops": [
+          { "op": "SET_FLAG", "flag": "tauntImmune", "value": true, "desc": "防御解嘲：仅免疫嘲讽锁定，不解除控制状态本身" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "guard",
+    "name": "守势",
+    "effect": "减伤 25%（调息）/30%（狮子吼/防御）；全篇唯一槽取最高不叠乘；防御额外 +50% 双防与 +10 RP 独立生效",
+    "duration": 2,
+    "stacksMax": 1,
+    "stackUnit": "唯一槽",
+    "priorityClass": "DEFENSE_IMMUNE",
+    "source": "调息 25%／狮子吼 30%／防御 30%",
+    "desc": "守势 2 回合、全篇唯一槽（guardSlot），25%／30% 取最高不叠乘；与铜皮铁骨（R9）同样取最高不叠乘；防御附加的双防 +50% 与受击额外 +10 RP 独立生效。",
+    "hooks": [
+      {
+        "hook": "PRE_DAMAGE",
+        "when": { "expr": "has('guard') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "DEFENSE_IMMUNE",
+        "ops": [
+          { "op": "SET_GUARD", "slot": "guardSlot", "mode": "MAX_NOT_MULTIPLY", "turns": 2, "values": { "tiaoxi": 0.25, "shizihou": 0.3, "defend": 0.3 }, "desc": "唯一守势槽取最高值不叠乘：调息 25%／狮子吼 30%／防御 30%" }
+        ]
+      }
+    ]
+  }
+]

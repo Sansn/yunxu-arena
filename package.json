@@ -1,0 +1,11 @@
+{
+  "name": "yunxu-arena",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "云墟仙战·擂台录 — 修仙回合制策略擂台",
+  "scripts": {
+    "start": "node server.js",
+    "verify": "node 07-verify/run-all.mjs"
+  }
+}

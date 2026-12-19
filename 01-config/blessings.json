@@ -1,0 +1,465 @@
+[
+  {
+    "id": "bless_01",
+    "name": "灵泉灌注",
+    "category": "MP",
+    "effect": "全体 MP 上限 +20，立即回复 20 MP",
+    "stackable": true,
+    "stacksMax": 3,
+    "cap": 60,
+    "battleOnly": true,
+    "poolRule": "战斗层结束 3 选 1；同局已选不再出现；达到叠加上限后从池中剔除；仅本局生效，退出清空",
+    "conflicts": [
+      "与同类别祝福各自独立结算；达到 +60 上限后从祝福池剔除"
+    ],
+    "params": {
+      "maxMpBonusPerStack": 20,
+      "immediateMpRestorePerStack": 20,
+      "cap": 60
+    },
+    "desc": "MP 类祝福：全体 MP 上限 +20 并立即回复 20 MP；可叠加，上限 +60（最多 3 层），仅本局生效。",
+    "hooks": [
+      {
+        "hook": "ON_BATTLE_INIT",
+        "oncePer": "battle",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "MOD_STAT",
+            "stat": "maxMp",
+            "mode": "add",
+            "value": 20,
+            "cap": 60,
+            "desc": "全体 MP 上限 +20，上限 +60"
+          },
+          {
+            "op": "GAIN_MP",
+            "target": "ALL_HEROES",
+            "value": 20,
+            "desc": "立即回复 20 MP"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bless_02",
+    "name": "回元真诀",
+    "category": "MP",
+    "effect": "每回合 MP 回复 +5（基础 +10 → +15）",
+    "stackable": false,
+    "stacksMax": 1,
+    "cap": 5,
+    "battleOnly": true,
+    "poolRule": "战斗层结束 3 选 1；同局已选不再出现；仅本局生效，退出清空",
+    "conflicts": [
+      "不可叠加；与灵波 P5「疾风骤雨」每回合额外 +5 MP 同源，取最高不叠乘"
+    ],
+    "params": {
+      "extraMpPerRound": 5,
+      "baseMpPerRound": 10,
+      "totalMpPerRound": 15
+    },
+    "desc": "MP 类祝福：每回合 MP 回复由 +10 提高到 +15（额外 +5）；不可叠加，仅本局生效。",
+    "hooks": [
+      {
+        "hook": "ON_TURN_END",
+        "oncePer": "round",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "GAIN_MP",
+            "target": "ALL_HEROES",
+            "value": 5,
+            "desc": "每回合 MP 回复 +5（基础 +10 → +15）"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bless_03",
+    "name": "大招预热",
+    "category": "MP",
+    "effect": "全体进战初始 RP +20",
+    "stackable": true,
+    "stacksMax": 3,
+    "cap": 60,
+    "battleOnly": true,
+    "poolRule": "战斗层结束 3 选 1；同局已选不再出现；达到叠加上限后从池中剔除；仅本局生效，退出清空",
+    "conflicts": [
+      "与灵波 P1 回满 RP 同时存在时按 RP 硬上限 200 钳制"
+    ],
+    "params": {
+      "initialRpPerStack": 20,
+      "cap": 60
+    },
+    "desc": "MP 类祝福：全体进入战斗时初始 RP +20；可叠加，上限 +60（最多 3 层），仅本局生效。",
+    "hooks": [
+      {
+        "hook": "ON_BATTLE_INIT",
+        "oncePer": "battle",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "GAIN_RP",
+            "target": "ALL_UNITS",
+            "value": 20,
+            "cap": 60,
+            "desc": "全体进战初始 RP +20"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bless_04",
+    "name": "锋芒毕露",
+    "category": "暴击",
+    "effect": "全体暴击率 +10%",
+    "stackable": true,
+    "stacksMax": 3,
+    "cap": 0.3,
+    "battleOnly": true,
+    "poolRule": "战斗层结束 3 选 1；同局已选不再出现；达到叠加上限后从池中剔除；仅本局生效，退出清空",
+    "conflicts": [
+      "暴击率 +30% 上限；达到上限后从祝福池剔除"
+    ],
+    "params": {
+      "critRatePerStack": 0.1,
+      "cap": 0.3
+    },
+    "desc": "暴击类祝福：全体暴击率 +10%；可叠加，上限 +30%（最多 3 层），仅本局生效。",
+    "hooks": [
+      {
+        "hook": "ON_BATTLE_INIT",
+        "oncePer": "battle",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "MOD_STAT",
+            "stat": "critRate",
+            "mode": "add",
+            "value": 0.1,
+            "cap": 0.3,
+            "desc": "全体暴击率 +10%"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bless_05",
+    "name": "会心一击",
+    "category": "暴击",
+    "effect": "全体暴击伤害 +20%",
+    "stackable": true,
+    "stacksMax": 3,
+    "cap": 0.6,
+    "battleOnly": true,
+    "poolRule": "战斗层结束 3 选 1；同局已选不再出现；达到叠加上限后从池中剔除；仅本局生效，退出清空",
+    "conflicts": [
+      "暴击伤害 +60% 上限；达到上限后从祝福池剔除"
+    ],
+    "params": {
+      "critDamagePerStack": 0.2,
+      "cap": 0.6
+    },
+    "desc": "暴击类祝福：全体暴击伤害 +20%（基础暴击 ×1.5）；可叠加，上限 +60%（最多 3 层），仅本局生效。",
+    "hooks": [
+      {
+        "hook": "ON_BATTLE_INIT",
+        "oncePer": "battle",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "MOD_STAT",
+            "stat": "critDamage",
+            "mode": "add",
+            "value": 0.2,
+            "cap": 0.6,
+            "desc": "全体暴击伤害 +20%"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bless_06",
+    "name": "破军之势",
+    "category": "暴击",
+    "effect": "对气血低于 30% 目标暴击率额外 +15%",
+    "stackable": false,
+    "stacksMax": 1,
+    "cap": 0.15,
+    "battleOnly": true,
+    "poolRule": "战斗层结束 3 选 1；同局已选不再出现；仅本局生效，退出清空",
+    "conflicts": [
+      "不可叠加；仅当目标气血百分比 < 30% 时生效"
+    ],
+    "params": {
+      "hpThreshold": 0.3,
+      "critRateBonus": 0.15
+    },
+    "desc": "暴击类祝福：攻击气血低于 30% 的目标时暴击率额外 +15%；不可叠加，仅本局生效。",
+    "hooks": [
+      {
+        "hook": "PRE_DAMAGE",
+        "when": {
+          "expr": "target.hp / target.maxHp < 0.3"
+        },
+        "oncePer": "turn",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          {
+            "op": "MOD_STAT",
+            "stat": "critRate",
+            "mode": "add",
+            "value": 0.15,
+            "desc": "对气血低于 30% 目标暴击率额外 +15%"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bless_07",
+    "name": "风行步",
+    "category": "速度",
+    "effect": "全体速度 +10%",
+    "stackable": true,
+    "stacksMax": 3,
+    "cap": 0.3,
+    "battleOnly": true,
+    "poolRule": "战斗层结束 3 选 1；同局已选不再出现；达到叠加上限后从池中剔除；仅本局生效，退出清空",
+    "conflicts": [
+      "速度 +30% 上限；与「先发制人」首回合 +30% 分时段各自结算"
+    ],
+    "params": {
+      "speedBonusPerStack": 0.1,
+      "cap": 0.3
+    },
+    "desc": "速度类祝福：全体速度 +10%；可叠加，上限 +30%（最多 3 层），仅本局生效。",
+    "hooks": [
+      {
+        "hook": "ON_BATTLE_INIT",
+        "oncePer": "battle",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "MOD_STAT",
+            "stat": "speed",
+            "mode": "mul",
+            "value": 1.1,
+            "cap": 0.3,
+            "desc": "全体速度 +10%"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bless_08",
+    "name": "先发制人",
+    "category": "速度",
+    "effect": "每场战斗首回合全体速度 +30%",
+    "stackable": false,
+    "stacksMax": 1,
+    "cap": 0.3,
+    "battleOnly": true,
+    "poolRule": "战斗层结束 3 选 1；同局已选不再出现；仅本局生效，退出清空",
+    "conflicts": [
+      "不可叠加；仅首回合生效，不改变「先后手仅影响初始状态」口径"
+    ],
+    "params": {
+      "round": 1,
+      "speedBonus": 0.3
+    },
+    "desc": "速度类祝福：每场战斗首回合全体速度 +30%；不可叠加，仅本局生效。",
+    "hooks": [
+      {
+        "hook": "ON_ROUND_START",
+        "when": {
+          "expr": "state.round == 1"
+        },
+        "oncePer": "round",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "MOD_STAT",
+            "stat": "speed",
+            "mode": "mul",
+            "value": 1.3,
+            "turns": 1,
+            "desc": "首回合全体速度 +30%"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bless_09",
+    "name": "追风逐影",
+    "category": "速度",
+    "effect": "闪避成功后下一次攻击伤害 +15%",
+    "stackable": false,
+    "stacksMax": 1,
+    "cap": 0.15,
+    "battleOnly": true,
+    "poolRule": "战斗层结束 3 选 1；同局已选不再出现；仅本局生效，退出清空",
+    "conflicts": [
+      "不可叠加；同类「闪避成功后下次攻击增伤」效果取最高不叠乘"
+    ],
+    "params": {
+      "dodgeTrigger": true,
+      "nextAttackDamageBonus": 0.15
+    },
+    "desc": "速度类祝福：闪避成功（基础 3% 判定）后，下一次攻击伤害 +15%；不可叠加，仅本局生效。",
+    "hooks": [
+      {
+        "hook": "PRE_DAMAGE",
+        "when": {
+          "expr": "flag('dodgeSucceeded') == 1"
+        },
+        "oncePer": "turn",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          {
+            "op": "MOD_STAT",
+            "stat": "damageMultiplier",
+            "mode": "mul",
+            "value": 1.15,
+            "consumeFlag": "dodgeSucceeded",
+            "desc": "闪避成功后下一次攻击伤害 +15%"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bless_10",
+    "name": "金钟护体",
+    "category": "护盾",
+    "effect": "每场战斗开始时全体获得 10% 最大气血护盾",
+    "stackable": true,
+    "stacksMax": 3,
+    "cap": 0.3,
+    "battleOnly": true,
+    "poolRule": "战斗层结束 3 选 1；同局已选不再出现；达到叠加上限后从池中剔除；仅本局生效，退出清空",
+    "conflicts": [
+      "护盾 +30% 上限；按 4.3 护盾规则等额吸收，吸收部分不掉血、不产受击 RP，直到打破或 3 回合"
+    ],
+    "params": {
+      "shieldRatioPerStack": 0.1,
+      "cap": 0.3,
+      "duration": 3
+    },
+    "desc": "护盾类祝福：每场战斗开始时全体获得 10% 最大气血护盾；可叠加，上限 +30%（最多 3 层），仅本局生效。",
+    "hooks": [
+      {
+        "hook": "ON_BATTLE_INIT",
+        "oncePer": "battle",
+        "priorityClass": "SHIELD",
+        "ops": [
+          {
+            "op": "SHIELD",
+            "target": "ALL_UNITS",
+            "ratio": 0.1,
+            "cap": 0.3,
+            "turns": 3,
+            "desc": "全体获得 10% 最大气血护盾"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bless_11",
+    "name": "磐石之心",
+    "category": "护盾",
+    "effect": "护盾吸收量 +20%，护盾破碎反震 5% 最大气血伤害",
+    "stackable": false,
+    "stacksMax": 1,
+    "cap": null,
+    "battleOnly": true,
+    "poolRule": "战斗层结束 3 选 1；同局已选不再出现；仅本局生效，退出清空",
+    "conflicts": [
+      "不可叠加；反震走 4.3 反噬链（深度 ≤2），不以反噬附着控制类状态"
+    ],
+    "params": {
+      "shieldAbsorbBonus": 0.2,
+      "breakReflectHpRatio": 0.05
+    },
+    "desc": "护盾类祝福：护盾吸收量 +20%，护盾破碎时反震攻击者 5% 最大气血伤害；不可叠加，仅本局生效。",
+    "hooks": [
+      {
+        "hook": "APPLY_SHIELD",
+        "oncePer": "turn",
+        "priorityClass": "SHIELD",
+        "ops": [
+          {
+            "op": "MOD_STAT",
+            "stat": "shieldAbsorb",
+            "mode": "mul",
+            "value": 1.2,
+            "desc": "护盾吸收量 +20%"
+          }
+        ]
+      },
+      {
+        "hook": "ON_HP_LOSS",
+        "when": {
+          "expr": "flag('shieldBroken') == 1"
+        },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "TRUE_DAMAGE",
+            "target": "ATTACKER",
+            "ratio": 0.05,
+            "of": "maxHp",
+            "desc": "护盾破碎反震 5% 最大气血伤害"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bless_12",
+    "name": "逆境回春",
+    "category": "护盾",
+    "effect": "护盾破碎时回复该单位 8% 最大气血",
+    "stackable": false,
+    "stacksMax": 1,
+    "cap": null,
+    "battleOnly": true,
+    "poolRule": "战斗层结束 3 选 1；同局已选不再出现；仅本局生效，退出清空",
+    "conflicts": [
+      "不可叠加；每盾破碎仅触发一次"
+    ],
+    "params": {
+      "breakHealHpRatio": 0.08
+    },
+    "desc": "护盾类祝福：护盾破碎时回复该单位 8% 最大气血；不可叠加，仅本局生效。",
+    "hooks": [
+      {
+        "hook": "ON_HP_LOSS",
+        "when": {
+          "expr": "flag('shieldBroken') == 1"
+        },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "HEAL",
+            "target": "target",
+            "ratio": 0.08,
+            "of": "maxHp",
+            "desc": "护盾破碎时回复该单位 8% 最大气血"
+          }
+        ]
+      }
+    ]
+  }
+]

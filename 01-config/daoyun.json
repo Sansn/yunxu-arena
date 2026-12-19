@@ -1,0 +1,800 @@
+[
+  {
+    "id": "dy_01",
+    "name": "归剑愈伤",
+    "mainSect": "lingxiao",
+    "subSect": "qingteng",
+    "daoyunName": "归剑愈伤",
+    "rewriteType": "剑意伤害转自身回复",
+    "params": { "healPerJianyiStack": 0.05, "basis": "实际造成的伤害", "requireMark": "jianyi" },
+    "nerf": {
+      "rate": -0.15,
+      "scope": "mainSectSignatureBase",
+      "target": "主修招牌机制基础数值（倍率/层数/触发率）",
+      "excludes": "副修改写的道韵效果本身、控制时长与状态类型",
+      "stacking": "同源取最高不叠乘",
+      "before": 0.05,
+      "after": 0.0425,
+      "beforeText": "剑意每层对该目标伤害 +5%",
+      "afterText": "剑意每层对该目标伤害 +4.25%"
+    },
+    "desc": "副修青藤仙谷·道韵「归剑愈伤」：每次对有剑意的敌人造成伤害后，回复（剑意层数 ×5）% 实际造成的伤害。代价：主修招牌「剑意叠加」基础值 −15%（每层 5%→4.25%），不削本道韵效果，与其他同源削弱取最高不叠乘。",
+    "hooks": [
+      {
+        "hook": "ON_ACTION_DONE",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "HEAL", "target": "self", "basis": "actualDamageDealt", "perMark": { "markId": "jianyi", "rate": 0.05 }, "requireTargetMark": "jianyi", "desc": "对有剑意的敌人造成伤害后，回复剑意层数×5%实际造成的伤害" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dy_02",
+    "name": "剑映寒霜",
+    "mainSect": "lingxiao",
+    "subSect": "canglan",
+    "daoyunName": "剑映寒霜",
+    "rewriteType": "剑意偷速与冰封触发",
+    "params": { "stealSpeedPerJianyiStack": 0.05, "freezeStackThreshold": 3, "freezeChance": 0.3, "clearJianyiOnFreeze": true },
+    "nerf": {
+      "rate": -0.15,
+      "scope": "mainSectSignatureBase",
+      "target": "主修招牌机制基础数值（倍率/层数/触发率）",
+      "excludes": "副修改写的道韵效果本身、控制时长与状态类型",
+      "stacking": "同源取最高不叠乘",
+      "before": 0.05,
+      "after": 0.0425,
+      "beforeText": "剑意每层对该目标伤害 +5%",
+      "afterText": "剑意每层对该目标伤害 +4.25%"
+    },
+    "desc": "副修沧澜水榭·道韵「剑映寒霜」：剑意每层额外偷取目标 5% 速度；三层及以上剑意攻击有 30% 概率直接触发冰封，触发后剑意清空。代价：主修招牌「剑意叠加」基础值 −15%（每层 5%→4.25%），不削本道韵效果、不改变冰封时长与状态类型，与其他同源削弱取最高不叠乘。",
+    "hooks": [
+      {
+        "hook": "PRE_DAMAGE",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "speed", "mode": "stealFromTarget", "perMark": { "markId": "jianyi", "rate": 0.05 }, "desc": "剑意每层额外偷取目标 5% 速度" }
+        ]
+      },
+      {
+        "hook": "ON_ACTION_DONE",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_STATUS", "statusId": "freeze", "stacks": 1, "turns": 1, "chance": 0.3, "whenMarkAtLeast": { "markId": "jianyi", "stacks": 3 }, "desc": "三层及以上剑意攻击有 30% 概率直接触发冰封 1 回合" },
+          { "op": "ADD_MARK", "markId": "jianyi", "action": "clear", "whenMarkAtLeast": { "markId": "jianyi", "stacks": 3 }, "desc": "触发冰封后剑意清空" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dy_03",
+    "name": "燃剑意",
+    "mainSect": "lingxiao",
+    "subSect": "chiyan",
+    "daoyunName": "燃剑意",
+    "rewriteType": "剑意暴击增益与引爆",
+    "params": { "critRatePerJianyiStack": 0.04, "detonateStackThreshold": 3, "critDamageTakenBonus": 0.25, "retainJianyiStacks": 1 },
+    "nerf": {
+      "rate": -0.15,
+      "scope": "mainSectSignatureBase",
+      "target": "主修招牌机制基础数值（倍率/层数/触发率）",
+      "excludes": "副修改写的道韵效果本身、控制时长与状态类型",
+      "stacking": "同源取最高不叠乘",
+      "before": 0.05,
+      "after": 0.0425,
+      "beforeText": "剑意每层对该目标伤害 +5%",
+      "afterText": "剑意每层对该目标伤害 +4.25%"
+    },
+    "desc": "副修赤焰炎宗·道韵「燃剑意」：每层剑意叠加对目标暴击率 4%；三层及以上剑意攻击会增加受到的暴击伤害 25%，引爆后剑意保留 1 层。代价：主修招牌「剑意叠加」基础值 −15%（每层 5%→4.25%），不削本道韵效果，与其他同源削弱取最高不叠乘。",
+    "hooks": [
+      {
+        "hook": "PRE_DAMAGE",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "critRate", "mode": "addPerMark", "markId": "jianyi", "value": 0.04, "desc": "每层剑意叠加对目标暴击率 4%" }
+        ]
+      },
+      {
+        "hook": "ON_ACTION_DONE",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "critDamageTaken", "mode": "add", "value": 0.25, "whenMarkAtLeast": { "markId": "jianyi", "stacks": 3 }, "desc": "三层及以上剑意攻击增加受到的暴击伤害 25%" },
+          { "op": "ADD_MARK", "markId": "jianyi", "action": "set", "stacks": 1, "whenMarkAtLeast": { "markId": "jianyi", "stacks": 3 }, "desc": "引爆后剑意保留 1 层" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dy_04",
+    "name": "岩剑壁",
+    "mainSect": "lingxiao",
+    "subSect": "panshi",
+    "daoyunName": "岩剑壁",
+    "rewriteType": "剑意减伤与满层护盾",
+    "params": { "damageReductionPerJianyiStack": 0.03, "fullStackThreshold": 5, "shieldAtkPhysRatio": 0.8 },
+    "nerf": {
+      "rate": -0.15,
+      "scope": "mainSectSignatureBase",
+      "target": "主修招牌机制基础数值（倍率/层数/触发率）",
+      "excludes": "副修改写的道韵效果本身、控制时长与状态类型",
+      "stacking": "同源取最高不叠乘",
+      "before": 0.05,
+      "after": 0.0425,
+      "beforeText": "剑意每层对该目标伤害 +5%",
+      "afterText": "剑意每层对该目标伤害 +4.25%"
+    },
+    "desc": "副修磐石禅门·道韵「岩剑壁」：每叠加 1 层剑意，自身获得 3% 减伤；满剑意（5 层）时攻击获得一层护盾，值为自身物攻的 80%。代价：主修招牌「剑意叠加」基础值 −15%（每层 5%→4.25%），不削本道韵效果，与其他同源削弱取最高不叠乘。",
+    "hooks": [
+      {
+        "hook": "PRE_DAMAGE",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "damageReduction", "mode": "addPerMark", "markId": "jianyi", "value": 0.03, "desc": "每叠加 1 层剑意，自身获得 3% 减伤" }
+        ]
+      },
+      {
+        "hook": "ON_ACTION_DONE",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "SHIELD",
+        "ops": [
+          { "op": "SHIELD", "target": "self", "basis": "atkPhys", "ratio": 0.8, "whenMarkAtLeast": { "markId": "jianyi", "stacks": 5 }, "desc": "满剑意时攻击获得一层护盾，值为自身物攻的 80%" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dy_05",
+    "name": "毒透甲",
+    "mainSect": "qingteng",
+    "subSect": "lingxiao",
+    "daoyunName": "毒透甲",
+    "rewriteType": "藤毒减防与裂甲联动",
+    "params": { "defenseDownPerVinePoisonStack": 0.05, "vinePoisonStackThreshold": 3, "armorBreakStacks": 2, "armorBreakTurns": 2 },
+    "nerf": {
+      "rate": -0.15,
+      "scope": "mainSectSignatureBase",
+      "target": "主修招牌机制基础数值（倍率/层数/触发率）",
+      "excludes": "副修改写的道韵效果本身、控制时长与状态类型",
+      "stacking": "同源取最高不叠乘",
+      "before": 0.15,
+      "after": 0.1275,
+      "beforeText": "攻击后回复已损失生命 15%",
+      "afterText": "攻击后回复已损失生命 12.75%"
+    },
+    "desc": "副修凌霄剑宗·道韵「毒透甲」：藤毒每一层额外降低目标 5% 防御；藤毒叠满 3 层时，目标立即获得 2 层裂甲（每层 2 回合）。代价：主修招牌机制基础值 −15%（15%→12.75%），不削本道韵效果，与其他同源削弱取最高不叠乘。",
+    "hooks": [
+      {
+        "hook": "PRE_DAMAGE",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "defense", "mode": "downPerStack", "statusId": "vinePoison", "value": 0.05, "desc": "藤毒每一层额外降低目标 5% 防御" }
+        ]
+      },
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "when": { "expr": "stacks('vinePoison') >= 3" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_STATUS", "statusId": "armorBreak", "stacks": 2, "turns": 2, "desc": "藤毒叠满 3 层时目标立即获得 2 层裂甲（上限 3 层，每层 2 回合）" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dy_06",
+    "name": "寒毒缠",
+    "mainSect": "qingteng",
+    "subSect": "canglan",
+    "daoyunName": "寒毒缠",
+    "rewriteType": "藤毒减速与冰封冻结衰减",
+    "params": { "speedDownPerVinePoisonStack": 0.03, "freezeFreezesVinePoisonDuration": true },
+    "nerf": {
+      "rate": -0.15,
+      "scope": "mainSectSignatureBase",
+      "target": "主修招牌机制基础数值（倍率/层数/触发率）",
+      "excludes": "副修改写的道韵效果本身、控制时长与状态类型",
+      "stacking": "同源取最高不叠乘",
+      "before": 0.15,
+      "after": 0.1275,
+      "beforeText": "攻击后回复已损失生命 15%",
+      "afterText": "攻击后回复已损失生命 12.75%"
+    },
+    "desc": "副修沧澜水榭·道韵「寒毒缠」：每层藤毒目标速度额外降低 3%；目标被冰封时，藤毒不会因回合结束而衰减，持续时间冻结。代价：主修招牌机制基础值 −15%（15%→12.75%），不削本道韵效果、不改变冰封时长与状态类型，与其他同源削弱取最高不叠乘。",
+    "hooks": [
+      {
+        "hook": "BUILD_ACTION_QUEUE",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "speed", "mode": "downPerStack", "statusId": "vinePoison", "value": 0.03, "desc": "每层藤毒目标速度额外降低 3%" }
+        ]
+      },
+      {
+        "hook": "ON_TURN_END",
+        "when": { "expr": "has('freeze') >= 1 || stacks('vinePoison') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "SET_FLAG", "flag": "vinePoisonDurationFrozen", "value": 1, "whenStatus": "freeze", "desc": "目标被冰封时，藤毒持续时间冻结，不因回合结束而衰减" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dy_07",
+    "name": "焚毒种",
+    "mainSect": "qingteng",
+    "subSect": "chiyan",
+    "daoyunName": "焚毒种",
+    "rewriteType": "自动触发元素反应",
+    "params": { "reactionId": "react_06", "reactionName": "燃毒爆发", "cooldown": 2, "autoTrigger": true, "priorityClass": "OTHER" },
+    "nerf": {
+      "rate": -0.15,
+      "scope": "mainSectSignatureBase",
+      "target": "主修招牌机制基础数值（倍率/层数/触发率）",
+      "excludes": "副修改写的道韵效果本身、控制时长与状态类型",
+      "stacking": "同源取最高不叠乘",
+      "before": 0.15,
+      "after": 0.1275,
+      "beforeText": "攻击后回复已损失生命 15%",
+      "afterText": "攻击后回复已损失生命 12.75%"
+    },
+    "desc": "副修赤焰炎宗·道韵「焚毒种」：目标同时有藤毒与灼烧时，自动触发「燃毒爆发」元素反应（无需额外操作）；冷却 2 回合（R10：专属冷却约束来源，与 4.5 每目标每回合最多 1 次反应并存）。代价：主修招牌机制基础值 −15%（15%→12.75%），不削本道韵效果，与其他同源削弱取最高不叠乘。",
+    "hooks": [
+      {
+        "hook": "ON_ELEMENT_REACTION",
+        "when": { "expr": "stacks('vinePoison') >= 2 && has('burn') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "EMIT_EVENT", "event": "REACTION", "reactionId": "react_06", "reactionName": "燃毒爆发", "autoTrigger": true, "cooldown": 2, "cooldownUnit": "round", "desc": "藤毒与灼烧同时存在时自动触发燃毒爆发，冷却 2 回合" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dy_08",
+    "name": "缠岩愈",
+    "mainSect": "qingteng",
+    "subSect": "panshi",
+    "daoyunName": "缠岩愈",
+    "rewriteType": "伤害转护盾与藤毒转治疗",
+    "params": { "shieldEqualToDamage": true, "convertVinePoisonToHeal": true },
+    "nerf": {
+      "rate": -0.15,
+      "scope": "mainSectSignatureBase",
+      "target": "主修招牌机制基础数值（倍率/层数/触发率）",
+      "excludes": "副修改写的道韵效果本身、控制时长与状态类型",
+      "stacking": "同源取最高不叠乘",
+      "before": 0.15,
+      "after": 0.1275,
+      "beforeText": "攻击后回复已损失生命 15%",
+      "afterText": "攻击后回复已损失生命 12.75%"
+    },
+    "desc": "副修磐石禅门·道韵「缠岩愈」：对带藤毒的目标造成伤害时，自身获得等量护盾；治疗技能可将目标身上的藤毒转化为回春效果。代价：主修招牌机制基础值 −15%（15%→12.75%），不削本道韵效果，与其他同源削弱取最高不叠乘。",
+    "hooks": [
+      {
+        "hook": "ON_ACTION_DONE",
+        "when": { "expr": "stacks('vinePoison') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "SHIELD",
+        "ops": [
+          { "op": "SHIELD", "target": "self", "basis": "damageDealt", "ratio": 1, "desc": "对带藤毒的目标造成伤害时，自身获得等量护盾" }
+        ]
+      },
+      {
+        "hook": "ON_ACTION_DONE",
+        "when": { "expr": "stacks('vinePoison') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "REMOVE_STATUS", "statusId": "vinePoison", "stacks": 1, "whenSkillType": "治疗", "desc": "治疗技能移除目标身上 1 层藤毒" },
+          { "op": "HEAL", "target": "target", "basis": "convertedVinePoison", "desc": "将目标身上的藤毒转化为回春效果（原文未给具体转化系数）" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dy_09",
+    "name": "冰裂刃",
+    "mainSect": "canglan",
+    "subSect": "lingxiao",
+    "daoyunName": "冰裂刃",
+    "rewriteType": "冰封结束附裂甲与寒霜减防",
+    "params": { "armorBreakStacks": 2, "armorBreakTurns": 2, "frostDefenseDownPerStack": null },
+    "nerf": {
+      "rate": -0.15,
+      "scope": "mainSectSignatureBase",
+      "target": "主修招牌机制基础数值（倍率/层数/触发率）",
+      "excludes": "副修改写的道韵效果本身、控制时长与状态类型",
+      "stacking": "同源取最高不叠乘",
+      "before": 0.05,
+      "after": 0.0425,
+      "beforeText": "思潮侵蚀状态抵抗 −5%/层",
+      "afterText": "思潮侵蚀状态抵抗 −4.25%/层"
+    },
+    "desc": "副修凌霄剑宗·道韵「冰裂刃」：冰封结束时，目标身上产生冰裂，附加 2 层裂甲；寒霜每层额外降低目标防御（原文未给具体减防数值，不臆造）。代价：主修招牌「思潮侵蚀」基础值 −15%（5%→4.25%/层），不削本道韵效果、不改变冰封时长与状态类型，与其他同源削弱取最高不叠乘。",
+    "hooks": [
+      {
+        "hook": "ON_TURN_END",
+        "when": { "expr": "has('freeze') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_STATUS", "statusId": "armorBreak", "stacks": 2, "turns": 2, "onFreezeEnd": true, "desc": "冰封结束时目标产生冰裂，附加 2 层裂甲（每层 2 回合）" }
+        ]
+      },
+      {
+        "hook": "PRE_DAMAGE",
+        "when": { "expr": "stacks('frost') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "defense", "mode": "downPerStack", "statusId": "frost", "value": null, "desc": "寒霜每层额外降低目标防御；原文未给具体数值，不臆造" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dy_10",
+    "name": "冰髓毒",
+    "mainSect": "canglan",
+    "subSect": "qingteng",
+    "daoyunName": "冰髓毒",
+    "rewriteType": "冰霜状态藤毒持续与扩散",
+    "params": { "spreadStacks": 1, "spreadTurns": 3, "spreadTarget": "周围敌方（按第8章相邻单位定义）" },
+    "nerf": {
+      "rate": -0.15,
+      "scope": "mainSectSignatureBase",
+      "target": "主修招牌机制基础数值（倍率/层数/触发率）",
+      "excludes": "副修改写的道韵效果本身、控制时长与状态类型",
+      "stacking": "同源取最高不叠乘",
+      "before": 0.05,
+      "after": 0.0425,
+      "beforeText": "思潮侵蚀状态抵抗 −5%/层",
+      "afterText": "思潮侵蚀状态抵抗 −4.25%/层"
+    },
+    "desc": "副修青藤仙谷·道韵「冰髓毒」：寒霜与冰封状态下，目标持续受到藤毒伤害；冰封打破时向周围扩散 1 层藤毒（周围按第 8 章相邻单位定义）。代价：主修招牌「思潮侵蚀」基础值 −15%（5%→4.25%/层），不削本道韵效果、不改变控制时长与状态类型，与其他同源削弱取最高不叠乘。",
+    "hooks": [
+      {
+        "hook": "ON_TURN_END",
+        "when": { "expr": "has('frost') >= 1 || has('freeze') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_STATUS", "statusId": "vinePoison", "stacks": 1, "turns": 3, "desc": "寒霜与冰封状态下，目标持续受到藤毒伤害（藤毒每层每回合损失最大气血 8% 法术伤害）" }
+        ]
+      },
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "when": { "expr": "has('freeze') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_STATUS", "statusId": "vinePoison", "stacks": 1, "turns": 3, "onFreezeBreak": true, "target": "周围敌方", "desc": "冰封打破时向周围扩散 1 层藤毒" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dy_11",
+    "name": "寒焰爆",
+    "mainSect": "canglan",
+    "subSect": "chiyan",
+    "daoyunName": "寒焰爆",
+    "rewriteType": "自动触发元素反应",
+    "params": { "reactionId": "react_08", "reactionName": "蒸汽冲击", "cooldown": 3, "confusionTurns": 1, "autoTrigger": true },
+    "nerf": {
+      "rate": -0.15,
+      "scope": "mainSectSignatureBase",
+      "target": "主修招牌机制基础数值（倍率/层数/触发率）",
+      "excludes": "副修改写的道韵效果本身、控制时长与状态类型",
+      "stacking": "同源取最高不叠乘",
+      "before": 0.05,
+      "after": 0.0425,
+      "beforeText": "思潮侵蚀状态抵抗 −5%/层",
+      "afterText": "思潮侵蚀状态抵抗 −4.25%/层"
+    },
+    "desc": "副修赤焰炎宗·道韵「寒焰爆」：对灼烧目标施加寒霜时，直接触发「蒸汽冲击」（按 B.4 造成 20% 最大生命值真实伤害并附加混乱 1 回合）；冷却 3 回合（R10：专属冷却与 4.5 反应上限并存）。代价：主修招牌「思潮侵蚀」基础值 −15%（5%→4.25%/层），不削本道韵效果、不改变控制时长与状态类型，与其他同源削弱取最高不叠乘。",
+    "hooks": [
+      {
+        "hook": "ON_ELEMENT_REACTION",
+        "when": { "expr": "has('burn') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "EMIT_EVENT", "event": "REACTION", "reactionId": "react_08", "reactionName": "蒸汽冲击", "autoTrigger": true, "cooldown": 3, "cooldownUnit": "round", "desc": "对灼烧目标施加寒霜时自动触发蒸汽冲击，冷却 3 回合" },
+          { "op": "ADD_STATUS", "statusId": "confusion", "stacks": 1, "turns": 1, "desc": "蒸汽冲击附加混乱 1 回合（系统代打随机己方单体普攻）" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dy_12",
+    "name": "冻岩甲",
+    "mainSect": "canglan",
+    "subSect": "panshi",
+    "daoyunName": "冻岩甲",
+    "rewriteType": "护盾寒霜反伤",
+    "params": { "frostStacksToAttacker": 1 },
+    "nerf": {
+      "rate": -0.15,
+      "scope": "mainSectSignatureBase",
+      "target": "主修招牌机制基础数值（倍率/层数/触发率）",
+      "excludes": "副修改写的道韵效果本身、控制时长与状态类型",
+      "stacking": "同源取最高不叠乘",
+      "before": 0.05,
+      "after": 0.0425,
+      "beforeText": "思潮侵蚀状态抵抗 −5%/层",
+      "afterText": "思潮侵蚀状态抵抗 −4.25%/层"
+    },
+    "desc": "副修磐石禅门·道韵「冻岩甲」：自身获得护盾时，护盾附带寒霜反伤；攻击者命中护盾后获得 1 层寒霜（反噬深度 ≤2，仅五行异常可连锁，R4 结算顺序：附着→反应→冰封转化→二次反噬）。代价：主修招牌「思潮侵蚀」基础值 −15%（5%→4.25%/层），不削本道韵效果，与其他同源削弱取最高不叠乘。",
+    "hooks": [
+      {
+        "hook": "APPLY_SHIELD",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "SHIELD",
+        "ops": [
+          { "op": "SET_FLAG", "flag": "shieldFrostReflect", "value": 1, "desc": "护盾附带寒霜反伤" }
+        ]
+      },
+      {
+        "hook": "ON_REFLECT",
+        "when": { "expr": "has('shield') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_STATUS", "statusId": "frost", "stacks": 1, "target": "attacker", "maxDepth": 2, "desc": "攻击者命中护盾后获得 1 层寒霜（反噬链深度 ≤2，仅五行异常可连锁）" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dy_13",
+    "name": "熔甲火",
+    "mainSect": "chiyan",
+    "subSect": "lingxiao",
+    "daoyunName": "熔甲火",
+    "rewriteType": "灼烧减防与暴击破盾",
+    "params": { "defenseDownPerBurnStack": null, "critBreakShieldStacks": 1, "critBreakShieldChance": null },
+    "nerf": {
+      "rate": -0.15,
+      "scope": "mainSectSignatureBase",
+      "target": "主修招牌机制基础数值（倍率/层数/触发率）",
+      "excludes": "副修改写的道韵效果本身、控制时长与状态类型",
+      "stacking": "同源取最高不叠乘",
+      "before": null,
+      "after": null,
+      "beforeText": "连续攻击技能叠加暴击率（3.3 原文未给具体叠值）",
+      "afterText": "上述主修招牌基础值 ×0.85（同源取最高不叠乘）"
+    },
+    "desc": "副修凌霄剑宗·道韵「熔甲火」：灼烧每层额外降低目标防御（原文未给具体减防数值）；暴击时有概率直接击碎目标 1 层护盾（原文未给具体概率，均不臆造）。代价：主修招牌「连续攻击叠加暴击率」基础值 −15%，同源取最高不叠乘，不削本道韵效果。",
+    "hooks": [
+      {
+        "hook": "PRE_DAMAGE",
+        "when": { "expr": "has('burn') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "defense", "mode": "downPerStack", "statusId": "burn", "value": null, "desc": "灼烧每层额外降低目标防御；原文未给具体数值，不臆造" }
+        ]
+      },
+      {
+        "hook": "APPLY_SHIELD",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "SHIELD",
+        "ops": [
+          { "op": "BREAK_SHIELD", "stacks": 1, "whenCrit": true, "chance": null, "desc": "暴击时有概率直接击碎目标 1 层护盾；原文未给具体概率，不臆造" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dy_14",
+    "name": "火引毒",
+    "mainSect": "chiyan",
+    "subSect": "qingteng",
+    "daoyunName": "火引毒",
+    "rewriteType": "灼烧转藤毒与藤毒增伤",
+    "params": { "burnToVinePoisonChance": 0.3, "vinePoisonStacks": 1, "vinePoisonTurns": 3, "burnDamageScaleByVinePoisonStacks": true },
+    "nerf": {
+      "rate": -0.15,
+      "scope": "mainSectSignatureBase",
+      "target": "主修招牌机制基础数值（倍率/层数/触发率）",
+      "excludes": "副修改写的道韵效果本身、控制时长与状态类型",
+      "stacking": "同源取最高不叠乘",
+      "before": null,
+      "after": null,
+      "beforeText": "连续攻击技能叠加暴击率（3.3 原文未给具体叠值）",
+      "afterText": "上述主修招牌基础值 ×0.85（同源取最高不叠乘）"
+    },
+    "desc": "副修青藤仙谷·道韵「火引毒」：灼烧有 30% 概率转化为藤毒（1 层、每层独立 3 回合）；目标藤毒层数越高，灼烧伤害越高（原文未给具体系数，不臆造）。代价：主修招牌「连续攻击叠加暴击率」基础值 −15%，同源取最高不叠乘，不削本道韵效果。",
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "when": { "expr": "has('burn') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "REMOVE_STATUS", "statusId": "burn", "chance": 0.3, "desc": "灼烧有 30% 概率被转化移除" },
+          { "op": "ADD_STATUS", "statusId": "vinePoison", "stacks": 1, "turns": 3, "chance": 0.3, "desc": "转化为 1 层藤毒（上限 3 层，每层独立 3 回合）" }
+        ]
+      },
+      {
+        "hook": "ON_TURN_END",
+        "when": { "expr": "has('burn') >= 1 && stacks('vinePoison') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "burnDotDamage", "mode": "increaseByStatusStacks", "statusId": "vinePoison", "value": null, "desc": "目标藤毒层数越高，灼烧伤害越高；原文未给具体系数，不臆造" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dy_15",
+    "name": "蒸焰雾",
+    "mainSect": "chiyan",
+    "subSect": "canglan",
+    "daoyunName": "蒸焰雾",
+    "rewriteType": "寒霜目标灼烧增伤与回蓝",
+    "params": { "burnDamageBonusVsFrost": 0.5, "reactionId": "react_08", "reactionName": "蒸汽冲击", "mpGain": 20 },
+    "nerf": {
+      "rate": -0.15,
+      "scope": "mainSectSignatureBase",
+      "target": "主修招牌机制基础数值（倍率/层数/触发率）",
+      "excludes": "副修改写的道韵效果本身、控制时长与状态类型",
+      "stacking": "同源取最高不叠乘",
+      "before": null,
+      "after": null,
+      "beforeText": "连续攻击技能叠加暴击率（3.3 原文未给具体叠值）",
+      "afterText": "上述主修招牌基础值 ×0.85（同源取最高不叠乘）"
+    },
+    "desc": "副修沧澜水榭·道韵「蒸焰雾」：攻击寒霜目标时，灼烧伤害提升 50%；蒸汽冲击触发后，自身回复 20 点 MP。代价：主修招牌「连续攻击叠加暴击率」基础值 −15%，同源取最高不叠乘，不削本道韵效果。",
+    "hooks": [
+      {
+        "hook": "ON_TURN_END",
+        "when": { "expr": "stacks('frost') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "burnDotDamage", "mode": "add", "value": 0.5, "desc": "攻击寒霜目标时灼烧伤害提升 50%" }
+        ]
+      },
+      {
+        "hook": "ON_ELEMENT_REACTION",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "GAIN_MP", "amount": 20, "whenReaction": "蒸汽冲击", "desc": "蒸汽冲击触发后自身回复 20 点 MP" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dy_16",
+    "name": "熔岩盾",
+    "mainSect": "chiyan",
+    "subSect": "panshi",
+    "daoyunName": "熔岩盾",
+    "rewriteType": "受击与破盾灼烧迸发",
+    "params": { "burnStacks": 1, "burnTurns": 3, "onHitChance": null, "splashTarget": "周围敌方" },
+    "nerf": {
+      "rate": -0.15,
+      "scope": "mainSectSignatureBase",
+      "target": "主修招牌机制基础数值（倍率/层数/触发率）",
+      "excludes": "副修改写的道韵效果本身、控制时长与状态类型",
+      "stacking": "同源取最高不叠乘",
+      "before": null,
+      "after": null,
+      "beforeText": "连续攻击技能叠加暴击率（3.3 原文未给具体叠值）",
+      "afterText": "上述主修招牌基础值 ×0.85（同源取最高不叠乘）"
+    },
+    "desc": "副修磐石禅门·道韵「熔岩盾」：自身受到攻击时，有概率对攻击者附加灼烧（原文未给具体概率，不臆造）；护盾被打破时迸发熔岩，对周围敌方造成灼烧（3 回合可刷新）。代价：主修招牌「连续攻击叠加暴击率」基础值 −15%，同源取最高不叠乘，不削本道韵效果。",
+    "hooks": [
+      {
+        "hook": "ON_REFLECT",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_STATUS", "statusId": "burn", "stacks": 1, "turns": 3, "target": "attacker", "chance": null, "desc": "自身受到攻击时有概率对攻击者附加灼烧（3 回合可刷新）；原文未给具体概率，不臆造" }
+        ]
+      },
+      {
+        "hook": "APPLY_SHIELD",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "SHIELD",
+        "ops": [
+          { "op": "ADD_STATUS", "statusId": "burn", "stacks": 1, "turns": 3, "target": "周围敌方", "onShieldBreak": true, "desc": "护盾被打破时迸发熔岩，对周围敌方造成灼烧" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dy_17",
+    "name": "金刚剑",
+    "mainSect": "panshi",
+    "subSect": "lingxiao",
+    "daoyunName": "金刚剑",
+    "rewriteType": "嘲讽受击叠剑意与终结斩击",
+    "params": { "jianyiStacksPerHit": 1, "maxJianyiStacks": 5, "slashOnTauntEnd": true, "slashMultiplier": null },
+    "nerf": {
+      "rate": -0.15,
+      "scope": "mainSectSignatureBase",
+      "target": "主修招牌机制基础数值（倍率/层数/触发率）",
+      "excludes": "副修改写的道韵效果本身、控制时长与状态类型",
+      "stacking": "同源取最高不叠乘",
+      "before": 0.1,
+      "after": 0.085,
+      "beforeText": "攻击为自己与随机友方套 10% 最大气血护盾",
+      "afterText": "攻击为自己与随机友方套 8.5% 最大气血护盾"
+    },
+    "desc": "副修凌霄剑宗·道韵「金刚剑」：嘲讽期间，自身每次受击叠加 1 层剑意；嘲讽结束时，对所有攻击者造成一次剑意斩击（原文未给斩击倍率，不臆造）。代价：主修招牌护盾基础值 −15%（10%→8.5%），不削本道韵效果、不改变嘲讽时长与状态类型，与其他同源削弱取最高不叠乘。",
+    "hooks": [
+      {
+        "hook": "ON_REFLECT",
+        "when": { "expr": "has('taunt') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_MARK", "markId": "jianyi", "stacks": 1, "maxStacks": 5, "target": "self", "desc": "嘲讽期间自身每次受击叠加 1 层剑意（上限 5 层）" }
+        ]
+      },
+      {
+        "hook": "ON_TURN_END",
+        "when": { "expr": "has('taunt') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "DAMAGE", "target": "allAttackers", "basis": "jianyi", "multiplier": null, "onTauntEnd": true, "desc": "嘲讽结束时对所有攻击者造成一次剑意斩击（按剑意层数结算，原文未给倍率）" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dy_18",
+    "name": "岩生藤",
+    "mainSect": "panshi",
+    "subSect": "qingteng",
+    "daoyunName": "岩生藤",
+    "rewriteType": "嘲讽附毒与治疗系数护盾",
+    "params": { "vinePoisonStacksPerAttackerPerTurn": 1, "vinePoisonTurns": 3, "shieldHealCoeff": true },
+    "nerf": {
+      "rate": -0.15,
+      "scope": "mainSectSignatureBase",
+      "target": "主修招牌机制基础数值（倍率/层数/触发率）",
+      "excludes": "副修改写的道韵效果本身、控制时长与状态类型",
+      "stacking": "同源取最高不叠乘",
+      "before": 0.1,
+      "after": 0.085,
+      "beforeText": "攻击为自己与随机友方套 10% 最大气血护盾",
+      "afterText": "攻击为自己与随机友方套 8.5% 最大气血护盾"
+    },
+    "desc": "副修青藤仙谷·道韵「岩生藤」：嘲讽期间，攻击者每回合获得 1 层藤毒（每层独立 3 回合）；护盾值在生成时按拥有者的治疗系数结算（4.4 唯一口径）。代价：主修招牌护盾基础值 −15%（10%→8.5%），不削本道韵效果、不改变嘲讽时长与状态类型，与其他同源削弱取最高不叠乘。",
+    "hooks": [
+      {
+        "hook": "ON_TURN_END",
+        "when": { "expr": "has('taunt') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_STATUS", "statusId": "vinePoison", "stacks": 1, "turns": 3, "target": "attackers", "desc": "嘲讽期间攻击者每回合获得 1 层藤毒" }
+        ]
+      },
+      {
+        "hook": "APPLY_SHIELD",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "SHIELD",
+        "ops": [
+          { "op": "SHIELD", "target": "self", "healCoeff": true, "desc": "护盾值在生成时按拥有者的治疗系数结算" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dy_19",
+    "name": "寒岩体",
+    "mainSect": "panshi",
+    "subSect": "canglan",
+    "daoyunName": "寒岩体",
+    "rewriteType": "嘲讽附寒霜与破盾冰封判定",
+    "params": { "frostStacksPerAttack": 1, "freezeJudgementOnShieldBreak": 1, "freezeTurns": 1, "freezeChance": null },
+    "nerf": {
+      "rate": -0.15,
+      "scope": "mainSectSignatureBase",
+      "target": "主修招牌机制基础数值（倍率/层数/触发率）",
+      "excludes": "副修改写的道韵效果本身、控制时长与状态类型",
+      "stacking": "同源取最高不叠乘",
+      "before": 0.1,
+      "after": 0.085,
+      "beforeText": "攻击为自己与随机友方套 10% 最大气血护盾",
+      "afterText": "攻击为自己与随机友方套 8.5% 最大气血护盾"
+    },
+    "desc": "副修沧澜水榭·道韵「寒岩体」：嘲讽期间，攻击者每次攻击获得 1 层寒霜；护盾被打破时对周围造成 1 次冰封判定（1 回合，原文未给判定概率与是否固定成功，不臆造）。代价：主修招牌护盾基础值 −15%（10%→8.5%），不削本道韵效果、不改变冰封时长与状态类型，与其他同源削弱取最高不叠乘。",
+    "hooks": [
+      {
+        "hook": "ON_REFLECT",
+        "when": { "expr": "has('taunt') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_STATUS", "statusId": "frost", "stacks": 1, "target": "attacker", "desc": "嘲讽期间攻击者每次攻击获得 1 层寒霜（上限 3 层）" }
+        ]
+      },
+      {
+        "hook": "APPLY_SHIELD",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "SHIELD",
+        "ops": [
+          { "op": "ADD_STATUS", "statusId": "freeze", "stacks": 1, "turns": 1, "target": "周围敌方", "chance": null, "onShieldBreak": true, "desc": "护盾被打破时对周围造成 1 次冰封判定（1 回合）" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dy_20",
+    "name": "灼岩甲",
+    "mainSect": "panshi",
+    "subSect": "chiyan",
+    "daoyunName": "灼岩甲",
+    "rewriteType": "嘲讽反弹灼烧与破盾范围爆发",
+    "params": { "burnTurns": 3, "splashRangeByShieldAbsorb": true },
+    "nerf": {
+      "rate": -0.15,
+      "scope": "mainSectSignatureBase",
+      "target": "主修招牌机制基础数值（倍率/层数/触发率）",
+      "excludes": "副修改写的道韵效果本身、控制时长与状态类型",
+      "stacking": "同源取最高不叠乘",
+      "before": 0.1,
+      "after": 0.085,
+      "beforeText": "攻击为自己与随机友方套 10% 最大气血护盾",
+      "afterText": "攻击为自己与随机友方套 8.5% 最大气血护盾"
+    },
+    "desc": "副修赤焰炎宗·道韵「灼岩甲」：嘲讽期间，自身受击时反弹灼烧；护盾吸收伤害量越高，破裂时爆发的灼烧范围越大（3 回合可刷新）。代价：主修招牌护盾基础值 −15%（10%→8.5%），不削本道韵效果、不改变嘲讽时长与状态类型，与其他同源削弱取最高不叠乘。",
+    "hooks": [
+      {
+        "hook": "ON_REFLECT",
+        "when": { "expr": "has('taunt') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_STATUS", "statusId": "burn", "stacks": 1, "turns": 3, "target": "attacker", "isReflect": true, "desc": "嘲讽期间自身受击时反弹灼烧（反噬深度 ≤2，仅五行异常可连锁）" }
+        ]
+      },
+      {
+        "hook": "APPLY_SHIELD",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "SHIELD",
+        "ops": [
+          { "op": "ADD_STATUS", "statusId": "burn", "stacks": 1, "turns": 3, "target": "周围敌方", "onShieldBreak": true, "rangeScale": "shieldAbsorbed", "desc": "护盾吸收伤害量越高，破裂时爆发的灼烧范围越大" }
+        ]
+      }
+    ]
+  }
+]

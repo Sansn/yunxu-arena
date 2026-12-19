@@ -1,0 +1,1414 @@
+[
+  {
+    "id": "hero_common_01",
+    "name": "调息",
+    "side": "hero",
+    "sectId": "common",
+    "sectOrElement": "common",
+    "element": "none",
+    "type": "辅助",
+    "target": "自身",
+    "cost": 0,
+    "costType": "mp",
+    "hit": 1,
+    "multiplier": 0,
+    "hits": 1,
+    "critBonus": 0,
+    "statusChance": 1,
+    "attachStatus": [
+      { "statusId": "guard", "name": "守势", "stacks": 1, "turns": 2, "value": 0.25, "desc": "守势 25%（2 回合），占唯一守势槽，与其他来源取最高不叠乘" }
+    ],
+    "perBattleLimit": null,
+    "cooldown": 0,
+    "desc": "辅助·自身，0 MP，无直伤：自身获得守势 25%（2 回合），并立即回复 15 MP；守势占唯一槽，与其他来源取最高不叠乘（R11）。",
+    "effectText": "获得守势 25%（2 回合，唯一槽取最高不叠乘），立即回复 15 MP。",
+    "resolutionOrder": ["ATTACH", "ELEMENT_REACTION", "FREEZE_CONVERT", "SECONDARY_REFLECT"],
+    "hooks": [
+      {
+        "hook": "ON_ACTION_DONE",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "DEFENSE_IMMUNE",
+        "ops": [
+          { "op": "SET_GUARD", "value": 0.25, "turns": 2, "guardSlot": "maxNotStacked", "desc": "自身获得守势 25%（2 回合），占唯一守势槽取最高不叠乘" }
+        ]
+      },
+      {
+        "hook": "ON_ACTION_DONE",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "GAIN_MP", "amount": 15, "desc": "立即回复 15 MP" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_lingxiao_01",
+    "name": "裂空斩",
+    "side": "hero",
+    "sectId": "lingxiao",
+    "sectOrElement": "lingxiao",
+    "element": "metal",
+    "type": "单体",
+    "target": "敌单",
+    "cost": 15,
+    "costType": "mp",
+    "hit": 1,
+    "multiplier": 1.6,
+    "hits": 1,
+    "critBonus": 0,
+    "statusChance": 1,
+    "attachStatus": [
+      { "statusId": "armorBreak", "name": "裂甲", "stacks": 1, "turns": 2, "maxStacks": 3, "desc": "裂甲 +1 层：每层双防 −10%，上限 3 层，每层 2 回合" }
+    ],
+    "perBattleLimit": null,
+    "cooldown": 0,
+    "desc": "单体·敌单，15 MP，160% 物攻：单体伤害；为该目标叠 1 层剑意（每层对该目标伤害 +5%，上限 5 层，切目标清零）；附着裂甲 +1 层（每层双防 −10%，上限 3 层，每层 2 回合）。",
+    "effectText": "造成 160% 物攻伤害，目标叠 1 层剑意并附加 1 层裂甲（每层双防 −10%，上限 3 层、每层 2 回合）。",
+    "resolutionOrder": ["ATTACH", "ELEMENT_REACTION", "FREEZE_CONVERT", "SECONDARY_REFLECT"],
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_MARK", "markId": "jianyi", "stacks": 1, "maxStacks": 5, "target": "target", "desc": "为该目标叠 1 层剑意（上限 5 层，切目标清零）" },
+          { "op": "ADD_STATUS", "statusId": "armorBreak", "stacks": 1, "turns": 2, "maxStacks": 3, "chance": 1, "desc": "裂甲 +1 层（每层双防 −10%，上限 3 层，每层 2 回合）" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_lingxiao_02",
+    "name": "剑芒",
+    "side": "hero",
+    "sectId": "lingxiao",
+    "sectOrElement": "lingxiao",
+    "element": "metal",
+    "type": "单体",
+    "target": "敌单",
+    "cost": 15,
+    "costType": "mp",
+    "hit": 1,
+    "multiplier": 1.6,
+    "hits": 1,
+    "critBonus": 0,
+    "statusChance": 1,
+    "attachStatus": [],
+    "perBattleLimit": null,
+    "cooldown": 0,
+    "desc": "单体·敌单，15 MP，160% 物攻；目标有裂甲时 +10% 伤害：单体伤害；为目标叠 1 层剑意（上限 5 层，切目标清零）。",
+    "effectText": "造成 160% 物攻伤害；目标有裂甲时伤害 +10%，并为其叠 1 层剑意。",
+    "resolutionOrder": ["ATTACH", "ELEMENT_REACTION", "FREEZE_CONVERT", "SECONDARY_REFLECT"],
+    "hooks": [
+      {
+        "hook": "PRE_DAMAGE",
+        "when": { "expr": "stacks('armorBreak') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "damageBonus", "mode": "add", "value": 0.1, "desc": "目标有裂甲时 +10% 伤害" }
+        ]
+      },
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_MARK", "markId": "jianyi", "stacks": 1, "maxStacks": 5, "target": "target", "desc": "为目标叠 1 层剑意（上限 5 层）" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_lingxiao_03",
+    "name": "万剑归宗",
+    "side": "hero",
+    "sectId": "lingxiao",
+    "sectOrElement": "lingxiao",
+    "element": "metal",
+    "type": "群攻",
+    "target": "敌全体",
+    "cost": 35,
+    "costType": "mp",
+    "hit": 1,
+    "multiplier": 0.9,
+    "hits": 1,
+    "critBonus": 0,
+    "statusChance": 1,
+    "attachStatus": [
+      { "statusId": "armorBreak", "name": "裂甲", "stacks": 1, "turns": 2, "maxStacks": 3, "target": "主目标", "desc": "主目标裂甲 +1 层（上限 3，每层 2 回合）" }
+    ],
+    "perBattleLimit": null,
+    "cooldown": 0,
+    "desc": "群攻·敌全体，35 MP，90% 物攻；按每目标剑意层数每层 +5%：全体伤害；命中目标各叠 1 层剑意；主目标裂甲 +1 层（上限 3，每层 2 回合）。",
+    "effectText": "对敌全体造成 90% 物攻伤害，每目标每层剑意额外 +5%；各目标叠 1 层剑意，主目标附加 1 层裂甲。",
+    "resolutionOrder": ["ATTACH", "ELEMENT_REACTION", "FREEZE_CONVERT", "SECONDARY_REFLECT"],
+    "hooks": [
+      {
+        "hook": "PRE_DAMAGE",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "damageBonus", "mode": "addPerMark", "markId": "jianyi", "value": 0.05, "maxStacks": 5, "perTarget": true, "desc": "按每目标剑意层数每层 +5% 伤害" }
+        ]
+      },
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_MARK", "markId": "jianyi", "stacks": 1, "maxStacks": 5, "target": "allEnemies", "desc": "命中目标各叠 1 层剑意" },
+          { "op": "ADD_STATUS", "statusId": "armorBreak", "stacks": 1, "turns": 2, "maxStacks": 3, "target": "mainTarget", "desc": "主目标裂甲 +1 层（上限 3，每层 2 回合）" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_lingxiao_04",
+    "name": "破甲剑意",
+    "side": "hero",
+    "sectId": "lingxiao",
+    "sectOrElement": "lingxiao",
+    "element": "metal",
+    "type": "辅助",
+    "target": "敌单",
+    "cost": 20,
+    "costType": "mp",
+    "hit": 1,
+    "multiplier": 0,
+    "hits": 1,
+    "critBonus": 0,
+    "statusChance": 1,
+    "attachStatus": [
+      { "statusId": "armorBreak", "name": "裂甲", "stacks": 2, "turns": 2, "maxStacks": 3, "desc": "裂甲 +2 层（每层双防 −10%，上限 3 层，每层 2 回合）" },
+      { "statusId": "defDown", "name": "减防", "stacks": 1, "turns": 3, "desc": "减防：双防 −20%，3 回合；与裂甲独立并存、各自生效" }
+    ],
+    "perBattleLimit": null,
+    "cooldown": 0,
+    "desc": "辅助·敌单，20 MP，无直伤：破防辅助，目标双防额外降低，与裂甲独立并存、各自生效；附着裂甲 +2 层（每层双防 −10%，上限 3 层，每层 2 回合）+ 减防（双防 −20%，3 回合）。",
+    "effectText": "无直伤；目标获得 2 层裂甲与减防（双防 −20%，3 回合），两项独立并存各自生效。",
+    "resolutionOrder": ["ATTACH", "ELEMENT_REACTION", "FREEZE_CONVERT", "SECONDARY_REFLECT"],
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_STATUS", "statusId": "armorBreak", "stacks": 2, "turns": 2, "maxStacks": 3, "chance": 1, "desc": "裂甲 +2 层（每层双防 −10%，上限 3 层，每层 2 回合）" },
+          { "op": "ADD_STATUS", "statusId": "defDown", "stacks": 1, "turns": 3, "chance": 1, "desc": "减防：双防 −20%，3 回合，与裂甲独立并存、各自生效" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_lingxiao_05",
+    "name": "★凌霄剑阵",
+    "side": "hero",
+    "sectId": "lingxiao",
+    "sectOrElement": "lingxiao",
+    "element": "metal",
+    "type": "大招",
+    "target": "敌全体",
+    "cost": 100,
+    "costType": "rp",
+    "hit": 1,
+    "multiplier": 1.4,
+    "hits": 1,
+    "critBonus": 0,
+    "statusChance": 1,
+    "attachStatus": [
+      { "statusId": "armorBreak", "name": "裂甲", "stacks": 1, "turns": 2, "maxStacks": 3, "target": "敌全体", "desc": "全体裂甲 +1 层（上限 3，每层 2 回合）" }
+    ],
+    "perBattleLimit": null,
+    "cooldown": 0,
+    "ultimateOverflow": {
+      "ultCost": 100,
+      "carryOverflow": true,
+      "per20RpBonus": 0.05,
+      "hold200PerRoundBonus": 0.05,
+      "maxBonus": 0.3,
+      "resetOverflowHoldRounds": true,
+      "desc": "满 100 RP 释放，消耗固定 100 RP、溢出 RP 结转不清零；溢出 100–200 每 20 RP +5% 伤害/效果，满 200 后每保留 1 回合再 +5%，合计上限 +30%；释放后蓄势回合数清零（R7：指 RP 溢出满 200 后的保留回合计数，与灵宠蓄势层无关）"
+    },
+    "desc": "★大招·敌全体，100 RP，140% 物攻；按每目标剑意每层 +5%；溢出加成见 4.6：全体伤害，释放后按 4.6 结转溢出 RP 并重置蓄势回合数；全体裂甲 +1 层（上限 3，每层 2 回合）。",
+    "effectText": "消耗 100 RP（溢出结转，每 20 RP +5% 伤害，上限 +30%），对敌全体造成 140% 物攻伤害并按每目标每层剑意 +5%；全体附加 1 层裂甲。",
+    "resolutionOrder": ["ATTACH", "ELEMENT_REACTION", "FREEZE_CONVERT", "SECONDARY_REFLECT"],
+    "hooks": [
+      {
+        "hook": "PRE_DAMAGE",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "damageBonus", "mode": "addPerMark", "markId": "jianyi", "value": 0.05, "maxStacks": 5, "perTarget": true, "desc": "按每目标剑意每层 +5%" }
+        ]
+      },
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_STATUS", "statusId": "armorBreak", "stacks": 1, "turns": 2, "maxStacks": 3, "target": "allEnemies", "desc": "全体裂甲 +1 层（上限 3，每层 2 回合）" }
+        ]
+      },
+      {
+        "hook": "ON_ACTION_DONE",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "GAIN_RP", "mode": "carryOverflow", "cost": 100, "per20RpBonus": 0.05, "hold200PerRoundBonus": 0.05, "maxBonus": 0.3, "desc": "消耗固定 100 RP，溢出 RP 结转不清零；溢出每 20 RP +5%，满 200 每保留 1 回合再 +5%，上限 +30%" },
+          { "op": "SET_FLAG", "flag": "ultOverflowHoldRounds", "value": 0, "desc": "释放后重置蓄势回合数（RP 溢出满 200 后的保留回合计数清零，R7）" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_lingxiao_06",
+    "name": "剑心通明",
+    "side": "hero",
+    "sectId": "lingxiao",
+    "sectOrElement": "lingxiao",
+    "element": "metal",
+    "type": "辅助",
+    "target": "自身",
+    "cost": 20,
+    "costType": "mp",
+    "hit": 1,
+    "multiplier": 0,
+    "hits": 1,
+    "critBonus": 0,
+    "statusChance": 1,
+    "attachStatus": [],
+    "perBattleLimit": null,
+    "cooldown": 0,
+    "desc": "辅助·自身，20 MP，攻击提升 +20%（3 回合）：作用于 calcDamage 攻击提升项；期间每次攻击对目标叠 1 层剑意（上限 5 层，切目标清零）。",
+    "effectText": "自身攻击提升 +20%（3 回合），期间每次攻击为目标叠 1 层剑意（上限 5 层）。",
+    "resolutionOrder": ["ATTACH", "ELEMENT_REACTION", "FREEZE_CONVERT", "SECONDARY_REFLECT"],
+    "hooks": [
+      {
+        "hook": "ON_ACTION_DONE",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "atkBonus", "mode": "add", "value": 0.2, "turns": 3, "target": "self", "desc": "攻击提升 +20%（3 回合），作用于 calcDamage 攻击提升项" }
+        ]
+      },
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_MARK", "markId": "jianyi", "stacks": 1, "maxStacks": 5, "target": "target", "duringBuff": "atkBonus", "desc": "剑心通明期间每次攻击对目标叠 1 层剑意（上限 5 层）" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_qingteng_01",
+    "name": "藤鞭",
+    "side": "hero",
+    "sectId": "qingteng",
+    "sectOrElement": "qingteng",
+    "element": "wood",
+    "type": "单体",
+    "target": "敌单",
+    "cost": 15,
+    "costType": "mp",
+    "hit": 1,
+    "multiplier": 1.5,
+    "hits": 1,
+    "critBonus": 0,
+    "statusChance": 1,
+    "attachStatus": [
+      { "statusId": "vinePoison", "name": "藤毒", "stacks": 1, "turns": 3, "maxStacks": 3, "desc": "藤毒 +1 层：每层每回合损失最大气血 8%（受法防影响），上限 3 层，每层独立 3 回合" }
+    ],
+    "perBattleLimit": null,
+    "cooldown": 0,
+    "desc": "单体·敌单，15 MP，150% 法攻：单体伤害；触发门派被动（为己方气血 >0 且百分比最低者回复其已损失生命 15%，群攻只触发 1 次、不扶起倒地）；附着藤毒 +1 层（每层每回合损失最大气血 8%，上限 3 层，每层独立 3 回合）。",
+    "effectText": "造成 150% 法攻伤害，附加 1 层藤毒，并触发青藤门派被动回复最低血量友方已损失生命 15%。",
+    "resolutionOrder": ["ATTACH", "ELEMENT_REACTION", "FREEZE_CONVERT", "SECONDARY_REFLECT"],
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_STATUS", "statusId": "vinePoison", "stacks": 1, "turns": 3, "maxStacks": 3, "chance": 1, "desc": "藤毒 +1 层（每层每回合损失最大气血 8% 法术伤害，上限 3 层，每层独立 3 回合）" }
+        ]
+      },
+      {
+        "hook": "ON_ACTION_DONE",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "SET_FLAG", "flag": "triggerSectPassive", "value": 1, "desc": "触发青藤仙谷门派被动（见 sects.json qingteng.passive.hooks）" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_qingteng_02",
+    "name": "回春术",
+    "side": "hero",
+    "sectId": "qingteng",
+    "sectOrElement": "qingteng",
+    "element": "wood",
+    "type": "治疗",
+    "target": "友单",
+    "cost": 20,
+    "costType": "mp",
+    "hit": 1,
+    "multiplier": 1.8,
+    "hits": 1,
+    "critBonus": 0,
+    "statusChance": 1,
+    "attachStatus": [],
+    "perBattleLimit": null,
+    "cooldown": 0,
+    "desc": "治疗·友单，20 MP，法攻 ×180% ×治疗系数：回复气血 >0 友方；不扶起倒地（复苏另计，复苏固定 50% 不受治疗系数影响）。",
+    "effectText": "回复友方单体 法攻×180%×治疗系数 气血；仅作用于气血 >0 单位，不扶起倒地。",
+    "resolutionOrder": ["ATTACH", "ELEMENT_REACTION", "FREEZE_CONVERT", "SECONDARY_REFLECT"],
+    "hooks": [
+      {
+        "hook": "ON_ACTION_DONE",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "HEAL", "target": "allySingle", "basis": "atkMag", "multiplier": 1.8, "healCoeff": true, "noRevive": true, "desc": "回复法攻×180%×治疗系数；不扶起倒地" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_qingteng_03",
+    "name": "藤毒",
+    "side": "hero",
+    "sectId": "qingteng",
+    "sectOrElement": "qingteng",
+    "element": "wood",
+    "type": "单体",
+    "target": "敌单",
+    "cost": 15,
+    "costType": "mp",
+    "hit": 1,
+    "multiplier": 0.8,
+    "hits": 1,
+    "critBonus": 0,
+    "statusChance": 1,
+    "attachStatus": [
+      { "statusId": "vinePoison", "name": "藤毒", "stacks": 2, "turns": 3, "maxStacks": 3, "desc": "藤毒 +2 层（上限 3，每层独立 3 回合）" }
+    ],
+    "perBattleLimit": null,
+    "cooldown": 0,
+    "desc": "单体·敌单，15 MP，80% 法攻：低倍率单体伤害，触发门派被动；以叠毒为核心收益；附着藤毒 +2 层（上限 3，每层独立 3 回合）。",
+    "effectText": "造成 80% 法攻伤害，附加 2 层藤毒，并触发青藤门派被动。",
+    "resolutionOrder": ["ATTACH", "ELEMENT_REACTION", "FREEZE_CONVERT", "SECONDARY_REFLECT"],
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_STATUS", "statusId": "vinePoison", "stacks": 2, "turns": 3, "maxStacks": 3, "chance": 1, "desc": "藤毒 +2 层（上限 3，每层独立 3 回合）" }
+        ]
+      },
+      {
+        "hook": "ON_ACTION_DONE",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "SET_FLAG", "flag": "triggerSectPassive", "value": 1, "desc": "触发青藤仙谷门派被动" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_qingteng_04",
+    "name": "春风化雨",
+    "side": "hero",
+    "sectId": "qingteng",
+    "sectOrElement": "qingteng",
+    "element": "wood",
+    "type": "群攻",
+    "target": "敌全体",
+    "cost": 35,
+    "costType": "mp",
+    "hit": 1,
+    "multiplier": 0.9,
+    "hits": 1,
+    "critBonus": 0,
+    "statusChance": 1,
+    "attachStatus": [
+      { "statusId": "vinePoison", "name": "藤毒", "stacks": 1, "turns": 3, "maxStacks": 3, "target": "敌全体", "desc": "全体藤毒 +1 层；已有藤毒者 50% 概率再叠 1 层（上限 3）" }
+    ],
+    "perBattleLimit": null,
+    "cooldown": 0,
+    "desc": "群攻·敌全体，35 MP，全体 90% 法攻：全体伤害；门派被动按群攻只触发 1 次；全体藤毒 +1 层；已有藤毒者 50% 概率再叠 1 层（上限 3，每层独立 3 回合）。",
+    "effectText": "对敌全体造成 90% 法攻伤害并附加 1 层藤毒；已有藤毒者 50% 概率再叠 1 层（上限 3 层），门派被动仅触发 1 次。",
+    "resolutionOrder": ["ATTACH", "ELEMENT_REACTION", "FREEZE_CONVERT", "SECONDARY_REFLECT"],
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_STATUS", "statusId": "vinePoison", "stacks": 1, "turns": 3, "maxStacks": 3, "target": "allEnemies", "chance": 1, "desc": "全体藤毒 +1 层（每层独立 3 回合，上限 3 层）" },
+          { "op": "ADD_STATUS", "statusId": "vinePoison", "stacks": 1, "turns": 3, "maxStacks": 3, "target": "allEnemies", "chance": 0.5, "whenHasStatus": "vinePoison", "desc": "已有藤毒者 50% 概率再叠 1 层（上限 3）" }
+        ]
+      },
+      {
+        "hook": "ON_ACTION_DONE",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "SET_FLAG", "flag": "triggerSectPassive", "value": 1, "groupAttackOnce": true, "desc": "触发青藤仙谷门派被动，群攻只触发 1 次" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_qingteng_05",
+    "name": "★万木复苏",
+    "side": "hero",
+    "sectId": "qingteng",
+    "sectOrElement": "qingteng",
+    "element": "wood",
+    "type": "大招",
+    "target": "友全体",
+    "cost": 100,
+    "costType": "rp",
+    "hit": 1,
+    "multiplier": 1.4,
+    "hits": 1,
+    "critBonus": 0,
+    "statusChance": 1,
+    "attachStatus": [],
+    "perBattleLimit": null,
+    "cooldown": 0,
+    "ultimateOverflow": {
+      "ultCost": 100,
+      "carryOverflow": true,
+      "per20RpBonus": 0.05,
+      "hold200PerRoundBonus": 0.05,
+      "maxBonus": 0.3,
+      "resetOverflowHoldRounds": true,
+      "desc": "满 100 RP 释放，消耗固定 100 RP、溢出 RP 结转不清零；溢出 100–200 每 20 RP +5% 伤害/效果，满 200 后每保留 1 回合再 +5%，合计上限 +30%；释放后蓄势回合数清零（R7）"
+    },
+    "desc": "★大招·友全体，100 RP，法攻 ×140% ×治疗系数；溢出加成见 4.6：全体友方回复；气血百分比最低者额外回复其最大气血 10%；不扶起倒地（复苏按 4.7 另计，复苏固定 50% 不受治疗系数影响）。",
+    "effectText": "消耗 100 RP（溢出结转，每 20 RP +5% 效果，上限 +30%），全体友方回复法攻×140%×治疗系数，气血百分比最低者额外回复最大气血 10%；不扶起倒地。",
+    "resolutionOrder": ["ATTACH", "ELEMENT_REACTION", "FREEZE_CONVERT", "SECONDARY_REFLECT"],
+    "hooks": [
+      {
+        "hook": "ON_ACTION_DONE",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "HEAL", "target": "allAllies", "basis": "atkMag", "multiplier": 1.4, "healCoeff": true, "noRevive": true, "desc": "全体友方回复法攻×140%×治疗系数，不扶起倒地" },
+          { "op": "HEAL", "target": "allyLowestHpPercentStanding", "basis": "maxHp", "ratio": 0.1, "noRevive": true, "desc": "气血百分比最低者额外回复其最大气血 10%" }
+        ]
+      },
+      {
+        "hook": "ON_ACTION_DONE",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "GAIN_RP", "mode": "carryOverflow", "cost": 100, "per20RpBonus": 0.05, "hold200PerRoundBonus": 0.05, "maxBonus": 0.3, "desc": "消耗固定 100 RP，溢出 RP 结转不清零；溢出每 20 RP +5%，满 200 每保留 1 回合再 +5%，上限 +30%" },
+          { "op": "SET_FLAG", "flag": "ultOverflowHoldRounds", "value": 0, "desc": "释放后重置蓄势回合数（R7）" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_qingteng_06",
+    "name": "清心诀",
+    "side": "hero",
+    "sectId": "qingteng",
+    "sectOrElement": "qingteng",
+    "element": "wood",
+    "type": "辅助",
+    "target": "友单",
+    "cost": 20,
+    "costType": "mp",
+    "hit": 1,
+    "multiplier": 1,
+    "hits": 1,
+    "critBonus": 0,
+    "statusChance": 1,
+    "attachStatus": [],
+    "perBattleLimit": null,
+    "cooldown": 0,
+    "desc": "辅助·友单，20 MP，无直伤：清除目标 1 个负面状态（不含倒地／灵契断绝）；目标无负面状态时改为回复 法攻 ×100% ×治疗系数。",
+    "effectText": "清除友方单体 1 个负面状态（不含倒地/灵契断绝）；若无负面状态则改为回复法攻×100%×治疗系数。",
+    "resolutionOrder": ["ATTACH", "ELEMENT_REACTION", "FREEZE_CONVERT", "SECONDARY_REFLECT"],
+    "hooks": [
+      {
+        "hook": "ON_ACTION_DONE",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "DEFENSE_IMMUNE",
+        "ops": [
+          { "op": "CLEANSE", "target": "allySingle", "count": 1, "exclude": ["倒地", "灵契断绝"], "desc": "清除目标 1 个负面状态（不含倒地／灵契断绝）" }
+        ]
+      },
+      {
+        "hook": "ON_ACTION_DONE",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "HEAL", "target": "allySingle", "basis": "atkMag", "multiplier": 1, "healCoeff": true, "whenNoNegativeStatus": true, "desc": "目标无负面状态时改为回复法攻×100%×治疗系数" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_canglan_01",
+    "name": "水刃",
+    "side": "hero",
+    "sectId": "canglan",
+    "sectOrElement": "canglan",
+    "element": "water",
+    "type": "单体",
+    "target": "敌单",
+    "cost": 15,
+    "costType": "mp",
+    "hit": 1,
+    "multiplier": 1.5,
+    "hits": 1,
+    "critBonus": 0,
+    "statusChance": 1,
+    "attachStatus": [
+      { "statusId": "frost", "name": "寒霜", "stacks": 1, "turns": null, "maxStacks": 3, "desc": "寒霜 +1 层：每层速度 −8%，上限 3 层；≥2 层 65% 转冰封（R4：冰封转化在元素反应结算后）" }
+    ],
+    "perBattleLimit": null,
+    "cooldown": 0,
+    "desc": "单体·敌单，15 MP，150% 法攻：单体伤害；触发门派被动（思潮侵蚀 1 层，状态抵抗 −5%/层，上限 3 层，2 回合）；附着寒霜 +1 层（每层速度 −8%，上限 3 层；≥2 层 65% 转冰封，冰封转化在元素反应结算后）。",
+    "effectText": "造成 150% 法攻伤害，附加 1 层寒霜，并触发沧澜门派被动附加 1 层思潮侵蚀（2 回合，状态抵抗 −5%/层）。",
+    "resolutionOrder": ["ATTACH", "ELEMENT_REACTION", "FREEZE_CONVERT", "SECONDARY_REFLECT"],
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_STATUS", "statusId": "thoughtErosion", "stacks": 1, "turns": 2, "maxStacks": 3, "chance": 1, "desc": "门派被动：思潮侵蚀 1 层（状态抵抗 −5%/层，上限 3 层，2 回合）" },
+          { "op": "ADD_STATUS", "statusId": "frost", "stacks": 1, "turns": null, "maxStacks": 3, "chance": 1, "desc": "寒霜 +1 层（每层速度 −8%，上限 3 层）" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_canglan_02",
+    "name": "冰封咒",
+    "side": "hero",
+    "sectId": "canglan",
+    "sectOrElement": "canglan",
+    "element": "water",
+    "type": "控制",
+    "target": "敌单",
+    "cost": 25,
+    "costType": "mp",
+    "hit": 1,
+    "multiplier": 1,
+    "hits": 1,
+    "critBonus": 0,
+    "statusChance": 1,
+    "attachStatus": [
+      { "statusId": "freeze", "name": "冰封", "stacks": 1, "turns": 1, "desc": "冰封 1 回合：跳过行动、不进队列，受伤 −80%；结束保留 1 层寒霜（法宝冰封除外）" }
+    ],
+    "perBattleLimit": null,
+    "cooldown": 0,
+    "desc": "控制·敌单，25 MP，100% 法攻，带命中判定：命中后目标跳过行动、不进队列；附着冰封 1 回合（受伤 −80%；结束保留 1 层寒霜，法宝冰封除外）。",
+    "effectText": "造成 100% 法攻伤害并施加冰封 1 回合（跳过行动、受伤 −80%，结束保留 1 层寒霜；法宝冰封除外）。",
+    "resolutionOrder": ["ATTACH", "ELEMENT_REACTION", "FREEZE_CONVERT", "SECONDARY_REFLECT"],
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_STATUS", "statusId": "freeze", "stacks": 1, "turns": 1, "chance": 1, "desc": "冰封 1 回合：跳过行动、不进队列，受伤 −80%" }
+        ]
+      },
+      {
+        "hook": "ON_TURN_END",
+        "when": { "expr": "has('freeze') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_STATUS", "statusId": "frost", "stacks": 1, "turns": null, "onFreezeEnd": true, "excludeArtifactFreeze": true, "desc": "冰封结束保留 1 层寒霜（法宝冰封除外）" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_canglan_03",
+    "name": "沧海潮生",
+    "side": "hero",
+    "sectId": "canglan",
+    "sectOrElement": "canglan",
+    "element": "water",
+    "type": "群攻",
+    "target": "敌全体",
+    "cost": 35,
+    "costType": "mp",
+    "hit": 1,
+    "multiplier": 0.9,
+    "hits": 1,
+    "critBonus": 0,
+    "statusChance": 1,
+    "attachStatus": [
+      { "statusId": "frost", "name": "寒霜", "stacks": 1, "turns": null, "maxStacks": 3, "target": "敌全体", "desc": "全体寒霜 +1 层（上限 3）；速度最高目标额外叠 1 层寒霜" }
+    ],
+    "perBattleLimit": null,
+    "cooldown": 0,
+    "desc": "群攻·敌全体，35 MP，全体 90% 法攻：全体伤害；速度最高目标额外叠 1 层寒霜；全体寒霜 +1 层（每层速度 −8%，上限 3）。",
+    "effectText": "对敌全体造成 90% 法攻伤害并全体附加 1 层寒霜，速度最高目标额外再叠 1 层寒霜（上限 3 层）。",
+    "resolutionOrder": ["ATTACH", "ELEMENT_REACTION", "FREEZE_CONVERT", "SECONDARY_REFLECT"],
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_STATUS", "statusId": "frost", "stacks": 1, "turns": null, "maxStacks": 3, "target": "allEnemies", "chance": 1, "desc": "全体寒霜 +1 层（上限 3）" },
+          { "op": "ADD_STATUS", "statusId": "frost", "stacks": 1, "turns": null, "maxStacks": 3, "target": "highestSpeedEnemy", "chance": 1, "desc": "速度最高目标额外叠 1 层寒霜" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_canglan_04",
+    "name": "寒流",
+    "side": "hero",
+    "sectId": "canglan",
+    "sectOrElement": "canglan",
+    "element": "water",
+    "type": "单体",
+    "target": "敌单",
+    "cost": 15,
+    "costType": "mp",
+    "hit": 1,
+    "multiplier": 1.3,
+    "hits": 1,
+    "critBonus": 0,
+    "statusChance": 1,
+    "attachStatus": [
+      { "statusId": "frost", "name": "寒霜", "stacks": 2, "turns": null, "maxStacks": 3, "desc": "寒霜 +2 层（上限 3）" }
+    ],
+    "perBattleLimit": null,
+    "cooldown": 0,
+    "desc": "单体·敌单，15 MP，130% 法攻：单体伤害；寒霜 ≥2 层的冰封转化掷骰在元素反应结算后（R4：附着 → 元素反应判定/结算 → 冰封转化 → 二次反噬）；附着寒霜 +2 层（上限 3）。",
+    "effectText": "造成 130% 法攻伤害并附加 2 层寒霜（上限 3 层）；寒霜 ≥2 层时冰封转化掷骰在元素反应结算后。",
+    "resolutionOrder": ["ATTACH", "ELEMENT_REACTION", "FREEZE_CONVERT", "SECONDARY_REFLECT"],
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_STATUS", "statusId": "frost", "stacks": 2, "turns": null, "maxStacks": 3, "chance": 1, "desc": "寒霜 +2 层（上限 3）" }
+        ]
+      },
+      {
+        "hook": "ON_FREEZE_CONVERT",
+        "when": { "expr": "stacks('frost') >= 2" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "SET_FLAG", "flag": "freezeConvertAfterReaction", "value": 1, "desc": "寒霜 ≥2 层的冰封转化掷骰在元素反应结算后（R4，概率 65%）" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_canglan_05",
+    "name": "★玄冰万里",
+    "side": "hero",
+    "sectId": "canglan",
+    "sectOrElement": "canglan",
+    "element": "water",
+    "type": "大招",
+    "target": "敌全体",
+    "cost": 100,
+    "costType": "rp",
+    "hit": 1,
+    "multiplier": 1.3,
+    "hits": 1,
+    "critBonus": 0,
+    "statusChance": 1,
+    "attachStatus": [
+      { "statusId": "frost", "name": "寒霜", "stacks": 2, "turns": null, "maxStacks": 3, "target": "敌全体", "desc": "全体寒霜 +2 层（上限 3）" }
+    ],
+    "perBattleLimit": null,
+    "cooldown": 0,
+    "ultimateOverflow": {
+      "ultCost": 100,
+      "carryOverflow": true,
+      "per20RpBonus": 0.05,
+      "hold200PerRoundBonus": 0.05,
+      "maxBonus": 0.3,
+      "resetOverflowHoldRounds": true,
+      "desc": "满 100 RP 释放，消耗固定 100 RP、溢出 RP 结转不清零；溢出 100–200 每 20 RP +5% 伤害/效果，满 200 后每保留 1 回合再 +5%，合计上限 +30%；释放后蓄势回合数清零（R7）"
+    },
+    "desc": "★大招·敌全体，100 RP，全体 130% 法攻；溢出加成见 4.6：全体伤害，按 4.6 结转溢出 RP 并重置蓄势回合数；全体寒霜 +2 层（上限 3）。",
+    "effectText": "消耗 100 RP（溢出结转，每 20 RP +5% 伤害，上限 +30%），对敌全体造成 130% 法攻伤害并全体附加 2 层寒霜（上限 3 层）。",
+    "resolutionOrder": ["ATTACH", "ELEMENT_REACTION", "FREEZE_CONVERT", "SECONDARY_REFLECT"],
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_STATUS", "statusId": "frost", "stacks": 2, "turns": null, "maxStacks": 3, "target": "allEnemies", "chance": 1, "desc": "全体寒霜 +2 层（上限 3）" }
+        ]
+      },
+      {
+        "hook": "ON_ACTION_DONE",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "GAIN_RP", "mode": "carryOverflow", "cost": 100, "per20RpBonus": 0.05, "hold200PerRoundBonus": 0.05, "maxBonus": 0.3, "desc": "消耗固定 100 RP，溢出 RP 结转不清零；溢出每 20 RP +5%，满 200 每保留 1 回合再 +5%，上限 +30%" },
+          { "op": "SET_FLAG", "flag": "ultOverflowHoldRounds", "value": 0, "desc": "释放后重置蓄势回合数（R7）" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_canglan_06",
+    "name": "水雾迷踪",
+    "side": "hero",
+    "sectId": "canglan",
+    "sectOrElement": "canglan",
+    "element": "water",
+    "type": "辅助",
+    "target": "自身",
+    "cost": 20,
+    "costType": "mp",
+    "hit": 1,
+    "multiplier": 0,
+    "hits": 1,
+    "critBonus": 0,
+    "statusChance": 1,
+    "attachStatus": [
+      { "statusId": "shield", "name": "护盾", "stacks": 1, "turns": 3, "ratio": 0.15, "desc": "护盾 = 最大气血 15% ×治疗系数；直到打破或 3 回合" }
+    ],
+    "perBattleLimit": null,
+    "cooldown": 0,
+    "desc": "辅助·自身，20 MP，护盾 = 最大气血 15% ×治疗系数：自身获得护盾（打破或 3 回合）；2 回合内状态抵抗 +15%。",
+    "effectText": "自身获得最大气血 15%×治疗系数 的护盾（直到打破或 3 回合），并在 2 回合内状态抵抗 +15%。",
+    "resolutionOrder": ["ATTACH", "ELEMENT_REACTION", "FREEZE_CONVERT", "SECONDARY_REFLECT"],
+    "hooks": [
+      {
+        "hook": "APPLY_SHIELD",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "SHIELD",
+        "ops": [
+          { "op": "SHIELD", "target": "self", "basis": "maxHp", "ratio": 0.15, "healCoeff": true, "turns": 3, "desc": "自身获得护盾 = 最大气血 15% ×治疗系数，直到打破或 3 回合" }
+        ]
+      },
+      {
+        "hook": "ON_ACTION_DONE",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "statusResist", "mode": "add", "value": 0.15, "turns": 2, "target": "self", "desc": "2 回合内状态抵抗 +15%" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_chiyan_01",
+    "name": "炎击",
+    "side": "hero",
+    "sectId": "chiyan",
+    "sectOrElement": "chiyan",
+    "element": "fire",
+    "type": "单体",
+    "target": "敌单",
+    "cost": 15,
+    "costType": "mp",
+    "hit": 1,
+    "multiplier": 1.7,
+    "hits": 1,
+    "critBonus": 0,
+    "statusChance": 1,
+    "attachStatus": [
+      { "statusId": "burn", "name": "灼烧", "stacks": 1, "turns": 3, "refreshable": true, "desc": "灼烧：每回合损失最大气血 8%（受物防影响），3 回合可刷新，受暴击直伤 +20%" }
+    ],
+    "perBattleLimit": null,
+    "cooldown": 0,
+    "desc": "单体·敌单，15 MP，170% 物攻：单体伤害；连续攻击技能叠加暴击率（门派被动）；附着灼烧（每回合损失最大气血 8%，3 回合可刷新）。",
+    "effectText": "造成 170% 物攻伤害并附加灼烧（每回合损失最大气血 8%，3 回合可刷新）；触发赤焰门派被动。",
+    "resolutionOrder": ["ATTACH", "ELEMENT_REACTION", "FREEZE_CONVERT", "SECONDARY_REFLECT"],
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_STATUS", "statusId": "burn", "stacks": 1, "turns": 3, "chance": 1, "desc": "灼烧：每回合损失最大气血 8% 物理伤害，3 回合可刷新" },
+          { "op": "REFRESH_STATUS", "statusId": "burn", "turns": 3, "desc": "灼烧 3 回合可刷新" }
+        ]
+      },
+      {
+        "hook": "ON_ACTION_DONE",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "SET_FLAG", "flag": "triggerSectPassive", "value": 1, "desc": "触发赤焰炎宗门派被动（连续攻击技能叠加暴击率）" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_chiyan_02",
+    "name": "烈焰斩",
+    "side": "hero",
+    "sectId": "chiyan",
+    "sectOrElement": "chiyan",
+    "element": "fire",
+    "type": "单体",
+    "target": "敌单",
+    "cost": 20,
+    "costType": "mp",
+    "hit": 1,
+    "multiplier": 1.6,
+    "hits": 1,
+    "critBonus": 0.1,
+    "statusChance": 1,
+    "attachStatus": [
+      { "statusId": "burn", "name": "灼烧", "stacks": 1, "turns": 3, "refreshable": true, "desc": "灼烧（3 回合可刷新）：每回合损失最大气血 8%" }
+    ],
+    "perBattleLimit": null,
+    "cooldown": 0,
+    "desc": "单体·敌单，20 MP，160% 物攻；本次暴击率 +10%：单体伤害；暴击时刷新目标灼烧至 3 回合；附着灼烧（3 回合可刷新）。",
+    "effectText": "造成 160% 物攻伤害，本次暴击率 +10%；暴击时把目标灼烧刷新至 3 回合。",
+    "resolutionOrder": ["ATTACH", "ELEMENT_REACTION", "FREEZE_CONVERT", "SECONDARY_REFLECT"],
+    "hooks": [
+      {
+        "hook": "PRE_DAMAGE",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "critRate", "mode": "add", "value": 0.1, "thisAttack": true, "desc": "本次暴击率 +10%" }
+        ]
+      },
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_STATUS", "statusId": "burn", "stacks": 1, "turns": 3, "chance": 1, "desc": "附着灼烧（每回合损失最大气血 8%，3 回合可刷新）" }
+        ]
+      },
+      {
+        "hook": "ON_ACTION_DONE",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "REFRESH_STATUS", "statusId": "burn", "turns": 3, "whenCrit": true, "desc": "暴击时刷新目标灼烧至 3 回合" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_chiyan_03",
+    "name": "火海",
+    "side": "hero",
+    "sectId": "chiyan",
+    "sectOrElement": "chiyan",
+    "element": "fire",
+    "type": "群攻",
+    "target": "敌全体",
+    "cost": 35,
+    "costType": "mp",
+    "hit": 1,
+    "multiplier": 0.95,
+    "hits": 1,
+    "critBonus": 0,
+    "statusChance": 1,
+    "attachStatus": [
+      { "statusId": "burn", "name": "灼烧", "stacks": 1, "turns": 3, "maxStacks": 1, "target": "敌全体", "refreshable": true, "desc": "全体灼烧（3 回合可刷新）：每回合损失最大气血 8%" }
+    ],
+    "perBattleLimit": null,
+    "cooldown": 0,
+    "desc": "群攻·敌全体，35 MP，全体 95% 物攻：全体伤害；门派被动按群攻只触发 1 次；全体灼烧（3 回合可刷新）。",
+    "effectText": "对敌全体造成 95% 物攻伤害并全体附加灼烧（3 回合可刷新），门派被动仅触发 1 次。",
+    "resolutionOrder": ["ATTACH", "ELEMENT_REACTION", "FREEZE_CONVERT", "SECONDARY_REFLECT"],
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_STATUS", "statusId": "burn", "stacks": 1, "turns": 3, "maxStacks": 1, "target": "allEnemies", "chance": 1, "desc": "全体灼烧（每回合损失最大气血 8%，3 回合可刷新）" }
+        ]
+      },
+      {
+        "hook": "ON_ACTION_DONE",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "SET_FLAG", "flag": "triggerSectPassive", "value": 1, "groupAttackOnce": true, "desc": "触发赤焰炎宗门派被动，群攻只触发 1 次" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_chiyan_04",
+    "name": "燃血",
+    "side": "hero",
+    "sectId": "chiyan",
+    "sectOrElement": "chiyan",
+    "element": "fire",
+    "type": "辅助",
+    "target": "自身",
+    "cost": 20,
+    "costType": "mp",
+    "hit": 1,
+    "multiplier": 0,
+    "hits": 1,
+    "critBonus": 0,
+    "statusChance": 1,
+    "attachStatus": [],
+    "perBattleLimit": null,
+    "cooldown": 0,
+    "desc": "辅助·自身，20 MP，自损当前气血 10%（最低保留 1）；攻击提升 +25%（2 回合）：以自身气血换攻击；自损不产受击 RP、不触发法宝（4.3 护盾交互矩阵：自损不被护盾吸收）。",
+    "effectText": "自损当前气血 10%（最低保留 1 点），获得攻击提升 +25%（2 回合）；自损不产受击 RP、不触发法宝。",
+    "resolutionOrder": ["ATTACH", "ELEMENT_REACTION", "FREEZE_CONVERT", "SECONDARY_REFLECT"],
+    "hooks": [
+      {
+        "hook": "ON_ACTION_DONE",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "TRUE_DAMAGE", "target": "self", "basis": "currentHp", "ratio": 0.1, "minHp": 1, "noHitRp": true, "noArtifact": true, "noShield": true, "desc": "自损当前气血 10%（最低保留 1），不产受击 RP、不触发法宝、护盾不拦" },
+          { "op": "MOD_STAT", "stat": "atkBonus", "mode": "add", "value": 0.25, "turns": 2, "target": "self", "desc": "攻击提升 +25%（2 回合）" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_chiyan_05",
+    "name": "★赤焰焚天",
+    "side": "hero",
+    "sectId": "chiyan",
+    "sectOrElement": "chiyan",
+    "element": "fire",
+    "type": "大招",
+    "target": "敌全体",
+    "cost": 100,
+    "costType": "rp",
+    "hit": 1,
+    "multiplier": 1.4,
+    "hits": 1,
+    "critBonus": 0,
+    "statusChance": 1,
+    "attachStatus": [
+      { "statusId": "burn", "name": "灼烧", "stacks": 1, "turns": 3, "maxStacks": 1, "target": "敌全体", "refreshable": true, "desc": "全体灼烧（3 回合可刷新）：每回合损失最大气血 8%" }
+    ],
+    "perBattleLimit": null,
+    "cooldown": 0,
+    "ultimateOverflow": {
+      "ultCost": 100,
+      "carryOverflow": true,
+      "per20RpBonus": 0.05,
+      "hold200PerRoundBonus": 0.05,
+      "maxBonus": 0.3,
+      "resetOverflowHoldRounds": true,
+      "desc": "满 100 RP 释放，消耗固定 100 RP、溢出 RP 结转不清零；溢出 100–200 每 20 RP +5% 伤害/效果，满 200 后每保留 1 回合再 +5%，合计上限 +30%；释放后蓄势回合数清零（R7）"
+    },
+    "desc": "★大招·敌全体，100 RP，全体 140% 物攻；对已灼烧目标 +15%；溢出加成见 4.6：全体伤害，按 4.6 结转溢出 RP 并重置蓄势回合数；全体灼烧（3 回合可刷新）。",
+    "effectText": "消耗 100 RP（溢出结转，每 20 RP +5% 伤害，上限 +30%），对敌全体造成 140% 物攻伤害，对已灼烧目标 +15%，并全体附加灼烧。",
+    "resolutionOrder": ["ATTACH", "ELEMENT_REACTION", "FREEZE_CONVERT", "SECONDARY_REFLECT"],
+    "hooks": [
+      {
+        "hook": "PRE_DAMAGE",
+        "when": { "expr": "has('burn') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "damageBonus", "mode": "add", "value": 0.15, "desc": "对已灼烧目标 +15% 伤害" }
+        ]
+      },
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_STATUS", "statusId": "burn", "stacks": 1, "turns": 3, "maxStacks": 1, "target": "allEnemies", "chance": 1, "desc": "全体灼烧（3 回合可刷新）" }
+        ]
+      },
+      {
+        "hook": "ON_ACTION_DONE",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "GAIN_RP", "mode": "carryOverflow", "cost": 100, "per20RpBonus": 0.05, "hold200PerRoundBonus": 0.05, "maxBonus": 0.3, "desc": "消耗固定 100 RP，溢出 RP 结转不清零；溢出每 20 RP +5%，满 200 每保留 1 回合再 +5%，上限 +30%" },
+          { "op": "SET_FLAG", "flag": "ultOverflowHoldRounds", "value": 0, "desc": "释放后重置蓄势回合数（R7）" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_chiyan_06",
+    "name": "炽炎护体",
+    "side": "hero",
+    "sectId": "chiyan",
+    "sectOrElement": "chiyan",
+    "element": "fire",
+    "type": "辅助",
+    "target": "自身",
+    "cost": 20,
+    "costType": "mp",
+    "hit": 1,
+    "multiplier": 0,
+    "hits": 1,
+    "critBonus": 0,
+    "statusChance": 1,
+    "attachStatus": [
+      { "statusId": "shield", "name": "护盾", "stacks": 1, "turns": 3, "ratio": 0.15, "desc": "护盾 = 最大气血 15% ×治疗系数；直到打破或 3 回合" }
+    ],
+    "perBattleLimit": null,
+    "cooldown": 0,
+    "desc": "辅助·自身，20 MP，护盾 = 最大气血 15% ×治疗系数：自身获得护盾；2 回合内受击 30% 概率反弹 50% 伤害；反弹标记 isReflect=true，按 4.3 反噬链结算（深度 ≤2，控制类不可由反噬附着）。",
+    "effectText": "自身获得最大气血 15%×治疗系数 的护盾；2 回合内受击 30% 概率反弹 50% 伤害（反噬链深度 ≤2，不可附着控制类状态）。",
+    "resolutionOrder": ["ATTACH", "ELEMENT_REACTION", "FREEZE_CONVERT", "SECONDARY_REFLECT"],
+    "hooks": [
+      {
+        "hook": "APPLY_SHIELD",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "SHIELD",
+        "ops": [
+          { "op": "SHIELD", "target": "self", "basis": "maxHp", "ratio": 0.15, "healCoeff": true, "turns": 3, "desc": "自身获得护盾 = 最大气血 15% ×治疗系数，直到打破或 3 回合" }
+        ]
+      },
+      {
+        "hook": "ON_REFLECT",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "SHIELD",
+        "ops": [
+          { "op": "REFLECT", "target": "attacker", "chance": 0.3, "ratio": 0.5, "turns": 2, "isReflect": true, "maxDepth": 2, "controlStatusForbidden": true, "desc": "2 回合内受击 30% 概率反弹 50% 伤害；isReflect=true，按 4.3 反噬链结算，不可附着控制类状态" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_panshi_01",
+    "name": "禅杖击",
+    "side": "hero",
+    "sectId": "panshi",
+    "sectOrElement": "panshi",
+    "element": "earth",
+    "type": "单体",
+    "target": "敌单",
+    "cost": 15,
+    "costType": "mp",
+    "hit": 1,
+    "multiplier": 1.5,
+    "hits": 1,
+    "critBonus": 0,
+    "statusChance": 1,
+    "attachStatus": [
+      { "statusId": "rockPress", "name": "岩压", "stacks": 1, "turns": 2, "refreshable": true, "desc": "岩压：伤害 −15%，2 回合可刷新" }
+    ],
+    "perBattleLimit": null,
+    "cooldown": 0,
+    "desc": "单体·敌单，15 MP，150% 物攻：单体伤害；触发门派被动（为自己与随机友方套 10% 最大气血护盾）；附着岩压（伤害 −15%，2 回合可刷新）。",
+    "effectText": "造成 150% 物攻伤害，附加岩压（伤害 −15%，2 回合可刷新），并触发磐石门派被动为自己与随机友方套 10% 最大气血护盾。",
+    "resolutionOrder": ["ATTACH", "ELEMENT_REACTION", "FREEZE_CONVERT", "SECONDARY_REFLECT"],
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_STATUS", "statusId": "rockPress", "stacks": 1, "turns": 2, "chance": 1, "desc": "岩压：伤害 −15%，2 回合可刷新" }
+        ]
+      },
+      {
+        "hook": "ON_ACTION_DONE",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "SET_FLAG", "flag": "triggerSectPassive", "value": 1, "desc": "触发磐石禅门门派被动（见 sects.json panshi.passive.hooks）" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_panshi_02",
+    "name": "狮子吼",
+    "side": "hero",
+    "sectId": "panshi",
+    "sectOrElement": "panshi",
+    "element": "earth",
+    "type": "控制",
+    "target": "敌单",
+    "cost": 25,
+    "costType": "mp",
+    "hit": 1,
+    "multiplier": 0,
+    "hits": 1,
+    "critBonus": 0,
+    "statusChance": 1,
+    "attachStatus": [
+      { "statusId": "taunt", "name": "嘲讽", "stacks": 1, "turns": 2, "desc": "嘲讽 2 回合：敌方单体强制锁定该单位，防御可解嘲（仅免目标锁定）" },
+      { "statusId": "guard", "name": "守势", "stacks": 1, "turns": 2, "value": 0.3, "desc": "自身获得守势 30%（2 回合，占唯一守势槽）" }
+    ],
+    "perBattleLimit": null,
+    "cooldown": 0,
+    "desc": "控制·敌单，25 MP，无直伤，带命中判定：自身获得守势 30%（2 回合，占唯一守势槽）；附着嘲讽 2 回合（防御可解嘲，仅免目标锁定，嘲讽强制以最高伤害倍数的单体技能锁定该单位、无单体技能回退普攻）。",
+    "effectText": "带命中判定；自身获守势 30%（2 回合，唯一槽取最高不叠乘），敌方单体获嘲讽 2 回合（防御可解嘲）。",
+    "resolutionOrder": ["ATTACH", "ELEMENT_REACTION", "FREEZE_CONVERT", "SECONDARY_REFLECT"],
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_STATUS", "statusId": "taunt", "stacks": 1, "turns": 2, "chance": 1, "desc": "嘲讽 2 回合（防御可解嘲，仅免目标锁定）" },
+          { "op": "TAUNT", "turns": 2, "desc": "强制敌方单体以最高伤害倍数的单体技能锁定该单位；无单体技能回退普攻" }
+        ]
+      },
+      {
+        "hook": "ON_ACTION_DONE",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "DEFENSE_IMMUNE",
+        "ops": [
+          { "op": "SET_GUARD", "value": 0.3, "turns": 2, "guardSlot": "maxNotStacked", "target": "self", "desc": "自身获得守势 30%（2 回合，占唯一守势槽取最高不叠乘）" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_panshi_03",
+    "name": "金钟罩",
+    "side": "hero",
+    "sectId": "panshi",
+    "sectOrElement": "panshi",
+    "element": "earth",
+    "type": "辅助",
+    "target": "友单",
+    "cost": 20,
+    "costType": "mp",
+    "hit": 1,
+    "multiplier": 0,
+    "hits": 1,
+    "critBonus": 0,
+    "statusChance": 1,
+    "attachStatus": [
+      { "statusId": "shield", "name": "护盾", "stacks": 1, "turns": 3, "ratio": 0.25, "desc": "护盾 = 最大气血 25% ×治疗系数；等额吸收最终伤害，直到打破或 3 回合" }
+    ],
+    "perBattleLimit": null,
+    "cooldown": 0,
+    "desc": "辅助·友单，20 MP，护盾 = 最大气血 25% ×治疗系数：目标获得护盾，等额吸收最终伤害，直到打破或 3 回合（吸收部分不掉血、不产受击 RP）。",
+    "effectText": "友方单体获得最大气血 25%×治疗系数 的护盾，等额吸收最终伤害直到打破或 3 回合。",
+    "resolutionOrder": ["ATTACH", "ELEMENT_REACTION", "FREEZE_CONVERT", "SECONDARY_REFLECT"],
+    "hooks": [
+      {
+        "hook": "APPLY_SHIELD",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "SHIELD",
+        "ops": [
+          { "op": "SHIELD", "target": "allySingle", "basis": "maxHp", "ratio": 0.25, "healCoeff": true, "turns": 3, "desc": "目标获得最大气血 25% ×治疗系数 的护盾，等额吸收最终伤害，直到打破或 3 回合" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_panshi_04",
+    "name": "地动",
+    "side": "hero",
+    "sectId": "panshi",
+    "sectOrElement": "panshi",
+    "element": "earth",
+    "type": "群攻",
+    "target": "敌全体",
+    "cost": 35,
+    "costType": "mp",
+    "hit": 1,
+    "multiplier": 0.9,
+    "hits": 1,
+    "critBonus": 0,
+    "statusChance": 1,
+    "attachStatus": [
+      { "statusId": "rockPress", "name": "岩压", "stacks": 1, "turns": 2, "refreshable": true, "target": "敌全体", "desc": "全体岩压（伤害 −15%，2 回合可刷新）" }
+    ],
+    "perBattleLimit": null,
+    "cooldown": 0,
+    "desc": "群攻·敌全体，35 MP，全体 90% 物攻：全体伤害；触发门派被动时按群攻只触发 1 次；附着全体岩压（伤害 −15%，2 回合可刷新）。",
+    "effectText": "对敌全体造成 90% 物攻伤害并全体附加岩压（伤害 −15%，2 回合可刷新）；门派被动仅触发 1 次。",
+    "resolutionOrder": ["ATTACH", "ELEMENT_REACTION", "FREEZE_CONVERT", "SECONDARY_REFLECT"],
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_STATUS", "statusId": "rockPress", "stacks": 1, "turns": 2, "target": "allEnemies", "chance": 1, "desc": "全体岩压（伤害 −15%，2 回合可刷新）" }
+        ]
+      },
+      {
+        "hook": "ON_ACTION_DONE",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "SET_FLAG", "flag": "triggerSectPassive", "value": 1, "groupAttackOnce": true, "desc": "触发磐石禅门门派被动，群攻只触发 1 次" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_panshi_05",
+    "name": "★磐石不灭",
+    "side": "hero",
+    "sectId": "panshi",
+    "sectOrElement": "panshi",
+    "element": "earth",
+    "type": "大招",
+    "target": "敌全体",
+    "cost": 100,
+    "costType": "rp",
+    "hit": 1,
+    "multiplier": 1.2,
+    "hits": 1,
+    "critBonus": 0,
+    "statusChance": 1,
+    "attachStatus": [
+      { "statusId": "rockPress", "name": "岩压", "stacks": 1, "turns": 2, "refreshable": true, "target": "敌全体", "desc": "全体岩压（伤害 −15%，2 回合可刷新）" },
+      { "statusId": "shield", "name": "护盾", "stacks": 1, "turns": 3, "ratio": 0.2, "target": "自身与气血最低友方", "desc": "自身与气血最低友方各获护盾（最大气血 20% ×治疗系数）" }
+    ],
+    "perBattleLimit": null,
+    "cooldown": 0,
+    "ultimateOverflow": {
+      "ultCost": 100,
+      "carryOverflow": true,
+      "per20RpBonus": 0.05,
+      "hold200PerRoundBonus": 0.05,
+      "maxBonus": 0.3,
+      "resetOverflowHoldRounds": true,
+      "desc": "满 100 RP 释放，消耗固定 100 RP、溢出 RP 结转不清零；溢出 100–200 每 20 RP +5% 伤害/效果，满 200 后每保留 1 回合再 +5%，合计上限 +30%；释放后蓄势回合数清零（R7）"
+    },
+    "desc": "★大招·敌全体，100 RP，全体 120% 物攻；溢出加成见 4.6：全体伤害；自身与气血最低友方各获护盾（最大气血 20% ×治疗系数）；全体岩压（伤害 −15%，2 回合可刷新）。",
+    "effectText": "消耗 100 RP（溢出结转，每 20 RP +5% 效果，上限 +30%），对敌全体造成 120% 物攻伤害并全体附加岩压；自身与气血最低友方各获最大气血 20%×治疗系数 护盾。",
+    "resolutionOrder": ["ATTACH", "ELEMENT_REACTION", "FREEZE_CONVERT", "SECONDARY_REFLECT"],
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_STATUS", "statusId": "rockPress", "stacks": 1, "turns": 2, "target": "allEnemies", "chance": 1, "desc": "全体岩压（伤害 −15%，2 回合可刷新）" }
+        ]
+      },
+      {
+        "hook": "APPLY_SHIELD",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "SHIELD",
+        "ops": [
+          { "op": "SHIELD", "target": "selfAndAllyLowestHpPercentStanding", "basis": "maxHp", "ratio": 0.2, "healCoeff": true, "turns": 3, "desc": "自身与气血最低友方各获护盾（最大气血 20% ×治疗系数）" }
+        ]
+      },
+      {
+        "hook": "ON_ACTION_DONE",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "GAIN_RP", "mode": "carryOverflow", "cost": 100, "per20RpBonus": 0.05, "hold200PerRoundBonus": 0.05, "maxBonus": 0.3, "desc": "消耗固定 100 RP，溢出 RP 结转不清零；溢出每 20 RP +5%，满 200 每保留 1 回合再 +5%，上限 +30%" },
+          { "op": "SET_FLAG", "flag": "ultOverflowHoldRounds", "value": 0, "desc": "释放后重置蓄势回合数（R7）" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_panshi_06",
+    "name": "岩缚",
+    "side": "hero",
+    "sectId": "panshi",
+    "sectOrElement": "panshi",
+    "element": "earth",
+    "type": "控制",
+    "target": "敌单",
+    "cost": 25,
+    "costType": "mp",
+    "hit": 1,
+    "multiplier": 1,
+    "hits": 1,
+    "critBonus": 0,
+    "statusChance": 1,
+    "attachStatus": [
+      { "statusId": "stun", "name": "眩晕", "stacks": 1, "turns": 1, "desc": "眩晕 1 回合：跳过行动、不进队列" },
+      { "statusId": "rockPress", "name": "岩压", "stacks": 1, "turns": 2, "refreshable": true, "desc": "岩压：伤害 −15%，2 回合可刷新" }
+    ],
+    "perBattleLimit": null,
+    "cooldown": 0,
+    "desc": "控制·敌单，25 MP，100% 物攻，带命中判定：命中后目标跳过行动、不进队列；附着眩晕 1 回合 + 岩压（伤害 −15%，2 回合可刷新）。",
+    "effectText": "造成 100% 物攻伤害并带命中判定；命中后目标眩晕 1 回合并附加岩压（伤害 −15%，2 回合可刷新）。",
+    "resolutionOrder": ["ATTACH", "ELEMENT_REACTION", "FREEZE_CONVERT", "SECONDARY_REFLECT"],
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "when": { "expr": "true" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "ADD_STATUS", "statusId": "stun", "stacks": 1, "turns": 1, "chance": 1, "desc": "眩晕 1 回合：跳过行动、不进队列" },
+          { "op": "ADD_STATUS", "statusId": "rockPress", "stacks": 1, "turns": 2, "chance": 1, "desc": "岩压：伤害 −15%，2 回合可刷新" }
+        ]
+      }
+    ]
+  }
+]

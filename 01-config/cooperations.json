@@ -1,0 +1,364 @@
+[
+  {
+    "id": "coop_01",
+    "name": "魂链共损",
+    "selection": "手动选 1 套",
+    "desc": "主人与灵宠绑定生命链接；一方受到溢出伤害时，另一方承担 30% 过量伤害；主人被控制时，灵宠有 50% 概率替其承担控制，每回合最多 1 次。",
+    "priorityClass": "DEFENSE_IMMUNE",
+    "deathrattleLink": {
+      "enabled": false,
+      "desc": "第 6 套「亡语联动」已全面禁用，任何场合均不触发亡语，不得列入协战体系选择。"
+    },
+    "hooks": [
+      {
+        "hook": "ON_HP_LOSS",
+        "oncePer": "turn",
+        "priorityClass": "SHIELD",
+        "ops": [
+          {
+            "op": "LIFELINK",
+            "shareOverflow": 0.3,
+            "desc": "一方受到溢出伤害时，另一方承担 30% 过量伤害"
+          }
+        ]
+      },
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "when": {
+          "expr": "has('stun') == 1 || has('freeze') == 1 || has('confusion') == 1"
+        },
+        "oncePer": "turn",
+        "priorityClass": "DEFENSE_IMMUNE",
+        "ops": [
+          {
+            "op": "SUBSTITUTE_ACTION",
+            "target": "pet",
+            "chance": 0.5,
+            "controlOnly": true,
+            "desc": "主人被控制时，灵宠有 50% 概率替其承担控制，每回合最多 1 次"
+          }
+        ]
+      }
+    ],
+    "limits": {
+      "maxActiveBonds": 1,
+      "maxActiveCoops": 1,
+      "priorityRule": "DEFENSE_IMMUNE(3) > SHIELD(2) > DAMAGE_MOD(1) > OTHER(0)；同级按编组序号升序；每类每目标每时点最多触发 1 次"
+    }
+  },
+  {
+    "id": "coop_02",
+    "name": "献祭爆发",
+    "selection": "手动选 1 套",
+    "desc": "献祭后立即获得灵宠最大气血 30% 护盾、自身 3 回合伤害 +30%；灵宠进入灵契沉睡（可恢复），2 回合后以 50% 最大气血、清除异常归队。沉睡期间不可选中／不可行动，字段语义固定为「不计入存活单位数、不参与 100 回合判定的气血占比求和、不走负血流程」，不视为倒地或阵亡，计入全灭判负（所有单位倒地／阵亡／灵契断绝／灵契沉睡时判负）；献祭不触发任何亡语。中断续契：不占回合行动，主人主动使用时立即结束续契状态，灵宠按已扣成功回合数 × 20% 最大气血归队；主人中途阵亡时于回合结束时自动使用中断续契，灵宠按已扣成功回合数 × 10% 最大气血归队（状态转换矩阵 Dormant→Severed），作为反制复活的手段。第 6 套「亡语联动」已全面禁用，不得列入。",
+    "priorityClass": "SHIELD",
+    "deathrattleLink": {
+      "enabled": false,
+      "desc": "第 6 套「亡语联动」已全面禁用，任何场合均不触发亡语，不得列入协战体系选择。"
+    },
+    "limits": {
+      "sacrificeShieldPctPetMaxHp": 0.3,
+      "ownerDamageBonus": 0.3,
+      "ownerDamageBonusTurns": 3,
+      "dormantReturnRounds": 2,
+      "dormantReturnHpPct": 0.5,
+      "clearDebuffsOnReturn": true,
+      "interruptRenewalHpPctPerRound": 0.2,
+      "ownerDeathInterruptHpPctPerRound": 0.1,
+      "isAlive": false,
+      "countsInWipe": true,
+      "isTargetable": false,
+      "allowsNegativeHp": false,
+      "triggersDeathrattle": false,
+      "maxActiveBonds": 1,
+      "maxActiveCoops": 1,
+      "priorityRule": "DEFENSE_IMMUNE(3) > SHIELD(2) > DAMAGE_MOD(1) > OTHER(0)；同级按编组序号升序；每类每目标每时点最多触发 1 次"
+    },
+    "hooks": [
+      {
+        "hook": "ON_ACTION_DONE",
+        "when": {
+          "expr": "flag('sacrificeTriggered') == 1"
+        },
+        "oncePer": "battle",
+        "priorityClass": "SHIELD",
+        "ops": [
+          {
+            "op": "SHIELD",
+            "target": "owner",
+            "valuePctPetMaxHp": 0.3,
+            "desc": "献祭后立即获得灵宠最大气血 30% 护盾"
+          },
+          {
+            "op": "MOD_STAT",
+            "target": "owner",
+            "stat": "damageBonus",
+            "value": 0.3,
+            "turns": 3,
+            "desc": "自身 3 回合伤害 +30%"
+          },
+          {
+            "op": "SET_FLAG",
+            "flag": "petStatus",
+            "value": "DORMANT",
+            "desc": "灵宠进入灵契沉睡（可恢复）；献祭不触发任何亡语"
+          }
+        ]
+      },
+      {
+        "hook": "ON_TURN_END",
+        "when": {
+          "expr": "flag('petDormant') == 1 && flag('dormantRounds') >= 2"
+        },
+        "oncePer": "round",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "REVIVE",
+            "target": "pet",
+            "valuePctMaxHp": 0.5,
+            "clearDebuffs": true,
+            "afterRounds": 2,
+            "desc": "灵契沉睡 2 回合后以 50% 最大气血、清除异常归队"
+          }
+        ]
+      },
+      {
+        "hook": "ON_TURN_END",
+        "when": {
+          "expr": "flag('ownerInterruptRenewal') == 1"
+        },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "REVIVE",
+            "target": "pet",
+            "valuePctMaxHpFormula": "successfulRenewalRounds * 0.2",
+            "desc": "续契中断（主人主动使用「中断续契」）：灵宠按已扣成功回合数 ×20% 最大气血归队"
+          }
+        ]
+      },
+      {
+        "hook": "ON_TURN_END",
+        "when": {
+          "expr": "flag('ownerDeadInterruptRenewal') == 1"
+        },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "REVIVE",
+            "target": "pet",
+            "valuePctMaxHpFormula": "successfulRenewalRounds * 0.1",
+            "desc": "主人中途阵亡时于回合结束时自动使用「中断续契」：灵宠按已扣成功回合数 ×10% 最大气血归队"
+          }
+        ]
+      },
+      {
+        "hook": "CHECK_WIN",
+        "oncePer": "round",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "EMIT_EVENT",
+            "event": "DORMANT_COUNTS_IN_WIPE",
+            "desc": "灵契沉睡单位 is_alive=false、counts_in_wipe=true、不可选中／不可行动、不走负血流程，计入全灭判负；献祭不触发亡语"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "coop_03",
+    "name": "技能代发",
+    "selection": "手动选 1 套",
+    "desc": "主人被控／倒地时消耗灵宠 2 点灵力，代发 1 个预设小额技能（普攻／调息／单体小技能）；灵力不足不触发。",
+    "priorityClass": "OTHER",
+    "deathrattleLink": {
+      "enabled": false,
+      "desc": "第 6 套「亡语联动」已全面禁用，任何场合均不触发亡语，不得列入协战体系选择。"
+    },
+    "limits": {
+      "spiritCost": 2,
+      "allowedSkillTypes": [
+        "普攻",
+        "调息",
+        "单体小技能"
+      ],
+      "maxActiveBonds": 1,
+      "maxActiveCoops": 1,
+      "priorityRule": "DEFENSE_IMMUNE(3) > SHIELD(2) > DAMAGE_MOD(1) > OTHER(0)；同级按编组序号升序；每类每目标每时点最多触发 1 次"
+    },
+    "hooks": [
+      {
+        "hook": "ON_COMMAND",
+        "when": {
+          "expr": "(has('stun') == 1 || has('freeze') == 1 || has('confusion') == 1 || flag('ownerDowned') == 1) && attr('spirit') >= 2"
+        },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "SUBSTITUTE_ACTION",
+            "target": "owner",
+            "costSpirit": 2,
+            "desc": "主人被控／倒地时消耗灵宠 2 点灵力代发 1 个预设小额技能（普攻／调息／单体小技能）"
+          },
+          {
+            "op": "GAIN_SPIRIT",
+            "value": -2,
+            "desc": "消耗灵宠 2 点灵力；灵力不足不触发"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "coop_04",
+    "name": "怒气共生",
+    "selection": "手动选 1 套",
+    "desc": "主人获 RP 时灵宠同步获 30%；灵宠 RP 上限 100、满 RP＝≥100，可为主人充能 20（每局 2 次）后自身清零；灵宠不设独立大招，RP 仅用于充能。选择「守锐」被动时同步量 30%→36%。",
+    "priorityClass": "OTHER",
+    "deathrattleLink": {
+      "enabled": false,
+      "desc": "第 6 套「亡语联动」已全面禁用，任何场合均不触发亡语，不得列入协战体系选择。"
+    },
+    "limits": {
+      "petRpMax": 100,
+      "chargeThreshold": 100,
+      "ownerChargeAmount": 20,
+      "chargesPerBattle": 2,
+      "noIndependentUltimate": true,
+      "maxActiveBonds": 1,
+      "maxActiveCoops": 1,
+      "priorityRule": "DEFENSE_IMMUNE(3) > SHIELD(2) > DAMAGE_MOD(1) > OTHER(0)；同级按编组序号升序；每类每目标每时点最多触发 1 次"
+    },
+    "hooks": [
+      {
+        "hook": "ON_ACTION_DONE",
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "GAIN_RP",
+            "target": "pet",
+            "ratio": 0.3,
+            "desc": "主人获 RP 时灵宠同步获 30%（「守锐」被动时 36%）"
+          }
+        ],
+        "disabled": true,
+        "disabledReason": "RP 同步/充能由内核 lifecycle（syncRageSymbiosis/trySymbiosisCharge，含守锐 36%）权威结算，此处仅作文档声明，禁重复执行"
+      },
+      {
+        "hook": "ON_TURN_END",
+        "when": {
+          "expr": "attr('rp') >= 100"
+        },
+        "oncePer": "round",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "GAIN_RP",
+            "target": "owner",
+            "value": 20,
+            "desc": "灵宠满 RP（≥100）为主人充能 20，每局 2 次"
+          },
+          {
+            "op": "SET_FLAG",
+            "flag": "petRp",
+            "value": 0,
+            "desc": "充能后灵宠 RP 自身清零"
+          }
+        ],
+        "disabled": true,
+        "disabledReason": "RP 同步/充能由内核 lifecycle（syncRageSymbiosis/trySymbiosisCharge，含守锐 36%）权威结算，此处仅作文档声明，禁重复执行"
+      }
+    ]
+  },
+  {
+    "id": "coop_05",
+    "name": "形态切换",
+    "selection": "手动选 1 套",
+    "desc": "守护形态不攻击，为主人提供 20% 减伤与护盾回复；作战形态伤害 +40%，但主人受到伤害 +15%；切换消耗主人 1 次行动。",
+    "priorityClass": "OTHER",
+    "deathrattleLink": {
+      "enabled": false,
+      "desc": "第 6 套「亡语联动」已全面禁用，任何场合均不触发亡语，不得列入协战体系选择。"
+    },
+    "limits": {
+      "guardFormOwnerDamageReduction": 0.2,
+      "combatFormDamageBonus": 0.4,
+      "combatFormOwnerDamageTakenBonus": 0.15,
+      "switchCostOwnerAction": 1,
+      "maxActiveBonds": 1,
+      "maxActiveCoops": 1,
+      "priorityRule": "DEFENSE_IMMUNE(3) > SHIELD(2) > DAMAGE_MOD(1) > OTHER(0)；同级按编组序号升序；每类每目标每时点最多触发 1 次"
+    },
+    "hooks": [
+      {
+        "hook": "ON_COMMAND",
+        "when": {
+          "expr": "flag('formSwitchRequested') == 1"
+        },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "SUBSTITUTE_ACTION",
+            "target": "owner",
+            "action": "switchForm",
+            "desc": "切换守护形态／作战形态，消耗主人 1 次行动"
+          }
+        ]
+      },
+      {
+        "hook": "PRE_DAMAGE",
+        "when": {
+          "expr": "flag('petForm') == 'GUARD'"
+        },
+        "oncePer": "turn",
+        "priorityClass": "DEFENSE_IMMUNE",
+        "ops": [
+          {
+            "op": "MOD_STAT",
+            "target": "owner",
+            "stat": "damageReduction",
+            "value": 0.2,
+            "desc": "守护形态：不攻击，为主人提供 20% 减伤"
+          },
+          {
+            "op": "SHIELD",
+            "target": "owner",
+            "statusId": "shield",
+            "desc": "守护形态：为主人提供护盾回复"
+          }
+        ]
+      },
+      {
+        "hook": "PRE_DAMAGE",
+        "when": {
+          "expr": "flag('petForm') == 'COMBAT'"
+        },
+        "oncePer": "turn",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          {
+            "op": "MOD_STAT",
+            "target": "pet",
+            "stat": "damageBonus",
+            "value": 0.4,
+            "desc": "作战形态：伤害 +40%"
+          },
+          {
+            "op": "MOD_STAT",
+            "target": "owner",
+            "stat": "damageTakenBonus",
+            "value": 0.15,
+            "desc": "作战形态：主人受到伤害 +15%"
+          }
+        ]
+      }
+    ]
+  }
+]

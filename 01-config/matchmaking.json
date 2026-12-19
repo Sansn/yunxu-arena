@@ -1,0 +1,187 @@
+{
+  "name": "匹配与对手生成",
+  "desc": "2.2 PVP 服务端队列与单人动态难度参数，以及 7.4／7.5 交互法宝倒计时、消息信封、seq／stateVersion 与重连约束；数值全部按需求原文转录。",
+  "pvpQueue": {
+    "name": "PVP 服务端队列",
+    "desc": "先按段位（修士→真人→天师→仙尊）筛选，段位内按有效战力差收敛；界面显示有效战力及加成来源、可接受战力差、等待秒数、队列人数，可取消。",
+    "rankOrder": ["修士", "真人", "天师", "仙尊"],
+    "powerDiffBasis": "effectivePower",
+    "powerDiffDef": "(对手有效战力 − 我方有效战力) / 我方有效战力，仅正值生效",
+    "initialTolerance": 0.08,
+    "expandStep": 0.04,
+    "expandIntervalSec": 3,
+    "maxTolerance": 0.40,
+    "crossRankAfterSec": 15,
+    "crossRankRule": "等待 >15 秒开放跨段；跨段仅按有效战力差",
+    "onlyTwoPlayersIgnorePowerDiff": true,
+    "display": ["有效战力及加成来源", "可接受战力差", "等待秒数", "队列人数", "可取消"],
+    "matchmakingEditRule": "匹配中可去配队页调整；若期间匹配成功，按修改前状态进入战斗",
+    "disconnect": {
+      "queued": "自动出队",
+      "matchedNotStarted": "一方退出则对手重排",
+      "inBattle": "另一方判胜",
+      "interactPending": "视为放弃、不判负"
+    },
+    "effectivePowerDiffNotice": {
+      "desc": "有效战力差公示口径；有效战力差 >20% 时弱势方获战意 buff（全体物攻与法攻各 +10%、开局 RP +15、受 RP ≥100 不再增加约束）；战意 buff 与连败保护互斥。",
+      "formula": "(对手有效战力 − 我方有效战力) / 我方有效战力",
+      "positiveOnly": true,
+      "moraleThreshold": 0.20
+    },
+    "rankPoints": { "win": 20, "lose": -15, "separateFromArenaPoints": true }
+  },
+  "soloDynamicDifficulty": {
+    "name": "单人动态难度与对手生成",
+    "desc": "读取玩家队伍战力 P，按动态难度系数 D 叠加三层玩家画像生成 P' 与 T'，从池按权重组合逼近 T'；战前完整公开敌方阵容与五行。",
+    "baseTarget": {
+      "P": "玩家队伍战力",
+      "T": "P × random(0.95, 1.05)",
+      "randomMin": 0.95,
+      "randomMax": 1.05
+    },
+    "profile": {
+      "L": { "name": "等级段", "min": 1, "max": 10 },
+      "E": { "name": "装备评分分位", "min": 0, "max": 1 },
+      "W": { "name": "近 20 场胜率", "min": 0, "max": 1, "default": 0.5 }
+    },
+    "difficultyFormula": {
+      "desc": "D = clamp(1 + 0.10·(L−L̄)/L̄ + 0.08·(E−0.5) + 0.12·(W−0.5), 0.85, 1.15)；P' = P × D；T' = P' × random(0.95, 1.05)；在锚点 P 上叠加三层画像，不改误差口径。",
+      "L_coef": 0.10,
+      "E_coef": 0.08,
+      "W_coef": 0.12,
+      "E_baseline": 0.5,
+      "W_baseline": 0.5,
+      "clampMin": 0.85,
+      "clampMax": 1.15
+    },
+    "errorTolerance": {
+      "normal": 0.03,
+      "fiveElementsConflict": 0.05,
+      "formula": "ε = (实际Σ − T') / T'，截断于 ±3%（五行冲突放宽 ±5%）"
+    },
+    "fiveElementsConstraint": {
+      "desc": "敌方对己方的五行克制系数均值 ≥0.9（即不劣于 −0.1），通过同权重单位替换实现；与 ±3% 战力误差冲突时优先满足五行约束，误差放宽至 ±5%；周常「五行克制反转」时同步反转该约束（R15 共用 flags.invertFiveElements）。",
+      "counterCoefMeanMin": 0.9,
+      "toleranceDelta": -0.1,
+      "method": "同权重单位替换",
+      "priorityOverPowerError": true,
+      "relaxedErrorTolerance": 0.05,
+      "invertFlag": "invertFiveElements",
+      "filterTiming": "抽样后硬过滤"
+    },
+    "samplingWeights": {
+      "sect": {
+        "desc": "5 门派各 0.20；W>0.6 时克制玩家主修者 ×1.3 后归一；多项分布 Multi(n,p_vec)。",
+        "baseEach": 0.20,
+        "counterMainSectBoostWhenWHigherThan": 0.6,
+        "counterMainSectMultiplier": 1.3,
+        "normalize": true
+      },
+      "pet": {
+        "desc": "9 品种按玩家携带反频加权；多项分布 Multi(n,p_vec)。",
+        "method": "inversePlayerCarryFrequency"
+      },
+      "equipment": {
+        "desc": "凡/良/珍/极/仙 = 0.10/0.20/0.35/0.25/0.10；随 L 上移，仙品仅秘境档。",
+        "凡品": 0.10,
+        "良品": 0.20,
+        "珍品": 0.35,
+        "极品": 0.25,
+        "仙品": 0.10,
+        "shiftUpWithL": true,
+        "xianOnlyInSandboxTier": true
+      },
+      "skills": {
+        "desc": "技能镜像玩家谱系 +20% 扰动（每角色 4 个）。",
+        "mirrorPlayerSpectrum": true,
+        "perturbation": 0.20,
+        "skillsPerHero": 4
+      },
+      "artifact": {
+        "desc": "法宝按评分分档、高 D 偏高分；多项分布 Multi(n,p_vec)。",
+        "byScoreTier": true,
+        "highDPrefersHighScore": true
+      },
+      "distributions": ["门派 Multi(n,p_vec)", "品种 Multi(n,p_vec)", "法宝 Multi(n,p_vec)"],
+      "errorExpr": "ε=(实际Σ−T')/T'"
+    },
+    "preBattleDisclosure": "敌方阵容与五行战前完整公开"
+  },
+  "difficultyLevels": {
+    "name": "AI 难度分级（1.2）",
+    "desc": "仅改变 AI 决策准确率，不改数值。",
+    "切磋": 0.70,
+    "进阶": 0.90,
+    "论道": 1.00,
+    "论道集火协同": true
+  },
+  "interactionAndProtocol": {
+    "name": "实时 PVP 交互与协议约束（7.4／7.5）",
+    "desc": "交互法宝触发时服务端挂起战斗时钟并推送合格目标与倒计时，超时 10 秒或断线视为放弃、不判负；客户端断线后 30 秒内可重连补发增量事件。",
+    "interactTimeoutSec": 10,
+    "interactClockSuspended": true,
+    "interactTimeoutOrDisconnect": "视为放弃、不判负",
+    "interactPerRoundLimitBasis": "服务端回合计数",
+    "reconnectWindowSec": 30,
+    "protoVersion": "1.0.0",
+    "protoVersionMismatch": "提示升级，不静默降级；旧客户端仅进入单人模式",
+    "seq": {
+      "clientStrictlyIncreasing": true,
+      "integerMin": 1,
+      "serverDedupeBySessionId": true,
+      "duplicateOrOutOfOrderCode": "SEQ_DUPLICATE"
+    },
+    "stateVersion": {
+      "integerMin": 0,
+      "monotonic": true,
+      "clientRenderOnlyDeltaAtLeastCurrent": true,
+      "staleHandling": "RECONNECT 补发 events where stateVersion > lastStateVersion，不重发全量"
+    },
+    "clientRequest": {
+      "required": ["msgId", "sessionId", "seq", "type", "payload", "clientTs"],
+      "msgId": "uuid",
+      "seq": "integer >= 1",
+      "type": ["JOIN_QUEUE", "CANCEL_QUEUE", "SUBMIT_ACTION", "INTERACT_CHOICE", "RECONNECT", "HEARTBEAT"],
+      "clientTs": "Unix 毫秒",
+      "additionalProperties": false
+    },
+    "serverResponse": {
+      "required": ["msgId", "seq", "stateVersion", "events", "serverTs"],
+      "eventsItem": ["eventId", "type", "stateVersion", "payload"],
+      "eventTypes": ["BATTLE_START", "STATE_SYNC", "ACTION_RESULT", "ROLL_LOG", "RP_GAIN", "STATUS_CHANGE", "INTERACT_REQUEST", "BATTLE_END"],
+      "errorShape": ["code", "message"],
+      "errorCodes": ["SEQ_DUPLICATE", "SEQ_OUT_OF_ORDER", "STATE_STALE", "INTERACT_TIMEOUT", "VERSION_MISMATCH", "SESSION_EXPIRED"],
+      "additionalProperties": false
+    },
+    "interactRequestPayload": {
+      "legalTargets": "合格目标列表",
+      "deadlineTs": "10 秒截止时间，期间战斗时钟挂起",
+      "restoreRemainingCountdownOnReconnect": true,
+      "resetCountdownOnReconnect": false
+    },
+    "masterSeedServerOnly": true,
+    "reconnectStateMachine": {
+      "states": ["OFFLINE", "QUEUED", "MATCHED", "ACTIVE", "INTERACT_PENDING", "RECONNECTING", "RECONNECTED", "FORFEIT", "ENDED"],
+      "transitions": {
+        "OFFLINE->QUEUED": "JOIN_QUEUE",
+        "QUEUED->MATCHED": "配对",
+        "MATCHED->ACTIVE": "BATTLE_START",
+        "ACTIVE->RECONNECTING": "DISCONNECT (<=30s)",
+        "INTERACT_PENDING->RECONNECTING": "DISCONNECT (<=30s)",
+        "RECONNECTING->RECONNECTED": "RECONNECT",
+        "RECONNECTED->ACTIVE": "恢复 ACTIVE",
+        "RECONNECTED->INTERACT_PENDING": "恢复 INTERACT_PENDING",
+        "ACTIVE->FORFEIT": "断线 >30s 判负",
+        "INTERACT_PENDING->ACTIVE": "10s 放弃不判负",
+        "RECONNECTING->FORFEIT": "now - disconnectTs > 30000 -> SESSION_EXPIRED -> FORFEIT",
+        "BATTLE_END->ENDED": "战斗结束"
+      },
+      "reconnectCheck": "校验 protoVersion（否则 VERSION_MISMATCH）、now - disconnectTs > 30000 -> SESSION_EXPIRED -> FORFEIT，补发 events where stateVersion > lastStateVersion"
+    },
+    "deployment": {
+      "gateway": "无状态匹配网关",
+      "battleServer": "有状态战斗服，按 battleId 分片横向扩容，状态内存驻留并落盘 lastBattle",
+      "buildSource": "PVP 构筑由服务端模板校验，本地存档不参与结算"
+    }
+  }
+}

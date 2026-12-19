@@ -1,0 +1,192 @@
+[
+  {
+    "id": "evt_01",
+    "name": "古祠机缘",
+    "category": "事件房",
+    "effect": "2 选 1：选项 A 全体气血回复 30%，获得 1 条随机 MP 类祝福；选项 B 全体攻击 +10%（仅本局），不获得祝福",
+    "choiceMode": "2选1",
+    "hasBattle": false,
+    "roomType": "事件",
+    "battleOnly": true,
+    "conflicts": [
+      "选项互斥，只能选其一",
+      "选项 A 附带祝福从 MP 类祝福池 bless_01～bless_03 中随机 1 条，遵循「同局已选不再出现、达到叠加上限剔除」规则",
+      "选项 B 攻击 +10% 仅本局生效，退出清空"
+    ],
+    "params": {
+      "optionA": {
+        "healHpRatio": 0.30,
+        "blessingCategory": "MP",
+        "blessingPool": ["bless_01", "bless_02", "bless_03"],
+        "blessingCount": 1
+      },
+      "optionB": {
+        "attackBonus": 0.10,
+        "battleOnly": true,
+        "grantBlessing": false
+      }
+    },
+    "options": [
+      {
+        "key": "A",
+        "text": "全体气血回复 30%，获得 1 条随机 MP 类祝福",
+        "healHpRatio": 0.30,
+        "blessingCategory": "MP",
+        "blessingPool": ["bless_01", "bless_02", "bless_03"],
+        "blessingCount": 1
+      },
+      {
+        "key": "B",
+        "text": "全体攻击 +10%（仅本局），不获得祝福",
+        "attackBonus": 0.10,
+        "battleOnly": true,
+        "grantBlessing": false
+      }
+    ],
+    "desc": "事件房「古祠机缘」：2 选 1。A 全体回复 30% 最大气血并获得 1 条随机 MP 类祝福；B 全体攻击 +10%（仅本局），不获得祝福。",
+    "hooks": [
+      {
+        "hook": "ON_BATTLE_INIT",
+        "when": { "expr": "flag('eventChoice') == 'A'" },
+        "oncePer": "battle",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "HEAL", "target": "ALL_UNITS", "ratio": 0.30, "desc": "全体气血回复 30%" },
+          { "op": "EMIT_EVENT", "event": "GRANT_RANDOM_BLESSING", "category": "MP", "pool": ["bless_01", "bless_02", "bless_03"], "count": 1, "desc": "获得 1 条随机 MP 类祝福" }
+        ]
+      },
+      {
+        "hook": "ON_BATTLE_INIT",
+        "when": { "expr": "flag('eventChoice') == 'B'" },
+        "oncePer": "battle",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "atkPhys", "mode": "mul", "value": 1.10, "battleOnly": true, "desc": "全体物攻 +10%（仅本局）" },
+          { "op": "MOD_STAT", "stat": "atkMag", "mode": "mul", "value": 1.10, "battleOnly": true, "desc": "全体法攻 +10%（仅本局）" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt_02",
+    "name": "残卷石壁",
+    "category": "事件房",
+    "effect": "2 选 1：选项 A 获得 1 条随机暴击类祝福；选项 B 解锁一件秘境专属套装 2 件部件",
+    "choiceMode": "2选1",
+    "hasBattle": false,
+    "roomType": "事件",
+    "battleOnly": true,
+    "conflicts": [
+      "选项互斥，只能选其一",
+      "选项 A 附带祝福从暴击类祝福池 bless_04～bless_06 中随机 1 条，遵循「同局已选不再出现、达到叠加上限剔除」规则",
+      "选项 B 解锁的秘境专属套装 2 件部件按 B.3／B.5 口径归属，不可声望直购"
+    ],
+    "params": {
+      "optionA": {
+        "blessingCategory": "暴击",
+        "blessingPool": ["bless_04", "bless_05", "bless_06"],
+        "blessingCount": 1
+      },
+      "optionB": {
+        "unlockSecretSetPiece": true,
+        "pieces": 2
+      }
+    },
+    "options": [
+      {
+        "key": "A",
+        "text": "获得 1 条随机暴击类祝福",
+        "blessingCategory": "暴击",
+        "blessingPool": ["bless_04", "bless_05", "bless_06"],
+        "blessingCount": 1
+      },
+      {
+        "key": "B",
+        "text": "解锁一件秘境专属套装 2 件部件",
+        "unlockSecretSetPiece": true,
+        "pieces": 2
+      }
+    ],
+    "desc": "事件房「残卷石壁」：2 选 1。A 获得 1 条随机暴击类祝福；B 解锁一件秘境专属套装 2 件部件。",
+    "hooks": [
+      {
+        "hook": "ON_BATTLE_INIT",
+        "when": { "expr": "flag('eventChoice') == 'A'" },
+        "oncePer": "battle",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "EMIT_EVENT", "event": "GRANT_RANDOM_BLESSING", "category": "暴击", "pool": ["bless_04", "bless_05", "bless_06"], "count": 1, "desc": "获得 1 条随机暴击类祝福" }
+        ]
+      },
+      {
+        "hook": "ON_BATTLE_INIT",
+        "when": { "expr": "flag('eventChoice') == 'B'" },
+        "oncePer": "battle",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "EMIT_EVENT", "event": "UNLOCK_SECRET_SET_PIECE", "pieces": 2, "desc": "解锁一件秘境专属套装 2 件部件" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evt_03",
+    "name": "灵泉沐浴",
+    "category": "事件房",
+    "effect": "2 选 1：选项 A 清除全体本局负面强化，回复 20 MP；选项 B 全体速度 +8%（仅本局）",
+    "choiceMode": "2选1",
+    "hasBattle": false,
+    "roomType": "事件",
+    "battleOnly": true,
+    "conflicts": [
+      "选项互斥，只能选其一",
+      "选项 A 仅清除本局负面强化，不清除倒地／灵契断绝；选项 B 速度 +8% 仅本局生效，退出清空"
+    ],
+    "params": {
+      "optionA": {
+        "cleanseDebuffEnhancements": true,
+        "restoreMp": 20
+      },
+      "optionB": {
+        "speedBonus": 0.08,
+        "battleOnly": true
+      }
+    },
+    "options": [
+      {
+        "key": "A",
+        "text": "清除全体本局负面强化，回复 20 MP",
+        "cleanseDebuffEnhancements": true,
+        "restoreMp": 20
+      },
+      {
+        "key": "B",
+        "text": "全体速度 +8%（仅本局）",
+        "speedBonus": 0.08,
+        "battleOnly": true
+      }
+    ],
+    "desc": "事件房「灵泉沐浴」：2 选 1。A 清除全体本局负面强化并回复 20 MP；B 全体速度 +8%（仅本局）。",
+    "hooks": [
+      {
+        "hook": "ON_BATTLE_INIT",
+        "when": { "expr": "flag('eventChoice') == 'A'" },
+        "oncePer": "battle",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "CLEANSE", "target": "ALL_UNITS", "scope": "RUN_DEBUFF_ENHANCEMENTS", "desc": "清除全体本局负面强化" },
+          { "op": "GAIN_MP", "target": "ALL_HEROES", "value": 20, "desc": "回复 20 MP" }
+        ]
+      },
+      {
+        "hook": "ON_BATTLE_INIT",
+        "when": { "expr": "flag('eventChoice') == 'B'" },
+        "oncePer": "battle",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "speed", "mode": "mul", "value": 1.08, "battleOnly": true, "desc": "全体速度 +8%（仅本局）" }
+        ]
+      }
+    ]
+  }
+]

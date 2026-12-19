@@ -1,0 +1,488 @@
+[
+  {
+    "id": "react_01",
+    "name": "腐蚀渗甲",
+    "elements": ["metal", "wood"],
+    "b4Order": 1,
+    "order": 2,
+    "needStatuses": [
+      { "statusId": "armorBreak", "element": "metal", "layersNeeded": 2, "layerRule": "L(armorBreak)=实际层数", "expr": "stacks('armorBreak') >= 2" },
+      { "statusId": "vinePoison", "element": "wood", "layersNeeded": 2, "layerRule": "L(vinePoison)=实际层数", "expr": "stacks('vinePoison') >= 2" }
+    ],
+    "consumes": {
+      "armorBreak": { "mode": "STACKS", "stacks": 1 },
+      "vinePoison": { "mode": "STACKS", "stacks": 1 }
+    },
+    "multiplier": 0,
+    "multiplierNote": "无伤害倍率；核心效果为藤毒无视防御并向相邻 2 个敌方单位扩散",
+    "special": {
+      "vinePoisonIgnoreDefense": true,
+      "spreadAdjacentEnemies": 2,
+      "spreadStatusId": "vinePoison",
+      "spreadStacks": 1,
+      "adjacentDefinition": "按编组序号 ±1 的存活敌方单位，序号 ±1 无存活者不再向外寻找"
+    },
+    "cost": { "hero": { "mp": 15 }, "pet": { "spirit": 1 } },
+    "desc": "金+木（裂甲+藤毒）：藤毒伤害变为无视防御，受该反应影响的单位每次触发藤毒伤害时为相邻 2 个敌方单位施加 1 层藤毒；触发后消耗 1 层裂甲、1 层藤毒。判定在附着后、冰封转化掷骰前，每目标每回合最多 1 次反应，多反应按 R4 金→水→木→火→土。",
+    "hooks": [
+      {
+        "hook": "ON_ELEMENT_REACTION",
+        "when": { "expr": "stacks('armorBreak') >= 2 && stacks('vinePoison') >= 2" },
+        "oncePer": "targetTurn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "REMOVE_STATUS", "statusId": "armorBreak", "stacks": 1, "desc": "消耗 1 层裂甲" },
+          { "op": "REMOVE_STATUS", "statusId": "vinePoison", "stacks": 1, "desc": "消耗 1 层藤毒" },
+          { "op": "SET_FLAG", "flag": "vinePoisonIgnoreDefense", "value": true, "desc": "藤毒伤害变为无视防御" },
+          { "op": "STACK_STATUS", "statusId": "vinePoison", "stacks": 1, "turns": 3, "target": "ADJACENT_ENEMIES", "targetCount": 2, "desc": "每次触发藤毒伤害时为相邻 2 个敌方单位施加 1 层藤毒" }
+        ]
+      },
+      {
+        "hook": "ON_TURN_END",
+        "when": { "expr": "flag('vinePoisonIgnoreDefense') >= 1 && stacks('vinePoison') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "DAMAGE", "statusId": "vinePoison", "damageType": "magic", "pctMaxHp": 0.08, "perStack": true, "ignoreDefense": true, "ignoreElement": true, "ignoreFloat": true, "noCrit": true, "noReflect": true, "noHitRp": true, "desc": "藤毒伤害无视防御（受腐蚀渗甲影响）" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "react_02",
+    "name": "冰裂碎甲",
+    "elements": ["metal", "water"],
+    "b4Order": 2,
+    "order": 1,
+    "needStatuses": [
+      { "statusId": "armorBreak", "element": "metal", "layersNeeded": 2, "layerRule": "L(armorBreak)=实际层数", "expr": "stacks('armorBreak') >= 2" },
+      { "statusId": "frost", "element": "water", "layersNeeded": 2, "layerRule": "L(frost)=实际层数", "expr": "stacks('frost') >= 2" }
+    ],
+    "consumes": {
+      "armorBreak": { "mode": "ALL" },
+      "frost": { "mode": "ALL" }
+    },
+    "multiplier": 0,
+    "multiplierNote": "无伤害倍率；直接触发冰封并于冰封结束后附加 2 层裂甲",
+    "special": {
+      "directFreeze": true,
+      "skipFreezeConvertRoll": true,
+      "afterFreezeEndArmorBreakStacks": 2,
+      "afterFreezeEndArmorBreakTurns": 2
+    },
+    "cost": { "hero": { "mp": 15 }, "pet": { "spirit": 1 } },
+    "desc": "金+水（裂甲+寒霜）：立即结算所有寒霜层数，直接触发冰封（不走 65% 转化掷骰）；冰封结束后目标附加 2 层裂甲；触发后消耗全部寒霜和裂甲。",
+    "hooks": [
+      {
+        "hook": "ON_ELEMENT_REACTION",
+        "when": { "expr": "stacks('armorBreak') >= 2 && stacks('frost') >= 2" },
+        "oncePer": "targetTurn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "REMOVE_STATUS", "statusId": "frost", "mode": "ALL", "desc": "结算并消耗全部寒霜" },
+          { "op": "REMOVE_STATUS", "statusId": "armorBreak", "mode": "ALL", "desc": "消耗全部裂甲" },
+          { "op": "ADD_STATUS", "statusId": "freeze", "stacks": 1, "turns": 1, "chance": 1.0, "desc": "直接触发冰封 1 回合" },
+          { "op": "SET_FLAG", "flag": "iceCrackFreeze", "value": true, "desc": "标记冰裂碎甲所致冰封，结束时附加 2 层裂甲" }
+        ]
+      },
+      {
+        "hook": "ON_TURN_END",
+        "when": { "expr": "has('freeze') >= 1 && flag('iceCrackFreeze') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "STACK_STATUS", "statusId": "armorBreak", "stacks": 2, "turns": 2, "desc": "冰封结束后目标附加 2 层裂甲" },
+          { "op": "SET_FLAG", "flag": "iceCrackFreeze", "value": false, "desc": "清除冰裂碎甲冰封标记" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "react_03",
+    "name": "熔甲爆燃",
+    "elements": ["metal", "fire"],
+    "b4Order": 3,
+    "order": 3,
+    "needStatuses": [
+      { "statusId": "armorBreak", "element": "metal", "layersNeeded": 2, "layerRule": "L(armorBreak)=实际层数", "expr": "stacks('armorBreak') >= 2" },
+      { "statusId": "burn", "element": "fire", "layersNeeded": 1, "layerRule": "L(burn)=存在性 1（不可叠层状态、存在即为 1 层）", "expr": "has('burn') >= 1" }
+    ],
+    "consumes": {
+      "burn": { "mode": "ALL" },
+      "armorBreak": { "mode": "NONE", "keep": true }
+    },
+    "multiplier": 0,
+    "multiplierNote": "无额外倍率；立即结算灼烧全部剩余伤害，裂甲层数翻倍可超上限",
+    "special": {
+      "settleAllRemainingBurn": true,
+      "burnDotPctMaxHp": 0.08,
+      "doubleArmorBreakStacks": true,
+      "allowExceedArmorBreakMax": true,
+      "refreshArmorBreakDuration": true,
+      "armorBreakTurns": 2
+    },
+    "cost": { "hero": { "mp": 15 }, "pet": { "spirit": 1 } },
+    "desc": "金+火（裂甲+灼烧）：立即结算灼烧全部剩余伤害；裂甲层数翻倍可超上限、持续时间刷新；触发后消耗全部灼烧，保留裂甲。",
+    "hooks": [
+      {
+        "hook": "ON_ELEMENT_REACTION",
+        "when": { "expr": "stacks('armorBreak') >= 2 && has('burn') >= 1" },
+        "oncePer": "targetTurn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "DAMAGE", "statusId": "burn", "mode": "SETTLE_ALL_REMAINING_DOT", "damageType": "physical", "pctMaxHp": 0.08, "ignoreElement": true, "ignoreFloat": true, "noCrit": true, "noReflect": true, "noHitRp": true, "desc": "立即结算灼烧全部剩余伤害" },
+          { "op": "REMOVE_STATUS", "statusId": "burn", "mode": "ALL", "desc": "消耗全部灼烧" },
+          { "op": "STACK_STATUS", "statusId": "armorBreak", "stacksExpr": "stacks('armorBreak')", "allowExceedMax": true, "refreshDuration": true, "turns": 2, "desc": "裂甲层数翻倍可超上限、持续时间刷新 2 回合" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "react_04",
+    "name": "崩岩破防",
+    "elements": ["metal", "earth"],
+    "b4Order": 4,
+    "order": 4,
+    "needStatuses": [
+      { "statusId": "armorBreak", "element": "metal", "layersNeeded": 2, "layerRule": "L(armorBreak)=实际层数", "expr": "stacks('armorBreak') >= 2" },
+      { "statusId": "rockPress", "element": "earth", "layersNeeded": 1, "layerRule": "L(rockPress)=存在性 1（不可叠层状态、存在即为 1 层）", "expr": "has('rockPress') >= 1" }
+    ],
+    "consumes": {
+      "armorBreak": { "mode": "ALL" },
+      "rockPress": { "mode": "ALL" }
+    },
+    "multiplier": 0.15,
+    "multiplierNote": "0.15 表示立即造成目标最大气血 15% 的真实伤害；另有接下来 2 回合受到的所有伤害 +25%",
+    "special": {
+      "trueDamagePctMaxHp": 0.15,
+      "damageTakenBonus": 0.25,
+      "damageTakenBonusTurns": 2
+    },
+    "cost": { "hero": { "mp": 15 }, "pet": { "spirit": 1 } },
+    "desc": "金+土（裂甲+岩压）：立即造成目标最大气血 15% 的真实伤害；接下来 2 回合目标受到的所有伤害 +25%；触发后消耗全部裂甲与岩压。",
+    "hooks": [
+      {
+        "hook": "ON_ELEMENT_REACTION",
+        "when": { "expr": "stacks('armorBreak') >= 2 && has('rockPress') >= 1" },
+        "oncePer": "targetTurn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "TRUE_DAMAGE", "pctMaxHp": 0.15, "desc": "立即造成目标最大气血 15% 的真实伤害" },
+          { "op": "REMOVE_STATUS", "statusId": "armorBreak", "mode": "ALL", "desc": "消耗全部裂甲" },
+          { "op": "REMOVE_STATUS", "statusId": "rockPress", "mode": "ALL", "desc": "消耗全部岩压" },
+          { "op": "SET_FLAG", "flag": "damageTakenUp", "value": 1.25, "turns": 2, "desc": "接下来 2 回合目标受到的所有伤害 +25%" }
+        ]
+      },
+      {
+        "hook": "PRE_DAMAGE",
+        "when": { "expr": "flag('damageTakenUp') >= 1.25" },
+        "oncePer": "turn",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "incomingDamageMultiplier", "value": 1.25, "desc": "崩岩破防：受到的所有伤害 +25%" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "react_05",
+    "name": "腐冰蚀元",
+    "elements": ["wood", "water"],
+    "b4Order": 5,
+    "order": 5,
+    "needStatuses": [
+      { "statusId": "vinePoison", "element": "wood", "layersNeeded": 2, "layerRule": "L(vinePoison)=实际层数", "expr": "stacks('vinePoison') >= 2" },
+      { "statusId": "frost", "element": "water", "layersNeeded": 2, "layerRule": "L(frost)=实际层数", "expr": "stacks('frost') >= 2" }
+    ],
+    "consumes": {
+      "vinePoison": { "mode": "NONE", "keep": true, "extendTurns": 1 },
+      "frost": { "mode": "NONE", "keep": true, "extendTurns": 1 }
+    },
+    "multiplier": 0,
+    "multiplierNote": "无伤害倍率；每回合行动前额外损失 15 点 MP，冰封下藤毒仍受完整伤害",
+    "special": {
+      "mpLossBeforeAction": 15,
+      "fullVinePoisonUnderFreeze": true,
+      "extendBothStatusesTurns": 1
+    },
+    "cost": { "hero": { "mp": 15 }, "pet": { "spirit": 1 } },
+    "desc": "木+水（藤毒+寒霜）：目标每回合行动前额外损失 15 点 MP；冰封状态下仍持续受到藤毒的完整伤害；两种状态均保留，持续时间各延长 1 回合。",
+    "hooks": [
+      {
+        "hook": "ON_ELEMENT_REACTION",
+        "when": { "expr": "stacks('vinePoison') >= 2 && stacks('frost') >= 2" },
+        "oncePer": "targetTurn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "REFRESH_STATUS", "statusId": "vinePoison", "extendTurns": 1, "desc": "藤毒持续时间延长 1 回合" },
+          { "op": "REFRESH_STATUS", "statusId": "frost", "extendTurns": 1, "desc": "寒霜持续时间延长 1 回合" },
+          { "op": "SET_FLAG", "flag": "corrodeFrostMpLoss", "value": 15, "desc": "每回合行动前额外损失 15 点 MP" }
+        ]
+      },
+      {
+        "hook": "ON_COMMAND",
+        "when": { "expr": "flag('corrodeFrostMpLoss') >= 15" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "GAIN_MP", "amount": -15, "desc": "每回合行动前额外损失 15 点 MP" }
+        ]
+      },
+      {
+        "hook": "ON_TURN_END",
+        "when": { "expr": "has('freeze') >= 1 && stacks('vinePoison') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "DAMAGE", "statusId": "vinePoison", "damageType": "magic", "pctMaxHp": 0.08, "perStack": true, "ignoreFreezeReduction": true, "ignoreElement": true, "ignoreFloat": true, "noCrit": true, "noReflect": true, "noHitRp": true, "desc": "冰封状态下仍持续受到藤毒的完整伤害" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "react_06",
+    "name": "燃毒爆发",
+    "elements": ["wood", "fire"],
+    "b4Order": 6,
+    "order": 8,
+    "needStatuses": [
+      { "statusId": "vinePoison", "element": "wood", "layersNeeded": 2, "layerRule": "L(vinePoison)=实际层数", "expr": "stacks('vinePoison') >= 2" },
+      { "statusId": "burn", "element": "fire", "layersNeeded": 1, "layerRule": "L(burn)=存在性 1（不可叠层状态、存在即为 1 层）", "expr": "has('burn') >= 1" }
+    ],
+    "consumes": {
+      "vinePoison": { "mode": "ALL" },
+      "burn": { "mode": "REFRESH", "turns": 3, "keep": true }
+    },
+    "multiplier": 1.5,
+    "multiplierNote": "1.5 表示藤毒消失、替换为灼烧后灼烧伤害 +50%",
+    "special": {
+      "burstFormula": "所有藤毒层数总伤害（每层按剩余回合的一半总伤害计算；每层每回合 8% 最大气血法伤）",
+      "replaceWithBurn": true,
+      "burnDamageBonus": 0.5,
+      "cooldownNote": "R10：道韵「焚毒种」自动触发冷却 2 回合约束来源，与本反应每目标每回合最多 1 次并存"
+    },
+    "cost": { "hero": { "mp": 15 }, "pet": { "spirit": 1 } },
+    "desc": "木+火（藤毒+灼烧）：立即爆发所有藤毒层数总伤害（每层按剩余回合的一半总伤害计算）；藤毒消失，替换为灼烧且灼烧伤害 +50%；触发后消耗全部藤毒，刷新灼烧。",
+    "hooks": [
+      {
+        "hook": "ON_ELEMENT_REACTION",
+        "when": { "expr": "stacks('vinePoison') >= 2 && has('burn') >= 1" },
+        "oncePer": "targetTurn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "DAMAGE", "statusId": "vinePoison", "mode": "BURST_HALF_REMAINING_DOT", "damageType": "magic", "pctMaxHpPerStack": 0.08, "formula": "Σ(层数 × 剩余回合 × 0.08 × 最大气血 / 2)", "ignoreElement": true, "ignoreFloat": true, "noCrit": true, "noReflect": true, "noHitRp": true, "desc": "立即爆发所有藤毒层数总伤害（每层按剩余回合的一半总伤害计算）" },
+          { "op": "REMOVE_STATUS", "statusId": "vinePoison", "mode": "ALL", "desc": "消耗全部藤毒" },
+          { "op": "REFRESH_STATUS", "statusId": "burn", "turns": 3, "desc": "刷新灼烧至 3 回合" },
+          { "op": "SET_FLAG", "flag": "burnDamageUp", "value": 1.5, "desc": "灼烧伤害 +50%（乘以 1.5）" }
+        ]
+      },
+      {
+        "hook": "ON_TURN_END",
+        "when": { "expr": "has('burn') >= 1 && flag('burnDamageUp') >= 1.5" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "DAMAGE", "statusId": "burn", "damageType": "physical", "pctMaxHp": 0.08, "multiplier": 1.5, "ignoreElement": true, "ignoreFloat": true, "noCrit": true, "noReflect": true, "noHitRp": true, "desc": "灼烧伤害 +50%（受物防影响）" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "react_07",
+    "name": "缠岩封愈",
+    "elements": ["wood", "earth"],
+    "b4Order": 7,
+    "order": 9,
+    "needStatuses": [
+      { "statusId": "vinePoison", "element": "wood", "layersNeeded": 2, "layerRule": "L(vinePoison)=实际层数", "expr": "stacks('vinePoison') >= 2" },
+      { "statusId": "rockPress", "element": "earth", "layersNeeded": 1, "layerRule": "L(rockPress)=存在性 1（不可叠层状态、存在即为 1 层）", "expr": "has('rockPress') >= 1" }
+    ],
+    "consumes": {
+      "rockPress": { "mode": "STACKS", "stacks": 1 },
+      "vinePoison": { "mode": "STACKS", "stacks": 1, "extendTurns": 2 }
+    },
+    "multiplier": 0,
+    "multiplierNote": "无伤害倍率；接下来 1 回合治疗效果 −100%（治疗倍率归 0）",
+    "special": {
+      "extendVinePoisonTurns": 2,
+      "noHealTurns": 1,
+      "healMultiplier": 0
+    },
+    "cost": { "hero": { "mp": 15 }, "pet": { "spirit": 1 } },
+    "desc": "木+土（藤毒+岩压）：藤毒持续时间延长 2 回合；目标接下来 1 回合治疗效果 −100%（无法被治疗）；触发后消耗 1 层岩压和 1 层藤毒。",
+    "hooks": [
+      {
+        "hook": "ON_ELEMENT_REACTION",
+        "when": { "expr": "stacks('vinePoison') >= 2 && has('rockPress') >= 1" },
+        "oncePer": "targetTurn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "REMOVE_STATUS", "statusId": "rockPress", "stacks": 1, "desc": "消耗 1 层岩压" },
+          { "op": "REMOVE_STATUS", "statusId": "vinePoison", "stacks": 1, "desc": "消耗 1 层藤毒" },
+          { "op": "REFRESH_STATUS", "statusId": "vinePoison", "extendTurns": 2, "desc": "藤毒持续时间延长 2 回合" },
+          { "op": "SET_FLAG", "flag": "noHeal", "value": true, "turns": 1, "desc": "接下来 1 回合治疗效果 −100%（无法被治疗）" }
+        ]
+      },
+      {
+        "hook": "CALC_DAMAGE",
+        "when": { "expr": "flag('noHeal') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "DEFENSE_IMMUNE",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "healReceivedMultiplier", "value": 0, "desc": "缠岩封愈：治疗效果 −100%" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "react_08",
+    "name": "蒸汽冲击",
+    "elements": ["water", "fire"],
+    "b4Order": 8,
+    "order": 6,
+    "needStatuses": [
+      { "statusId": "frost", "element": "water", "layersNeeded": 2, "layerRule": "L(frost)=实际层数", "expr": "stacks('frost') >= 2" },
+      { "statusId": "burn", "element": "fire", "layersNeeded": 1, "layerRule": "L(burn)=存在性 1（不可叠层状态、存在即为 1 层）", "expr": "has('burn') >= 1" }
+    ],
+    "consumes": {
+      "frost": { "mode": "ALL" },
+      "burn": { "mode": "ALL" }
+    },
+    "multiplier": 0.2,
+    "multiplierNote": "0.2 表示立即受到 20% 最大生命值真实伤害",
+    "special": {
+      "trueDamagePctMaxHp": 0.2,
+      "attachStatusId": "confusion",
+      "attachTurns": 1,
+      "confusionRule": "进入行动队列、系统代其使用单体普攻攻击随机一名己方存活单位；不消耗 MP、不触发被动与 RP，结算后视为已行动",
+      "cooldownNote": "R10：道韵「寒焰爆」自动触发冷却 3 回合约束来源，与本反应每目标每回合最多 1 次并存"
+    },
+    "cost": { "hero": { "mp": 15 }, "pet": { "spirit": 1 } },
+    "desc": "水+火（寒霜+灼烧）：目标受到 20% 最大生命值真实伤害并附加混乱 1 回合（进入行动队列、系统代其使用单体普攻攻击随机一名己方存活单位；不消耗 MP、不触发被动与 RP，结算后视为已行动）；寒霜与灼烧同时消失。",
+    "hooks": [
+      {
+        "hook": "ON_ELEMENT_REACTION",
+        "when": { "expr": "stacks('frost') >= 2 && has('burn') >= 1" },
+        "oncePer": "targetTurn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "TRUE_DAMAGE", "pctMaxHp": 0.2, "desc": "目标受到 20% 最大生命值真实伤害" },
+          { "op": "ADD_STATUS", "statusId": "confusion", "stacks": 1, "turns": 1, "desc": "附加混乱 1 回合，系统代打随机己方单体普攻" },
+          { "op": "REMOVE_STATUS", "statusId": "frost", "mode": "ALL", "desc": "寒霜消失" },
+          { "op": "REMOVE_STATUS", "statusId": "burn", "mode": "ALL", "desc": "灼烧消失" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "react_09",
+    "name": "冻土封身",
+    "elements": ["water", "earth"],
+    "b4Order": 9,
+    "order": 7,
+    "needStatuses": [
+      { "statusId": "frost", "element": "water", "layersNeeded": 2, "layerRule": "L(frost)=实际层数", "expr": "stacks('frost') >= 2" },
+      { "statusId": "rockPress", "element": "earth", "layersNeeded": 1, "layerRule": "L(rockPress)=存在性 1（不可叠层状态、存在即为 1 层）", "expr": "has('rockPress') >= 1" }
+    ],
+    "consumes": {
+      "frost": { "mode": "ALL" },
+      "rockPress": { "mode": "KEEP_ONE", "keepStacks": 1 }
+    },
+    "multiplier": 0,
+    "multiplierNote": "无伤害倍率；速度 −50%、暴击率归 0，持续 2 回合",
+    "special": {
+      "speedMultiplier": 0.5,
+      "critRate": 0,
+      "duration": 2,
+      "keepRockPressStacks": 1
+    },
+    "cost": { "hero": { "mp": 15 }, "pet": { "spirit": 1 } },
+    "desc": "水+土（寒霜+岩压）：目标速度 −50%，且所有攻击必定不暴击（暴击率归 0），持续 2 回合；触发后消耗全部寒霜，保留 1 层岩压。",
+    "hooks": [
+      {
+        "hook": "ON_ELEMENT_REACTION",
+        "when": { "expr": "stacks('frost') >= 2 && has('rockPress') >= 1" },
+        "oncePer": "targetTurn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "REMOVE_STATUS", "statusId": "frost", "mode": "ALL", "desc": "消耗全部寒霜" },
+          { "op": "REMOVE_STATUS", "statusId": "rockPress", "mode": "KEEP_ONE", "keepStacks": 1, "desc": "保留 1 层岩压" },
+          { "op": "SET_FLAG", "flag": "frozenEarth", "value": true, "turns": 2, "desc": "速度 −50%、暴击率归 0，持续 2 回合" }
+        ]
+      },
+      {
+        "hook": "BUILD_ACTION_QUEUE",
+        "when": { "expr": "flag('frozenEarth') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "speed", "value": 0.5, "desc": "冻土封身：速度 −50%" }
+        ]
+      },
+      {
+        "hook": "CALC_DAMAGE",
+        "when": { "expr": "flag('frozenEarth') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "critRate", "value": 0, "desc": "冻土封身：所有攻击必定不暴击（暴击率归 0）" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "react_10",
+    "name": "熔岩锢盾",
+    "elements": ["fire", "earth"],
+    "b4Order": 10,
+    "order": 10,
+    "needStatuses": [
+      { "statusId": "burn", "element": "fire", "layersNeeded": 1, "layerRule": "L(burn)=存在性 1（不可叠层状态、存在即为 1 层）", "expr": "has('burn') >= 1" },
+      { "statusId": "rockPress", "element": "earth", "layersNeeded": 1, "layerRule": "L(rockPress)=存在性 1（不可叠层状态、存在即为 1 层）", "expr": "has('rockPress') >= 1" }
+    ],
+    "consumes": {
+      "burn": { "mode": "ALL" },
+      "rockPress": { "mode": "ALL" }
+    },
+    "multiplier": 0.1,
+    "multiplierNote": "0.1 表示每回合额外损失 10% 最大气血",
+    "special": {
+      "extraHpLossPctMaxHpPerTurn": 0.1,
+      "blockAllShields": true,
+      "duration": 2
+    },
+    "cost": { "hero": { "mp": 15 }, "pet": { "spirit": 1 } },
+    "desc": "火+土（灼烧+岩压，仅需两状态存在）：目标每回合额外损失 10% 最大气血；且无法获得任何护盾效果，持续 2 回合；触发后消耗全部灼烧与岩压。",
+    "hooks": [
+      {
+        "hook": "ON_ELEMENT_REACTION",
+        "when": { "expr": "has('burn') >= 1 && has('rockPress') >= 1" },
+        "oncePer": "targetTurn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "REMOVE_STATUS", "statusId": "burn", "mode": "ALL", "desc": "消耗全部灼烧" },
+          { "op": "REMOVE_STATUS", "statusId": "rockPress", "mode": "ALL", "desc": "消耗全部岩压" },
+          { "op": "SET_FLAG", "flag": "lavaShieldLock", "value": true, "turns": 2, "desc": "每回合额外损失 10% 最大气血且无法获得任何护盾，持续 2 回合" }
+        ]
+      },
+      {
+        "hook": "ON_TURN_END",
+        "when": { "expr": "flag('lavaShieldLock') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "DAMAGE", "pctMaxHp": 0.1, "desc": "每回合额外损失 10% 最大气血" }
+        ]
+      },
+      {
+        "hook": "APPLY_SHIELD",
+        "when": { "expr": "flag('lavaShieldLock') >= 1" },
+        "oncePer": "turn",
+        "priorityClass": "DEFENSE_IMMUNE",
+        "ops": [
+          { "op": "SET_FLAG", "flag": "blockShield", "value": true, "desc": "熔岩锢盾期间无法获得任何护盾效果" }
+        ]
+      }
+    ]
+  }
+]

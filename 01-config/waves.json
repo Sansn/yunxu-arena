@@ -1,0 +1,498 @@
+[
+  {
+    "id": "wave_p1",
+    "code": "P1",
+    "name": "灵气充盈",
+    "category": "正向",
+    "effect": "每 5 回合开始时全体回满气血并回满 RP（RP = 100）",
+    "rotation": "每周从正向／混乱／限定三类中各随机 1 条生效（本周三条），周日 24:00 轮换；匹配前公示，进入战斗后不可更换",
+    "settlement": "按娱乐模式处理：不计段位，声望按 PVE 口径结算（胜 +30／负 −10），不计竞技点；数值沿用 4.3 伤害基准、4.4 控制命中、4.6 RP、4.7 回合上限",
+    "conflictOrder": "P -> C -> L",
+    "conflicts": [
+      "同周三条同时生效时按 P → C → L 顺序结算",
+      "数值增益／减益乘算叠加，控制类以最后判定为准"
+    ],
+    "params": {
+      "intervalRounds": 5,
+      "healRatio": 1.0,
+      "rpSet": 100
+    },
+    "desc": "正向灵波 P1：每 5 回合开始时，双方全体回满气血并把 RP 重置为 100；不计段位、不计竞技点，声望按胜 +30／负 −10 结算。",
+    "hooks": [
+      {
+        "hook": "ON_ROUND_START",
+        "when": { "expr": "state.round % 5 == 0" },
+        "oncePer": "round",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "HEAL", "target": "ALL_UNITS", "ratio": 1.0, "desc": "全体回满气血" },
+          { "op": "GAIN_RP", "target": "ALL_UNITS", "setTo": 100, "desc": "全体 RP = 100" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wave_p2",
+    "code": "P2",
+    "name": "战意昂扬",
+    "category": "正向",
+    "effect": "全体伤害 +20%（乘算，在五行／浮动之后计入）",
+    "rotation": "每周从正向／混乱／限定三类中各随机 1 条生效（本周三条），周日 24:00 轮换；匹配前公示，进入战斗后不可更换",
+    "settlement": "按娱乐模式处理：不计段位，声望按 PVE 口径结算（胜 +30／负 −10），不计竞技点；数值沿用 4.3 伤害基准、4.4 控制命中、4.6 RP、4.7 回合上限",
+    "conflictOrder": "P -> C -> L",
+    "conflicts": [
+      "同周三条同时生效时按 P → C → L 顺序结算",
+      "数值增益／减益乘算叠加，控制类以最后判定为准"
+    ],
+    "params": {
+      "damageBonus": 0.20,
+      "applyAfter": ["fiveElements", "variance"]
+    },
+    "desc": "正向灵波 P2：全体造成的伤害 +20%，在五行修正与随机浮动之后乘算计入；与同周其他数值增益乘算叠加。",
+    "hooks": [
+      {
+        "hook": "PRE_DAMAGE",
+        "oncePer": "turn",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "damageMultiplier", "mode": "mul", "value": 1.20, "after": ["fiveElements", "variance"], "desc": "全体伤害 +20%，在五行／浮动之后计入" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wave_p3",
+    "code": "P3",
+    "name": "铜皮铁骨",
+    "category": "正向",
+    "effect": "全体受到的伤害 −15%（乘算，与守势取最高不叠乘）",
+    "rotation": "每周从正向／混乱／限定三类中各随机 1 条生效（本周三条），周日 24:00 轮换；匹配前公示，进入战斗后不可更换",
+    "settlement": "按娱乐模式处理：不计段位，声望按 PVE 口径结算（胜 +30／负 −10），不计竞技点；数值沿用 4.3 伤害基准、4.4 控制命中、4.6 RP、4.7 回合上限",
+    "conflictOrder": "P -> C -> L",
+    "conflicts": [
+      "R9 特例优先于 7.2 通则：与守势唯一槽取最高不叠乘",
+      "同周三条同时生效时按 P → C → L 顺序结算"
+    ],
+    "ruling": "R9",
+    "params": {
+      "damageTakenReduction": 0.15,
+      "stacking": "maxWithGuardSlot"
+    },
+    "desc": "正向灵波 P3：全体受到的伤害 −15%（乘算）；与调息 25%／狮子吼 30%／防御 30% 的守势唯一槽取最高值、不叠乘（R9）。",
+    "hooks": [
+      {
+        "hook": "PRE_DAMAGE",
+        "oncePer": "turn",
+        "priorityClass": "DEFENSE_IMMUNE",
+        "ops": [
+          { "op": "SET_GUARD", "value": 0.15, "mode": "max", "duration": 0, "desc": "受到伤害 −15%，与守势唯一槽取最高不叠乘（R9）" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wave_c1",
+    "code": "C1",
+    "name": "错乱指引",
+    "category": "混乱",
+    "effect": "每次攻击有 30% 概率打错目标（在敌我全体合法目标中随机）",
+    "rotation": "每周从正向／混乱／限定三类中各随机 1 条生效（本周三条），周日 24:00 轮换；匹配前公示，进入战斗后不可更换",
+    "settlement": "按娱乐模式处理：不计段位，声望按 PVE 口径结算（胜 +30／负 −10），不计竞技点；数值沿用 4.3 伤害基准、4.4 控制命中、4.6 RP、4.7 回合上限",
+    "conflictOrder": "P -> C -> L",
+    "conflicts": [
+      "同周三条同时生效时按 P → C → L 顺序结算",
+      "控制类以最后判定为准；打错目标走 RNG_EFFECT 流并记掷骰日志"
+    ],
+    "params": {
+      "chance": 0.30,
+      "targetPool": "ALL_LEGAL_TARGETS_BOTH_SIDES",
+      "rngStream": "RNG_EFFECT"
+    },
+    "desc": "混乱灵波 C1：每次攻击有 30% 概率改为攻击敌我全体合法目标中随机一个；掷骰记录骰点与阈值。",
+    "hooks": [
+      {
+        "hook": "RESOLVE_TARGET",
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "SUBSTITUTE_ACTION", "chance": 0.30, "targetPool": "ALL_LEGAL_TARGETS_BOTH_SIDES", "rngStream": "RNG_EFFECT", "desc": "30% 概率打错目标（敌我全体合法目标中随机）" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wave_c2",
+    "code": "C2",
+    "name": "攻防倒置",
+    "category": "混乱",
+    "effect": "全体物攻与物防数值互换、法攻与法防数值互换后进入战斗",
+    "rotation": "每周从正向／混乱／限定三类中各随机 1 条生效（本周三条），周日 24:00 轮换；匹配前公示，进入战斗后不可更换",
+    "settlement": "按娱乐模式处理：不计段位，声望按 PVE 口径结算（胜 +30／负 −10），不计竞技点；数值沿用 4.3 伤害基准、4.4 控制命中、4.6 RP、4.7 回合上限",
+    "conflictOrder": "P -> C -> L",
+    "conflicts": [
+      "同周三条同时生效时按 P → C → L 顺序结算",
+      "属性快照于战前派生后互换并公示"
+    ],
+    "params": {
+      "physSwap": ["atkPhys", "defPhys"],
+      "magSwap": ["atkMag", "defMag"],
+      "timing": "ON_BATTLE_INIT"
+    },
+    "desc": "混乱灵波 C2：进入战斗前，全体物攻与物防互换、法攻与法防互换；战前属性快照公示互换结果。",
+    "hooks": [
+      {
+        "hook": "ON_BATTLE_INIT",
+        "oncePer": "battle",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "atkPhys", "swapWith": "defPhys", "desc": "物攻与物防数值互换" },
+          { "op": "MOD_STAT", "stat": "atkMag", "swapWith": "defMag", "desc": "法攻与法防数值互换" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wave_c3",
+    "code": "C3",
+    "name": "死者复生",
+    "category": "混乱",
+    "effect": "每回合结束时随机复活 1 个已阵亡／灵契断绝单位，恢复 50% 最大气血",
+    "rotation": "每周从正向／混乱／限定三类中各随机 1 条生效（本周三条），周日 24:00 轮换；匹配前公示，进入战斗后不可更换",
+    "settlement": "按娱乐模式处理：不计段位，声望按 PVE 口径结算（胜 +30／负 −10），不计竞技点；数值沿用 4.3 伤害基准、4.4 控制命中、4.6 RP、4.7 回合上限",
+    "conflictOrder": "P -> C -> L",
+    "conflicts": [
+      "同周三条同时生效时按 P → C → L 顺序结算",
+      "随机目标取 DEAD／SEVERED 状态单位，走 RNG_EFFECT 流"
+    ],
+    "params": {
+      "reviveCount": 1,
+      "hpRatio": 0.50,
+      "eligibleStates": ["DEAD", "SEVERED"],
+      "rngStream": "RNG_EFFECT"
+    },
+    "desc": "混乱灵波 C3：每回合结束时从已阵亡／灵契断绝单位中随机复活 1 个，恢复其 50% 最大气血。",
+    "hooks": [
+      {
+        "hook": "ON_TURN_END",
+        "oncePer": "round",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "REVIVE", "count": 1, "targetPool": ["DEAD", "SEVERED"], "hpRatio": 0.50, "random": true, "rngStream": "RNG_EFFECT", "desc": "随机复活 1 个已阵亡／灵契断绝单位，恢复 50% 最大气血" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wave_c4",
+    "code": "C4",
+    "name": "怒气失控",
+    "category": "混乱",
+    "effect": "行动获得 RP 改为随机 0–30；大招伤害在 100–200 RP 区间随机 ±25%",
+    "rotation": "每周从正向／混乱／限定三类中各随机 1 条生效（本周三条），周日 24:00 轮换；匹配前公示，进入战斗后不可更换",
+    "settlement": "按娱乐模式处理：不计段位，声望按 PVE 口径结算（胜 +30／负 −10），不计竞技点；数值沿用 4.3 伤害基准、4.4 控制命中、4.6 RP、4.7 回合上限",
+    "conflictOrder": "P -> C -> L",
+    "conflicts": [
+      "同周三条同时生效时按 P → C → L 顺序结算",
+      "RP 行动软上限 100／硬上限 200 与 4.6 口径一致；随机流 RNG_EFFECT"
+    ],
+    "params": {
+      "actionRpMin": 0,
+      "actionRpMax": 30,
+      "ultRpRange": [100, 200],
+      "ultDamageVariance": 0.25,
+      "rngStream": "RNG_EFFECT"
+    },
+    "desc": "混乱灵波 C4：完成行动不再固定 +15 RP，改为随机 0–30；大招在 100–200 RP 区间伤害随机 ±25%。",
+    "hooks": [
+      {
+        "hook": "ON_ACTION_DONE",
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "GAIN_RP", "replaces": 15, "randomMin": 0, "randomMax": 30, "rngStream": "RNG_EFFECT", "desc": "行动获得 RP 改为随机 0–30" }
+        ]
+      },
+      {
+        "hook": "PRE_DAMAGE",
+        "when": { "expr": "flag('isUltimate') == 1" },
+        "oncePer": "turn",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          { "op": "SET_FLAG", "flag": "ultDamageRandomVariance", "value": 0.25, "rpRange": [100, 200], "rngStream": "RNG_EFFECT", "desc": "大招伤害在 100–200 RP 区间随机 ±25%" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wave_c5",
+    "code": "C5",
+    "name": "五行颠倒",
+    "category": "混乱",
+    "effect": "五行克制关系反转（克制 ×0.8、被克 ×1.25），配队界面标注本周反转",
+    "rotation": "每周从正向／混乱／限定三类中各随机 1 条生效（本周三条），周日 24:00 轮换；匹配前公示，进入战斗后不可更换",
+    "settlement": "按娱乐模式处理：不计段位，声望按 PVE 口径结算（胜 +30／负 −10），不计竞技点；数值沿用 4.3 伤害基准、4.4 控制命中、4.6 RP、4.7 回合上限",
+    "conflictOrder": "P -> C -> L",
+    "conflicts": [
+      "R15：与 2.2 周常「五行克制反转」共用 flags.invertFiveElements，同步作用于生成端五行混编约束与战斗端克制系数",
+      "同周三条同时生效时按 P → C → L 顺序结算"
+    ],
+    "ruling": "R15",
+    "params": {
+      "counterCoef": 0.8,
+      "counteredCoef": 1.25,
+      "normalCoef": 1.0,
+      "flag": "invertFiveElements"
+    },
+    "desc": "混乱灵波 C5：本周五行克制反转（克制 ×0.8、被克 ×1.25），配队界面标注；与周常五行反转共用 flags.invertFiveElements（R15）。",
+    "hooks": [
+      {
+        "hook": "ON_BATTLE_INIT",
+        "oncePer": "battle",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "SET_FLAG", "flag": "invertFiveElements", "value": true, "counterCoef": 0.8, "counteredCoef": 1.25, "appliesTo": ["opponentGeneration", "battle"], "desc": "五行克制关系反转，生成端与战斗端共用同一标志（R15）" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wave_l1",
+    "code": "L1",
+    "name": "仅用普攻",
+    "category": "限定",
+    "effect": "全体只能使用普攻（大招、主动技能、法宝禁用）；灵宠灵力技能禁用",
+    "rotation": "每周从正向／混乱／限定三类中各随机 1 条生效（本周三条），周日 24:00 轮换；匹配前公示，进入战斗后不可更换",
+    "settlement": "按娱乐模式处理：不计段位，声望按 PVE 口径结算（胜 +30／负 −10），不计竞技点；数值沿用 4.3 伤害基准、4.4 控制命中、4.6 RP、4.7 回合上限",
+    "conflictOrder": "P -> C -> L",
+    "conflicts": [
+      "限定类在 P → C → L 顺序中最后判定，禁用类规则优先于技能释放",
+      "普攻 0 MP／0 灵力，必中，行动 +15 RP 照常"
+    ],
+    "params": {
+      "allowedAction": "BASIC_ATTACK",
+      "disabled": ["ULTIMATE", "ACTIVE_SKILL", "ARTIFACT", "PET_SPIRIT_SKILL"]
+    },
+    "desc": "限定灵波 L1：全体只能普攻；人物大招、主动技能与法宝禁用，灵宠灵力技能禁用。",
+    "hooks": [
+      {
+        "hook": "ON_COMMAND",
+        "oncePer": "turn",
+        "priorityClass": "DEFENSE_IMMUNE",
+        "ops": [
+          { "op": "SET_FLAG", "flag": "onlyBasicAttack", "value": true, "disabled": ["ULTIMATE", "ACTIVE_SKILL", "ARTIFACT", "PET_SPIRIT_SKILL"], "desc": "仅允许使用普攻" },
+          { "op": "SUBSTITUTE_ACTION", "actionType": "BASIC_ATTACK", "desc": "非普攻指令改为普攻" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wave_l2",
+    "code": "L2",
+    "name": "同速对决",
+    "category": "限定",
+    "effect": "全体速度强制相同（取双方速度平均值），行动序按编组序号循环",
+    "rotation": "每周从正向／混乱／限定三类中各随机 1 条生效（本周三条），周日 24:00 轮换；匹配前公示，进入战斗后不可更换",
+    "settlement": "按娱乐模式处理：不计段位，声望按 PVE 口径结算（胜 +30／负 −10），不计竞技点；数值沿用 4.3 伤害基准、4.4 控制命中、4.6 RP、4.7 回合上限",
+    "conflictOrder": "P -> C -> L",
+    "conflicts": [
+      "同周三条同时生效时按 P → C → L 顺序结算",
+      "行动序按 unitId 升序（A0..A9、B0..B9）循环，延迟行动仍按 4.1 分阶段"
+    ],
+    "params": {
+      "speedSource": "AVERAGE_BOTH_SIDES",
+      "queueOrder": "GROUP_INDEX_ASC"
+    },
+    "desc": "限定灵波 L2：全体速度统一为双方速度平均值，行动序列按编组序号循环。",
+    "hooks": [
+      {
+        "hook": "ON_BATTLE_INIT",
+        "oncePer": "battle",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "speed", "mode": "set", "valueSource": "AVERAGE_BOTH_SIDES", "desc": "全体速度取双方速度平均值" }
+        ]
+      },
+      {
+        "hook": "BUILD_ACTION_QUEUE",
+        "oncePer": "round",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "SET_FLAG", "flag": "queueByGroupIndex", "value": true, "desc": "行动序按编组序号循环" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wave_l3",
+    "code": "L3",
+    "name": "无援之境",
+    "category": "限定",
+    "effect": "禁用复苏与药瓶，倒地单位只能靠普通治疗扶起",
+    "rotation": "每周从正向／混乱／限定三类中各随机 1 条生效（本周三条），周日 24:00 轮换；匹配前公示，进入战斗后不可更换",
+    "settlement": "按娱乐模式处理：不计段位，声望按 PVE 口径结算（胜 +30／负 −10），不计竞技点；数值沿用 4.3 伤害基准、4.4 控制命中、4.6 RP、4.7 回合上限",
+    "conflictOrder": "P -> C -> L",
+    "conflicts": [
+      "同周三条同时生效时按 P → C → L 顺序结算",
+      "普通治疗扶起固定 30%（4.7），不受治疗系数影响"
+    ],
+    "params": {
+      "disabled": ["REVIVE_SKILL", "POTION"],
+      "allowedRecovery": "NORMAL_HEAL_30PCT"
+    },
+    "desc": "限定灵波 L3：禁用复苏与药瓶；倒地单位仅能由普通治疗按固定 30% 扶起。",
+    "hooks": [
+      {
+        "hook": "ON_COMMAND",
+        "oncePer": "turn",
+        "priorityClass": "DEFENSE_IMMUNE",
+        "ops": [
+          { "op": "SET_FLAG", "flag": "disableReviveAndPotion", "value": true, "disabled": ["REVIVE_SKILL", "POTION"], "allowedRecovery": "NORMAL_HEAL_30PCT", "desc": "禁用复苏与药瓶，倒地仅普通治疗扶起" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wave_l4",
+    "code": "L4",
+    "name": "一击必杀",
+    "category": "限定",
+    "effect": "全体气血上限锁定为 100%，伤害倍率统一 ×2，护盾效果禁用",
+    "rotation": "每周从正向／混乱／限定三类中各随机 1 条生效（本周三条），周日 24:00 轮换；匹配前公示，进入战斗后不可更换",
+    "settlement": "按娱乐模式处理：不计段位，声望按 PVE 口径结算（胜 +30／负 −10），不计竞技点；数值沿用 4.3 伤害基准、4.4 控制命中、4.6 RP、4.7 回合上限",
+    "conflictOrder": "P -> C -> L",
+    "conflicts": [
+      "同周三条同时生效时按 P → C → L 顺序结算",
+      "伤害倍率 ×2 仍走 4.3 十步与伤害下限 1；护盾禁用覆盖所有护盾来源"
+    ],
+    "params": {
+      "maxHpRatio": 1.0,
+      "damageMultiplier": 2,
+      "shieldDisabled": true
+    },
+    "desc": "限定灵波 L4：全体气血上限锁定为最大气血的 100%，伤害倍率统一 ×2，所有护盾效果禁用。",
+    "hooks": [
+      {
+        "hook": "ON_BATTLE_INIT",
+        "oncePer": "battle",
+        "priorityClass": "DEFENSE_IMMUNE",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "maxHp", "mode": "set", "ratio": 1.0, "desc": "气血上限锁定为 100%" },
+          { "op": "SET_FLAG", "flag": "shieldDisabled", "value": true, "desc": "护盾效果禁用" }
+        ]
+      },
+      {
+        "hook": "PRE_DAMAGE",
+        "oncePer": "turn",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "damageMultiplier", "mode": "mul", "value": 2, "desc": "伤害倍率统一 ×2" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wave_l5",
+    "code": "L5",
+    "name": "纯粹五行",
+    "category": "限定",
+    "effect": "禁用元素反应与状态附着，仅保留普攻、五行克制与暴击",
+    "rotation": "每周从正向／混乱／限定三类中各随机 1 条生效（本周三条），周日 24:00 轮换；匹配前公示，进入战斗后不可更换",
+    "settlement": "按娱乐模式处理：不计段位，声望按 PVE 口径结算（胜 +30／负 −10），不计竞技点；数值沿用 4.3 伤害基准、4.4 控制命中、4.6 RP、4.7 回合上限",
+    "conflictOrder": "P -> C -> L",
+    "conflicts": [
+      "同周三条同时生效时按 P → C → L 顺序结算",
+      "五行克制保留（克制 1.25／被克 0.8／无关 1.0），暴击保留（5%／×1.5）"
+    ],
+    "params": {
+      "disabled": ["ELEMENT_REACTION", "STATUS_ATTACH"],
+      "retained": ["BASIC_ATTACK", "FIVE_ELEMENTS", "CRIT"]
+    },
+    "desc": "限定灵波 L5：禁用元素反应与状态附着，仅保留普攻、五行克制与暴击。",
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "oncePer": "turn",
+        "priorityClass": "DEFENSE_IMMUNE",
+        "ops": [
+          { "op": "SET_FLAG", "flag": "disableStatusAttach", "value": true, "desc": "禁用状态附着" }
+        ]
+      },
+      {
+        "hook": "ON_ELEMENT_REACTION",
+        "oncePer": "turn",
+        "priorityClass": "DEFENSE_IMMUNE",
+        "ops": [
+          { "op": "SET_FLAG", "flag": "disableElementReaction", "value": true, "desc": "禁用元素反应" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wave_l6",
+    "code": "P4",
+    "name": "怒火连天",
+    "category": "正向",
+    "effect": "全体行动获得 RP 由 +15 提升至 +25；受击 RP 不变",
+    "rotation": "每周从正向／混乱／限定三类中各随机 1 条生效（本周三条），周日 24:00 轮换；匹配前公示，进入战斗后不可更换",
+    "settlement": "按娱乐模式处理：不计段位，声望按 PVE 口径结算（胜 +30／负 −10），不计竞技点；数值沿用 4.3 伤害基准、4.4 控制命中、4.6 RP、4.7 回合上限",
+    "conflictOrder": "P -> C -> L",
+    "conflicts": [
+      "同周三条同时生效时按 P → C → L 顺序结算",
+      "行动软上限 100 不变；受击 RP 仍按损失生命百分比 ×100、单次上限 +75、硬上限 200"
+    ],
+    "params": {
+      "actionRpGain": 25,
+      "replaces": 15,
+      "hitRpUnchanged": true
+    },
+    "desc": "正向灵波 P4（扩展槽位）：全体完成行动获得 RP 由 +15 提升至 +25；受击 RP 规则不变。",
+    "hooks": [
+      {
+        "hook": "ON_ACTION_DONE",
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "GAIN_RP", "replaces": 15, "value": 25, "hitRpUnchanged": true, "desc": "行动获得 RP 由 +15 提升至 +25，受击 RP 不变" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wave_l7",
+    "code": "P5",
+    "name": "疾风骤雨",
+    "category": "正向",
+    "effect": "全体速度 +20%，每回合额外获得 5 MP",
+    "rotation": "每周从正向／混乱／限定三类中各随机 1 条生效（本周三条），周日 24:00 轮换；匹配前公示，进入战斗后不可更换",
+    "settlement": "按娱乐模式处理：不计段位，声望按 PVE 口径结算（胜 +30／负 −10），不计竞技点；数值沿用 4.3 伤害基准、4.4 控制命中、4.6 RP、4.7 回合上限",
+    "conflictOrder": "P -> C -> L",
+    "conflicts": [
+      "同周三条同时生效时按 P → C → L 顺序结算",
+      "回合末基础 MP +10 与本效果 +5 相加（合计 +15），与回元真诀同源取最高不叠乘"
+    ],
+    "params": {
+      "speedBonus": 0.20,
+      "extraMpPerRound": 5,
+      "baseMpPerRound": 10
+    },
+    "desc": "正向灵波 P5（扩展槽位）：全体速度 +20%，每回合额外获得 5 MP（与基础 MP +10 合计 +15）。",
+    "hooks": [
+      {
+        "hook": "ON_BATTLE_INIT",
+        "oncePer": "battle",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "MOD_STAT", "stat": "speed", "mode": "mul", "value": 1.20, "desc": "全体速度 +20%" }
+        ]
+      },
+      {
+        "hook": "ON_TURN_END",
+        "oncePer": "round",
+        "priorityClass": "OTHER",
+        "ops": [
+          { "op": "GAIN_MP", "target": "ALL_HEROES", "value": 5, "desc": "每回合额外获得 5 MP" }
+        ]
+      }
+    ]
+  }
+]

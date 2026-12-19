@@ -1,0 +1,278 @@
+{
+  "name": "秘境节奏与附录 C 采样阈值",
+  "desc": "7.1 房间类型权重、5 层层级系数与掉落、精英 ×1.3、Boss 两阶段读条与转阶段阈值，以及附录 C 节奏采样与回调阈值配置。",
+  "sandbox": {
+    "name": "云墟秘境（7.1）",
+    "desc": "独立 PVE 闯关，不与擂台声望强耦合；产出秘境专属装备、祝福体验与挑战券消耗场景。Demo 固定 5 层、每层 1 场战斗；正式版按 5 层一轮循环，层数上限由配置「秘境层数」控制。",
+    "positioning": "独立 PVE 闯关",
+    "floorCountDemo": 5,
+    "floorLoopSize": 5,
+    "floorLimitConfigKey": "秘境层数",
+    "battlesPerFloor": 1,
+    "floor1Rules": "第 1 层不出精英与休息房",
+    "floor5Rules": "第 5 层固定 Boss",
+    "enterTicketCost": 1,
+    "demoTicketCost": 0,
+    "battleScale": "单队 5 人物 + 5 灵宠",
+    "blessingChoiceCount": 3,
+    "blessingsBattleOnly": true,
+    "eventChoiceCount": 2,
+    "restRoom": {
+      "name": "休息房",
+      "desc": "无战斗；全体回复 30% 最大气血，1 次。",
+      "healHpRatio": 0.30,
+      "uses": 1
+    }
+  },
+  "roomWeights": [
+    {
+      "type": "普通",
+      "name": "普通",
+      "floors": [1, 2, 3, 4],
+      "weight": 0.50,
+      "enemyComposition": "3–5 单位（人宠混编）",
+      "battleScale": "单队 5 人物 + 5 灵宠",
+      "desc": "出现层 1–4，权重 50%，敌方 3–5 单位（人宠混编）。"
+    },
+    {
+      "type": "精英",
+      "name": "精英",
+      "floors": [2, 3, 4],
+      "weight": 0.25,
+      "enemyComposition": "4–5 单位，含 1 精英（属性 ×1.3）",
+      "battleScale": "单队 5 人物 + 5 灵宠",
+      "desc": "出现层 2–4，权重 25%，敌方 4–5 单位，含 1 精英（气血／攻防再 ×1.3）。"
+    },
+    {
+      "type": "事件",
+      "name": "事件",
+      "floors": [1, 2, 3, 4],
+      "weight": 0.15,
+      "enemyComposition": "无战斗，2 选 1 事件",
+      "battleScale": "见事件表",
+      "desc": "出现层 1–4，权重 15%，无战斗，2 选 1 事件。"
+    },
+    {
+      "type": "休息",
+      "name": "休息",
+      "floors": [2, 3, 4],
+      "weight": 0.10,
+      "enemyComposition": "无战斗",
+      "battleScale": "全体回复 30% 最大气血，1 次",
+      "desc": "出现层 2–4，权重 10%，无战斗，全体回复 30% 最大气血，1 次。"
+    },
+    {
+      "type": "Boss",
+      "name": "Boss",
+      "floors": [5],
+      "weight": 1.00,
+      "enemyComposition": "Boss + 2 小怪",
+      "battleScale": "见 Boss 两阶段",
+      "desc": "出现层 5，权重 100%，Boss + 2 小怪。"
+    }
+  ],
+  "floorCoefficients": [
+    {
+      "floor": 1,
+      "name": "第 1 层",
+      "hpAtkDefCoef": 1.0,
+      "speedCoef": 1.0,
+      "drops": "通用装备、凡品／良品",
+      "desc": "沿用 3.1 派生公式后统一放大：气血／攻防 ×1.0、速度 ×1.0；掉落通用装备、凡品／良品。"
+    },
+    {
+      "floor": 2,
+      "name": "第 2 层",
+      "hpAtkDefCoef": 1.2,
+      "speedCoef": 1.05,
+      "drops": "通用装备、良品／珍品",
+      "desc": "气血／攻防 ×1.2、速度 ×1.05；掉落通用装备、良品／珍品。"
+    },
+    {
+      "floor": 3,
+      "name": "第 3 层",
+      "hpAtkDefCoef": 1.45,
+      "speedCoef": 1.1,
+      "drops": "秘境专属套装 2 件、珍品",
+      "desc": "气血／攻防 ×1.45、速度 ×1.1；掉落秘境专属套装 2 件、珍品。"
+    },
+    {
+      "floor": 4,
+      "name": "第 4 层",
+      "hpAtkDefCoef": 1.7,
+      "speedCoef": 1.15,
+      "drops": "秘境专属套装 4 件、极品",
+      "desc": "气血／攻防 ×1.7、速度 ×1.15；掉落秘境专属套装 4 件、极品。"
+    },
+    {
+      "floor": 5,
+      "name": "第 5 层（Boss）",
+      "hpAtkDefCoef": 2.0,
+      "speedCoef": 1.2,
+      "drops": "秘境专属套装 6 件、仙品",
+      "desc": "小怪气血／攻防 ×2.0，Boss 本体由 bossCoef = 2.6 覆盖层级系数（不叠乘），速度 ×1.2；掉落秘境专属套装 6 件、仙品。"
+    }
+  ],
+  "eliteRules": {
+    "name": "精英单位规则",
+    "desc": "精英单位在层级系数上再 ×1.3（气血／攻防），技能池取 4 个门派技能并携带 1 个对应门派核心机制；AI 决策准确率 90%。",
+    "hpAtkDefMultiplier": 1.3,
+    "skillCount": 4,
+    "carriesCoreSectMechanism": 1
+  },
+  "aiAccuracy": {
+    "name": "秘境 AI 决策准确率（1.2）",
+    "desc": "仅改变 AI 决策准确率，不改数值；Boss 100% 且集火协同。",
+    "normal": 0.70,
+    "elite": 0.90,
+    "boss": 1.00,
+    "bossFocusFireCoordination": true
+  },
+  "bossRules": [
+    {
+      "id": "boss_main",
+      "name": "Boss 本体",
+      "isBoss": true,
+      "bossCoef": 2.6,
+      "speedCoef": 1.2,
+      "phaseThreshold": 0.50,
+      "desc": "Boss 本体气血／攻防系数为门派基准 ×2.6，覆盖层级系数不叠乘；以气血 50% 为转阶段阈值，只触发一次。"
+    },
+    {
+      "id": "boss_minion",
+      "name": "Boss 层小怪",
+      "isBoss": false,
+      "hpAtkDefCoef": 2.0,
+      "speedCoef": 1.2,
+      "desc": "Boss 层小怪按层级系数 2.0 计，不填 bossCoef。"
+    },
+    {
+      "id": "boss_phase2_minion",
+      "name": "阶段二召唤小怪",
+      "isBoss": false,
+      "hpAtkDefCoef": 2.0,
+      "hpRatio": 0.5,
+      "desc": "阶段二召唤的 2 只层级系数 2.0、气血 50% 的小怪；小怪死亡不复活，不填 bossCoef。"
+    }
+  ],
+  "bossPhases": {
+    "name": "Boss 两阶段读条与转阶段阈值",
+    "desc": "Boss 本体由 bossCoef = 2.6 覆盖层级系数（不叠乘，即门派基准 ×2.6），小怪按 2.0 计；非 Boss 单位填写 bossCoef 须在校验期报错（R12）。",
+    "phase1": {
+      "name": "阶段一",
+      "hpRange": [0.5, 1.0],
+      "desc": "100%–50%：常规技能循环，每 3 回合施放 1 次全体 AOE（约 90% 倍率）。",
+      "aoeEveryRounds": 3,
+      "aoeMultiplier": 0.90
+    },
+    "phase2": {
+      "name": "阶段二",
+      "desc": "低于 50%：狂暴伤害 +30%、速度 +15%，召唤 2 只层级系数 2.0、气血 50% 的小怪；小怪死亡不复活。",
+      "hpThreshold": 0.50,
+      "triggerOnce": true,
+      "consumeBossActionOnSwitchRound": false,
+      "applyBurstBuffImmediately": true,
+      "damageBonus": 0.30,
+      "speedBonus": 0.15,
+      "summonCount": 2,
+      "summonHpAtkDefCoef": 2.0,
+      "summonHpRatio": 0.50,
+      "summonNoRevive": true,
+      "showCastBarAndVfx": true,
+      "switchRule": "切换以 Boss 气血 50% 为界且只触发一次；切换当回合不占用 Boss 行动，切换后立即结算狂暴增益，并显示读条与特效提示。"
+    }
+  },
+  "pacingSampling": {
+    "name": "附录 C 节奏验证方案（G15）",
+    "desc": "验证道韵副修、协战体系、补天玉、负血递增、受击 RP、灵契沉睡上线后的实际节奏；回调结论须同步回写 1.1 与 4.6／4.7。",
+    "targets": {
+      "desc": "沿用 1.1：单局 15–40 分钟，常规 20–35 回合，100 回合硬上限。",
+      "durationMinSec": 900,
+      "durationMaxSec": 2400,
+      "typicalRoundsMin": 20,
+      "typicalRoundsMax": 35,
+      "hardRoundCap": 100
+    },
+    "telemetryFields": {
+      "battleId": "对局 ID",
+      "mode": "模式（擂台、秘境、灵波）",
+      "roundCount": "结束回合数",
+      "durationSec": "对局实际秒数（去除暂停）",
+      "endReason": "全灭／补天玉阻止后反胜／100 回合判定／投降",
+      "avgDamagePerRound": "每回合平均造成伤害",
+      "reviveCount": "本局复苏次数",
+      "sleepCount": "本局灵契沉睡次数",
+      "negativeHpDeaths": "因负血跨越 −50% 阵亡的单位数"
+    },
+    "analysis": {
+      "sampleSizePerMode": 500,
+      "stratifyBy": ["段位", "构筑"],
+      "percentiles": ["P50", "P90", "P95"],
+      "desc": "每个模式至少 500 局，按段位与构筑分层统计；输出回合数与时长的 P50／P90／P95。"
+    },
+    "thresholds": [
+      {
+        "id": "C3_01",
+        "name": "对局拖沓",
+        "condition": "P90 回合数 > 100 且 100 回合判定占比 > 0.15",
+        "p90RoundGt": 100,
+        "roundCapJudgementRatioGt": 0.15,
+        "verdict": "对局拖沓",
+        "action": "负血自动扣血序列整体 +5%（15／20／25／30／35%），或下调回合上限至 80",
+        "params": {
+          "negativeHpAutoSequencePct": [0.15, 0.20, 0.25, 0.30, 0.35],
+          "alternativeRoundCap": 80
+        }
+      },
+      {
+        "id": "C3_02",
+        "name": "对局过短",
+        "condition": "P50 回合数 < 15 或 P50 时长 < 12 分钟（720 秒）",
+        "p50RoundLt": 15,
+        "p50DurationSecLt": 720,
+        "verdict": "对局过短",
+        "action": "负血序列整体 −5%（5／10／15／20／25%），或上调气血基准",
+        "params": {
+          "negativeHpAutoSequencePct": [0.05, 0.10, 0.15, 0.20, 0.25],
+          "alternative": "上调气血基准"
+        }
+      },
+      {
+        "id": "C3_03",
+        "name": "单回合耗时过长",
+        "condition": "P90 时长 > 40 分钟（2400 秒）但回合数正常",
+        "p90DurationSecGt": 2400,
+        "verdict": "单回合耗时过长",
+        "action": "压缩动画时长（1.5–2s → 1.2–1.6s）、提高默认倍速",
+        "params": {
+          "animationSecFrom": [1.5, 2.0],
+          "animationSecTo": [1.2, 1.6],
+          "defaultSpeed": "提高"
+        }
+      },
+      {
+        "id": "C3_04",
+        "name": "负血机制形同虚设",
+        "condition": "负血跨越 −50% 阵亡占比 < 0.05",
+        "negativeHpDeathRatioLt": 0.05,
+        "verdict": "负血机制形同虚设",
+        "action": "加快递增序列，或下调阵亡阈值至 −40%",
+        "params": {
+          "alternativeDeathThreshold": -0.40
+        }
+      },
+      {
+        "id": "C3_05",
+        "name": "补天玉过强",
+        "condition": "补天玉阻止判负后反胜占比 > 0.10",
+        "butianyuComebackWinRatioGt": 0.10,
+        "verdict": "补天玉过强",
+        "action": "增加每场次数限制或提高触发条件",
+        "params": {
+          "options": ["增加每场次数限制", "提高触发条件"]
+        }
+      }
+    ],
+    "closedLoop": "回调后重新采样验证，形成闭环；任何数值调整同步更新 1.1、4.6、4.7。"
+  }
+}

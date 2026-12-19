@@ -1,0 +1,25 @@
+name: 云墟仙战·机制验收（免费 CI）
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 配置生成与规范校验
+        run: node 07-verify/build-config.mjs
+      - name: 机制/技能断言测试（含后续迁移的道韵、境界、100 回合用例）
+        run: node 07-verify/run-tests.mjs
+      - name: 全链路验收
+        run: node 07-verify/run-all.mjs
+      - name: 机制探针审计
+        run: node 07-verify/audit-mechanics.mjs
+      - name: 节奏校验
+        run: node 07-verify/pacing.mjs

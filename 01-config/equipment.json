@@ -1,0 +1,62 @@
+{
+  "name": "装备规则",
+  "desc": "6部位（武器/头冠/法袍/鞋子/玉佩/护镯）、5品质（凡品/良品/珍品/极品/仙品）。主属性 = max(1, round(基础 × 品质系数))；副词条数值 = max(1, round(AFFIX_BASE × 品质系数 × rand(0.85, 1.15)))；装备评分 = 主属性 + Σ(副词条 × 0.6)。可淬炼重铸副词条（可锁 1 条）。全部数值、区间与公式在配队面板公示。",
+  "slots": [
+    { "slot": "weapon", "name": "武器", "mainStat": null, "mainStatBase": 12, "quality": null, "mainValue": 0, "affixPool": ["hp", "mp", "atkPhys", "atkMag", "defPhys", "defMag", "speed"], "pieces": 0, "desc": "武器基础主属性 12；主属性 = max(1, round(12 × 品质系数))", "hooks": [] },
+    { "slot": "head", "name": "头冠", "mainStat": null, "mainStatBase": 8, "quality": null, "mainValue": 0, "affixPool": ["hp", "mp", "atkPhys", "atkMag", "defPhys", "defMag", "speed"], "pieces": 0, "desc": "头冠基础主属性 8；主属性 = max(1, round(8 × 品质系数))", "hooks": [] },
+    { "slot": "robe", "name": "法袍", "mainStat": null, "mainStatBase": 8, "quality": null, "mainValue": 0, "affixPool": ["hp", "mp", "atkPhys", "atkMag", "defPhys", "defMag", "speed"], "pieces": 0, "desc": "法袍基础主属性 8；主属性 = max(1, round(8 × 品质系数))", "hooks": [] },
+    { "slot": "boots", "name": "鞋子", "mainStat": null, "mainStatBase": 6, "quality": null, "mainValue": 0, "affixPool": ["hp", "mp", "atkPhys", "atkMag", "defPhys", "defMag", "speed"], "pieces": 0, "desc": "鞋子基础主属性 6；主属性 = max(1, round(6 × 品质系数))", "hooks": [] },
+    { "slot": "jade", "name": "玉佩", "mainStat": null, "mainStatBase": 9, "quality": null, "mainValue": 0, "affixPool": ["hp", "mp", "atkPhys", "atkMag", "defPhys", "defMag", "speed"], "pieces": 0, "desc": "玉佩基础主属性 9；主属性 = max(1, round(9 × 品质系数))", "hooks": [] },
+    { "slot": "bracelet", "name": "护镯", "mainStat": null, "mainStatBase": 7, "quality": null, "mainValue": 0, "affixPool": ["hp", "mp", "atkPhys", "atkMag", "defPhys", "defMag", "speed"], "pieces": 0, "desc": "护镯基础主属性 7；主属性 = max(1, round(7 × 品质系数))", "hooks": [] }
+  ],
+  "qualities": [
+    { "quality": "fan", "name": "凡品", "mainCoef": 1.0, "affixCount": 0, "unlockReputation": 0, "desc": "凡品：主属性系数 1.0、副词条数 0；默认解锁（声望 0）" },
+    { "quality": "liang", "name": "良品", "mainCoef": 1.2, "affixCount": 1, "unlockReputation": 60, "desc": "良品：主属性系数 1.2、副词条数 1；声望 60 永久解锁" },
+    { "quality": "zhen", "name": "珍品", "mainCoef": 1.5, "affixCount": 2, "unlockReputation": 150, "desc": "珍品：主属性系数 1.5、副词条数 2；声望 150 永久解锁" },
+    { "quality": "ji", "name": "极品", "mainCoef": 1.9, "affixCount": 3, "unlockReputation": 360, "desc": "极品：主属性系数 1.9、副词条数 3；声望 360 永久解锁" },
+    { "quality": "xian", "name": "仙品", "mainCoef": 2.4, "affixCount": 4, "unlockReputation": 800, "desc": "仙品：主属性系数 2.4、副词条数 4；声望 800 永久解锁" }
+  ],
+  "AFFIX_BASE": {
+    "hp": 18,
+    "mp": 6,
+    "atkPhys": 3,
+    "atkMag": 3,
+    "defPhys": 2,
+    "defMag": 2,
+    "speed": 2
+  },
+  "affixStats": [
+    { "stat": "hp", "name": "气血", "base": 18, "desc": "副词条基础值 气血 18" },
+    { "stat": "mp", "name": "法力", "base": 6, "desc": "副词条基础值 法力 6" },
+    { "stat": "atkPhys", "name": "物攻", "base": 3, "desc": "副词条基础值 物攻 3" },
+    { "stat": "atkMag", "name": "法攻", "base": 3, "desc": "副词条基础值 法攻 3" },
+    { "stat": "defPhys", "name": "物防", "base": 2, "desc": "副词条基础值 物防 2" },
+    { "stat": "defMag", "name": "法防", "base": 2, "desc": "副词条基础值 法防 2" },
+    { "stat": "speed", "name": "速度", "base": 2, "desc": "副词条基础值 速度 2" }
+  ],
+  "affixRoll": {
+    "name": "副词条随机区间",
+    "min": 0.85,
+    "max": 1.15,
+    "desc": "副词条数值 = max(1, round(AFFIX_BASE × 品质系数 × rand(0.85, 1.15)))；掷骰区间 [0.85, 1.15]"
+  },
+  "formulas": {
+    "mainStat": "max(1, round(部位基础主属性 × 品质系数))",
+    "affixValue": "max(1, round(AFFIX_BASE × 品质系数 × rand(0.85, 1.15)))",
+    "score": "主属性 + Σ(副词条 × 0.6)",
+    "scoreWeight": 0.6,
+    "desc": "装备评分 = 主属性 + Σ(副词条 × 0.6)；通用套装属性只进 3.1 派生一次，不重复计入装备评分"
+  },
+  "tempering": {
+    "name": "装备淬炼重铸",
+    "desc": "可淬炼重铸副词条，可锁 1 条（仅保留指定副词条，其余重铸）。淬炼结果在配队界面预览，确认后才扣声望。",
+    "baseCost": 20,
+    "costFormula": "20 × 品质系数",
+    "lockMax": 1,
+    "lockExtraCost": 10,
+    "lockCostFormula": "基础重铸(20 × 品质系数) + 10",
+    "previewBeforePay": true,
+    "hooks": []
+  },
+  "hooks": []
+}

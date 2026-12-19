@@ -1,0 +1,459 @@
+[
+  {
+    "id": "set_common_01",
+    "name": "淬锋套",
+    "quality": null,
+    "slot": null,
+    "slots": ["weapon", "head", "robe", "boots", "jade", "bracelet"],
+    "mainStat": null,
+    "mainValue": 0,
+    "affixPool": [],
+    "pieces": 6,
+    "triggerPieces": [2, 4, 6],
+    "tierMode": "highest",
+    "category": "common",
+    "secretOnly": false,
+    "acquisition": "声望可直购",
+    "positioning": "物理输出",
+    "powerBonus": { "2": 0.02, "4": 0.04, "6": 0.06 },
+    "effects": {
+      "2": { "name": "2件效果", "desc": "物攻 +8%" },
+      "4": { "name": "4件效果", "desc": "物攻 +12%、暴击率 +4%" },
+      "6": { "name": "6件效果", "desc": "物攻 +18%、暴击率 +6%、对裂甲目标伤害 +5%" }
+    },
+    "desc": "通用套装（声望可直购、纯属性加成、无专属机制），6部位、2/4/6件触发，取已达到的最高档生效（不逐档累加），与秘境专属套混穿各自独立结算；百分比加成作用于 3.1 派生后属性；有效战力加成 2/4/6 件分别 +2%/+4%/+6%。2件：物攻 +8%；4件：物攻 +12%、暴击率 +4%；6件：物攻 +18%、暴击率 +6%、对裂甲目标伤害 +5%。",
+    "hooks": [
+      { "hook": "ON_BATTLE_INIT", "pieces": 2, "when": { "expr": "true" }, "oncePer": "battle", "priorityClass": "DAMAGE_MOD", "ops": [{ "op": "MOD_STAT", "stat": "atkPhys", "mode": "mul", "value": 0.08, "desc": "物攻 +8%" }], "desc": "2件效果：物攻 +8%" },
+      { "hook": "ON_BATTLE_INIT", "pieces": 4, "when": { "expr": "true" }, "oncePer": "battle", "priorityClass": "DAMAGE_MOD", "ops": [{ "op": "MOD_STAT", "stat": "atkPhys", "mode": "mul", "value": 0.12, "desc": "物攻 +12%" }, { "op": "MOD_STAT", "stat": "critRate", "mode": "add", "value": 0.04, "desc": "暴击率 +4%" }], "desc": "4件效果：物攻 +12%、暴击率 +4%" },
+      { "hook": "ON_BATTLE_INIT", "pieces": 6, "when": { "expr": "true" }, "oncePer": "battle", "priorityClass": "DAMAGE_MOD", "ops": [{ "op": "MOD_STAT", "stat": "atkPhys", "mode": "mul", "value": 0.18, "desc": "物攻 +18%" }, { "op": "MOD_STAT", "stat": "critRate", "mode": "add", "value": 0.06, "desc": "暴击率 +6%" }], "desc": "6件效果：物攻 +18%、暴击率 +6%" },
+      { "hook": "PRE_DAMAGE", "pieces": 6, "when": { "expr": "has('armorBreak') >= 1" }, "oncePer": "turn", "priorityClass": "DAMAGE_MOD", "ops": [{ "op": "MOD_STAT", "stat": "damageDealt", "mode": "mul", "value": 0.05, "desc": "对裂甲目标伤害 +5%" }], "desc": "6件效果：对裂甲目标伤害 +5%" }
+    ]
+  },
+  {
+    "id": "set_common_02",
+    "name": "蕴灵套",
+    "quality": null,
+    "slot": null,
+    "slots": ["weapon", "head", "robe", "boots", "jade", "bracelet"],
+    "mainStat": null,
+    "mainValue": 0,
+    "affixPool": [],
+    "pieces": 6,
+    "triggerPieces": [2, 4, 6],
+    "tierMode": "highest",
+    "category": "common",
+    "secretOnly": false,
+    "acquisition": "声望可直购",
+    "positioning": "法术/治疗",
+    "powerBonus": { "2": 0.02, "4": 0.04, "6": 0.06 },
+    "effects": {
+      "2": { "name": "2件效果", "desc": "法攻 +8%" },
+      "4": { "name": "4件效果", "desc": "法攻 +12%、治疗系数 +0.10" },
+      "6": { "name": "6件效果", "desc": "法攻 +18%、治疗系数 +0.15、MP 上限 +15" }
+    },
+    "desc": "通用套装（声望可直购、纯属性加成、无专属机制），6部位、2/4/6件触发，取已达到的最高档生效（不逐档累加），与秘境专属套混穿各自独立结算；治疗系数加成在 1+灵×0.02 上加算；有效战力加成 2/4/6 件分别 +2%/+4%/+6%。2件：法攻 +8%；4件：法攻 +12%、治疗系数 +0.10；6件：法攻 +18%、治疗系数 +0.15、MP 上限 +15。",
+    "hooks": [
+      { "hook": "ON_BATTLE_INIT", "pieces": 2, "when": { "expr": "true" }, "oncePer": "battle", "priorityClass": "DAMAGE_MOD", "ops": [{ "op": "MOD_STAT", "stat": "atkMag", "mode": "mul", "value": 0.08, "desc": "法攻 +8%" }], "desc": "2件效果：法攻 +8%" },
+      { "hook": "ON_BATTLE_INIT", "pieces": 4, "when": { "expr": "true" }, "oncePer": "battle", "priorityClass": "DAMAGE_MOD", "ops": [{ "op": "MOD_STAT", "stat": "atkMag", "mode": "mul", "value": 0.12, "desc": "法攻 +12%" }, { "op": "MOD_STAT", "stat": "healCoeff", "mode": "add", "value": 0.10, "desc": "治疗系数 +0.10（在 1+灵×0.02 上加算）" }], "desc": "4件效果：法攻 +12%、治疗系数 +0.10" },
+      { "hook": "ON_BATTLE_INIT", "pieces": 6, "when": { "expr": "true" }, "oncePer": "battle", "priorityClass": "DAMAGE_MOD", "ops": [{ "op": "MOD_STAT", "stat": "atkMag", "mode": "mul", "value": 0.18, "desc": "法攻 +18%" }, { "op": "MOD_STAT", "stat": "healCoeff", "mode": "add", "value": 0.15, "desc": "治疗系数 +0.15（在 1+灵×0.02 上加算）" }, { "op": "MOD_STAT", "stat": "maxMp", "mode": "add", "value": 15, "desc": "MP 上限 +15" }], "desc": "6件效果：法攻 +18%、治疗系数 +0.15、MP 上限 +15" }
+    ]
+  },
+  {
+    "id": "set_common_03",
+    "name": "磐岳套",
+    "quality": null,
+    "slot": null,
+    "slots": ["weapon", "head", "robe", "boots", "jade", "bracelet"],
+    "mainStat": null,
+    "mainValue": 0,
+    "affixPool": [],
+    "pieces": 6,
+    "triggerPieces": [2, 4, 6],
+    "tierMode": "highest",
+    "category": "common",
+    "secretOnly": false,
+    "acquisition": "声望可直购",
+    "positioning": "坦克守护",
+    "powerBonus": { "2": 0.02, "4": 0.04, "6": 0.06 },
+    "effects": {
+      "2": { "name": "2件效果", "desc": "气血 +10%" },
+      "4": { "name": "4件效果", "desc": "气血 +15%、双防 +8%" },
+      "6": { "name": "6件效果", "desc": "气血 +22%、双防 +12%、受击 RP +3" }
+    },
+    "desc": "通用套装（声望可直购、纯属性加成、无专属机制），6部位、2/4/6件触发，取已达到的最高档生效（不逐档累加），与秘境专属套混穿各自独立结算；百分比加成作用于 3.1 派生后属性；有效战力加成 2/4/6 件分别 +2%/+4%/+6%。2件：气血 +10%；4件：气血 +15%、双防 +8%；6件：气血 +22%、双防 +12%、受击 RP +3。",
+    "hooks": [
+      { "hook": "ON_BATTLE_INIT", "pieces": 2, "when": { "expr": "true" }, "oncePer": "battle", "priorityClass": "DEFENSE_IMMUNE", "ops": [{ "op": "MOD_STAT", "stat": "maxHp", "mode": "mul", "value": 0.10, "desc": "气血 +10%" }], "desc": "2件效果：气血 +10%" },
+      { "hook": "ON_BATTLE_INIT", "pieces": 4, "when": { "expr": "true" }, "oncePer": "battle", "priorityClass": "DEFENSE_IMMUNE", "ops": [{ "op": "MOD_STAT", "stat": "maxHp", "mode": "mul", "value": 0.15, "desc": "气血 +15%" }, { "op": "MOD_STAT", "stat": "defPhys", "mode": "mul", "value": 0.08, "desc": "物防 +8%" }, { "op": "MOD_STAT", "stat": "defMag", "mode": "mul", "value": 0.08, "desc": "法防 +8%" }], "desc": "4件效果：气血 +15%、双防 +8%" },
+      { "hook": "ON_BATTLE_INIT", "pieces": 6, "when": { "expr": "true" }, "oncePer": "battle", "priorityClass": "DEFENSE_IMMUNE", "ops": [{ "op": "MOD_STAT", "stat": "maxHp", "mode": "mul", "value": 0.22, "desc": "气血 +22%" }, { "op": "MOD_STAT", "stat": "defPhys", "mode": "mul", "value": 0.12, "desc": "物防 +12%" }, { "op": "MOD_STAT", "stat": "defMag", "mode": "mul", "value": 0.12, "desc": "法防 +12%" }], "desc": "6件效果：气血 +22%、双防 +12%" },
+      { "hook": "ON_HP_LOSS", "pieces": 6, "when": { "expr": "true" }, "oncePer": "turn", "priorityClass": "OTHER", "ops": [{ "op": "GAIN_RP", "value": 3, "desc": "受击额外获得 3 RP" }], "desc": "6件效果：受击 RP +3" }
+    ]
+  },
+  {
+    "id": "set_common_04",
+    "name": "追风套",
+    "quality": null,
+    "slot": null,
+    "slots": ["weapon", "head", "robe", "boots", "jade", "bracelet"],
+    "mainStat": null,
+    "mainValue": 0,
+    "affixPool": [],
+    "pieces": 6,
+    "triggerPieces": [2, 4, 6],
+    "tierMode": "highest",
+    "category": "common",
+    "secretOnly": false,
+    "acquisition": "声望可直购",
+    "positioning": "速度控制",
+    "powerBonus": { "2": 0.02, "4": 0.04, "6": 0.06 },
+    "effects": {
+      "2": { "name": "2件效果", "desc": "速度 +8%" },
+      "4": { "name": "4件效果", "desc": "速度 +12%、状态命中 +6%" },
+      "6": { "name": "6件效果", "desc": "速度 +18%、状态命中 +10%、首回合行动 RP +5" }
+    },
+    "desc": "通用套装（声望可直购、纯属性加成、无专属机制），6部位、2/4/6件触发，取已达到的最高档生效（不逐档累加），与秘境专属套混穿各自独立结算；百分比加成作用于 3.1 派生后属性；有效战力加成 2/4/6 件分别 +2%/+4%/+6%。2件：速度 +8%；4件：速度 +12%、状态命中 +6%；6件：速度 +18%、状态命中 +10%、首回合行动 RP +5。",
+    "hooks": [
+      { "hook": "ON_BATTLE_INIT", "pieces": 2, "when": { "expr": "true" }, "oncePer": "battle", "priorityClass": "DAMAGE_MOD", "ops": [{ "op": "MOD_STAT", "stat": "speed", "mode": "mul", "value": 0.08, "desc": "速度 +8%" }], "desc": "2件效果：速度 +8%" },
+      { "hook": "ON_BATTLE_INIT", "pieces": 4, "when": { "expr": "true" }, "oncePer": "battle", "priorityClass": "DAMAGE_MOD", "ops": [{ "op": "MOD_STAT", "stat": "speed", "mode": "mul", "value": 0.12, "desc": "速度 +12%" }, { "op": "MOD_STAT", "stat": "statusHit", "mode": "add", "value": 0.06, "desc": "状态命中 +6%" }], "desc": "4件效果：速度 +12%、状态命中 +6%" },
+      { "hook": "ON_BATTLE_INIT", "pieces": 6, "when": { "expr": "true" }, "oncePer": "battle", "priorityClass": "DAMAGE_MOD", "ops": [{ "op": "MOD_STAT", "stat": "speed", "mode": "mul", "value": 0.18, "desc": "速度 +18%" }, { "op": "MOD_STAT", "stat": "statusHit", "mode": "add", "value": 0.10, "desc": "状态命中 +10%" }], "desc": "6件效果：速度 +18%、状态命中 +10%" },
+      { "hook": "ON_ACTION_DONE", "pieces": 6, "when": { "expr": "state.round == 1" }, "oncePer": "battle", "priorityClass": "OTHER", "ops": [{ "op": "GAIN_RP", "value": 5, "desc": "首回合行动额外获得 5 RP" }], "desc": "6件效果：首回合行动 RP +5" }
+    ]
+  },
+  {
+    "id": "set_secret_01",
+    "name": "霄河剑影套",
+    "quality": null,
+    "slot": null,
+    "slots": ["weapon", "head", "robe", "boots", "jade", "bracelet"],
+    "equipmentNames": {
+      "weapon": "霄河剑",
+      "head": "碎星冠",
+      "robe": "流金袍",
+      "boots": "蹑云靴",
+      "jade": "映月佩",
+      "bracelet": "破风镯"
+    },
+    "mainStat": null,
+    "mainValue": 0,
+    "mainStatAllocation": {
+      "weapon": "物攻",
+      "head": "气血",
+      "robe": "物防",
+      "boots": "速度",
+      "jade": "物攻",
+      "bracelet": "法防"
+    },
+    "affixPool": ["speed", "hp", "atkPhys", "critRate", "hit", "statusHit"],
+    "affixPoolNames": ["速度", "气血", "物攻", "暴击率", "命中", "状态命中"],
+    "pieces": 6,
+    "triggerPieces": [2, 4, 6],
+    "tierMode": "highest",
+    "category": "secret",
+    "secretOnly": true,
+    "acquisition": "仅秘境精英层掉落，不可声望直购",
+    "dropScene": "秘境精英层",
+    "element": "metal",
+    "positioning": "金·输出（物理群攻、破甲）",
+    "powerBonus": { "2": 0.03, "4": 0.06, "6": 0.10 },
+    "effects": {
+      "2": { "name": "2件效果", "desc": "物攻 +8%" },
+      "4": { "name": "4件效果", "desc": "攻击 30% 概率附加 1 层裂甲（已满层时改为刷新持续时间）" },
+      "6": { "name": "6件效果", "desc": "每层剑意额外 +1% 伤害，且切换目标时剑意不消失、仅层数向下取整减半并立即重新绑定新目标" }
+    },
+    "desc": "秘境专属套装（仅秘境精英层掉落、不可声望直购），6部位：霄河剑/碎星冠/流金袍/蹑云靴/映月佩/破风镯；主属性分配：武器物攻、头冠气血、法袍物防、鞋子速度、玉佩物攻、护镯法防；可选副词条池（6选）：速度、气血、物攻、暴击率、命中、状态命中。品质只影响主属性数值与副词条数，套装效果固定不随品质改变；2/4/6件触发，取最高档生效，有效战力加成 +3%/+6%/+10%。2件：物攻 +8%；4件：攻击 30% 概率附加 1 层裂甲（已满层时改为刷新持续时间）；6件：每层剑意额外 +1% 伤害，且切换目标时剑意不消失、仅层数向下取整减半并立即重新绑定新目标。",
+    "hooks": [
+      { "hook": "ON_BATTLE_INIT", "pieces": 2, "when": { "expr": "true" }, "oncePer": "battle", "priorityClass": "DAMAGE_MOD", "ops": [{ "op": "MOD_STAT", "stat": "atkPhys", "mode": "mul", "value": 0.08, "desc": "物攻 +8%" }], "desc": "2件效果：物攻 +8%" },
+      { "hook": "ON_ACTION_DONE", "pieces": 4, "when": { "expr": "true" }, "oncePer": "turn", "priorityClass": "OTHER", "ops": [{ "op": "ADD_STATUS", "statusId": "armorBreak", "stacks": 1, "turns": 2, "chance": 0.3, "overflow": "REFRESH_STATUS", "desc": "攻击 30% 概率附加 1 层裂甲；已满层时改为刷新持续时间（每层 2 回合）" }], "desc": "4件效果：攻击 30% 概率附加 1 层裂甲（已满层时改为刷新持续时间）" },
+      { "hook": "PRE_DAMAGE", "pieces": 6, "when": { "expr": "true" }, "oncePer": "turn", "priorityClass": "DAMAGE_MOD", "ops": [{ "op": "MOD_STAT", "stat": "damageDealt", "mode": "add", "expr": "mark('jianyi') * 0.01", "desc": "每层剑意额外 +1% 伤害" }], "desc": "6件效果：每层剑意额外 +1% 伤害" },
+      { "hook": "ON_COMMAND", "pieces": 6, "when": { "expr": "true" }, "oncePer": "turn", "priorityClass": "OTHER", "ops": [{ "op": "ADD_MARK", "mark": "jianyi", "mode": "halveFloorRebind", "desc": "切换目标时剑意不清除，仅层数向下取整减半并立即重新绑定新目标（替代默认切目标清零）" }], "desc": "6件效果：切换目标时剑意不消失、仅层数向下取整减半并立即重新绑定新目标" }
+    ]
+  },
+  {
+    "id": "set_secret_02",
+    "name": "青萝缠心套",
+    "quality": null,
+    "slot": null,
+    "slots": ["weapon", "head", "robe", "boots", "jade", "bracelet"],
+    "equipmentNames": {
+      "weapon": "缠藤杖",
+      "head": "凝露冠",
+      "robe": "青萝袍",
+      "boots": "踏草鞋",
+      "jade": "百草佩",
+      "bracelet": "护心镯"
+    },
+    "mainStat": null,
+    "mainValue": 0,
+    "mainStatAllocation": {
+      "weapon": "法攻",
+      "head": "气血",
+      "robe": "法防",
+      "boots": "速度",
+      "jade": "气血",
+      "bracelet": "物防"
+    },
+    "affixPool": ["speed", "hp", "atkMag", "statusHit", "healBonus", "dodgeRate"],
+    "affixPoolNames": ["速度", "气血", "法攻", "状态命中", "治疗加成", "闪避率"],
+    "pieces": 6,
+    "triggerPieces": [2, 4, 6],
+    "tierMode": "highest",
+    "category": "secret",
+    "secretOnly": true,
+    "acquisition": "仅秘境普通层掉落，不可声望直购",
+    "dropScene": "秘境普通层",
+    "element": "wood",
+    "positioning": "木·毒奶（治疗、持续伤害）",
+    "powerBonus": { "2": 0.03, "4": 0.06, "6": 0.10 },
+    "effects": {
+      "2": { "name": "2件效果", "desc": "治疗效果 +10%" },
+      "4": { "name": "4件效果", "desc": "藤毒叠加上限 +1 层且扩散至相邻目标" },
+      "6": { "name": "6件效果", "desc": "扶起倒地单位时，目标立即获得 1 层回春" }
+    },
+    "desc": "秘境专属套装（仅秘境普通层掉落、不可声望直购），6部位：缠藤杖/凝露冠/青萝袍/踏草鞋/百草佩/护心镯；主属性分配：武器法攻、头冠气血、法袍法防、鞋子速度、玉佩气血、护镯物防；可选副词条池（6选）：速度、气血、法攻、状态命中、治疗加成、闪避率。品质只影响主属性数值与副词条数，套装效果固定不随品质改变；2/4/6件触发，取最高档生效，有效战力加成 +3%/+6%/+10%。2件：治疗效果 +10%；4件：藤毒叠加上限 +1 层且扩散至相邻目标（相邻＝编组序号 ±1 的存活单位）；6件：扶起倒地单位时，目标立即获得 1 层回春。",
+    "hooks": [
+      { "hook": "ON_BATTLE_INIT", "pieces": 2, "when": { "expr": "true" }, "oncePer": "battle", "priorityClass": "OTHER", "ops": [{ "op": "MOD_STAT", "stat": "healEffect", "mode": "mul", "value": 0.10, "desc": "治疗效果 +10%" }], "desc": "2件效果：治疗效果 +10%" },
+      { "hook": "ON_BATTLE_INIT", "pieces": 4, "when": { "expr": "true" }, "oncePer": "battle", "priorityClass": "OTHER", "ops": [{ "op": "SET_FLAG", "key": "vinePoisonStacksMaxBonus", "value": 1, "desc": "藤毒叠加上限 +1 层（由 3 层提升至 4 层）" }], "desc": "4件效果：藤毒叠加上限 +1 层" },
+      { "hook": "ON_STATUS_ATTACH", "pieces": 4, "when": { "expr": "stacks('vinePoison') >= 1" }, "oncePer": "turn", "priorityClass": "OTHER", "ops": [{ "op": "ADD_STATUS", "statusId": "vinePoison", "stacks": 1, "turns": 3, "targetScope": "adjacent", "desc": "藤毒扩散至相邻目标（编组序号 ±1 的存活单位，每层独立 3 回合）" }], "desc": "4件效果：藤毒扩散至相邻目标" },
+      { "hook": "ON_DOWNED", "pieces": 6, "when": { "expr": "flag('revived') >= 1" }, "oncePer": "turn", "priorityClass": "OTHER", "ops": [{ "op": "ADD_MARK", "mark": "rejuvenation", "stacks": 1, "desc": "扶起倒地单位时，目标立即获得 1 层回春" }], "desc": "6件效果：扶起倒地单位时，目标立即获得 1 层回春" }
+    ]
+  },
+  {
+    "id": "set_secret_03",
+    "name": "寒汐凝冰套",
+    "quality": null,
+    "slot": null,
+    "slots": ["weapon", "head", "robe", "boots", "jade", "bracelet"],
+    "equipmentNames": {
+      "weapon": "寒汐杖",
+      "head": "凝冰冠",
+      "robe": "流霜袍",
+      "boots": "渡水靴",
+      "jade": "映雪佩",
+      "bracelet": "寒冰镯"
+    },
+    "mainStat": null,
+    "mainValue": 0,
+    "mainStatAllocation": {
+      "weapon": "法攻",
+      "head": "气血",
+      "robe": "法防",
+      "boots": "速度",
+      "jade": "速度",
+      "bracelet": "物防"
+    },
+    "affixPool": ["speed", "hp", "atkMag", "statusHit", "dodgeRate", "maxMp"],
+    "affixPoolNames": ["速度", "气血", "法攻", "状态命中", "闪避率", "MP 上限"],
+    "pieces": 6,
+    "triggerPieces": [2, 4, 6],
+    "tierMode": "highest",
+    "category": "secret",
+    "secretOnly": true,
+    "acquisition": "仅秘境精英层掉落，不可声望直购",
+    "dropScene": "秘境精英层",
+    "element": "water",
+    "positioning": "水·控制（控制、减速）",
+    "powerBonus": { "2": 0.03, "4": 0.06, "6": 0.10 },
+    "effects": {
+      "2": { "name": "2件效果", "desc": "状态命中 +15%" },
+      "4": { "name": "4件效果", "desc": "寒霜叠到 2 层后，再次附加的冰封转化概率由 65% 提升至 100%" },
+      "6": { "name": "6件效果", "desc": "冰封目标时 50% 概率延长 1 回合" }
+    },
+    "desc": "秘境专属套装（仅秘境精英层掉落、不可声望直购），6部位：寒汐杖/凝冰冠/流霜袍/渡水靴/映雪佩/寒冰镯；主属性分配：武器法攻、头冠气血、法袍法防、鞋子速度、玉佩速度、护镯物防；可选副词条池（6选）：速度、气血、法攻、状态命中、闪避率、MP 上限。品质只影响主属性数值与副词条数，套装效果固定不随品质改变；2/4/6件触发，取最高档生效，有效战力加成 +3%/+6%/+10%。2件：状态命中 +15%；4件：寒霜叠到 2 层后，再次附加的冰封转化概率由 65% 提升至 100%；6件：冰封目标时 50% 概率延长 1 回合。",
+    "hooks": [
+      { "hook": "ON_BATTLE_INIT", "pieces": 2, "when": { "expr": "true" }, "oncePer": "battle", "priorityClass": "OTHER", "ops": [{ "op": "MOD_STAT", "stat": "statusHit", "mode": "add", "value": 0.15, "desc": "状态命中 +15%" }], "desc": "2件效果：状态命中 +15%" },
+      { "hook": "ON_STATUS_ATTACH", "pieces": 6, "when": { "expr": "has('freeze') >= 1" }, "oncePer": "turn", "priorityClass": "OTHER", "ops": [{ "op": "REFRESH_STATUS", "statusId": "freeze", "extendTurns": 1, "chance": 0.5, "desc": "冰封目标时 50% 概率延长 1 回合" }], "desc": "6件效果：冰封目标时 50% 概率延长 1 回合" }
+    ]
+  },
+  {
+    "id": "set_secret_04",
+    "name": "焚炎燎原套",
+    "quality": null,
+    "slot": null,
+    "slots": ["weapon", "head", "robe", "boots", "jade", "bracelet"],
+    "equipmentNames": {
+      "weapon": "焚炎刀",
+      "head": "烈阳冠",
+      "robe": "赤焰袍",
+      "boots": "奔火靴",
+      "jade": "流火佩",
+      "bracelet": "灼心镯"
+    },
+    "mainStat": null,
+    "mainValue": 0,
+    "mainStatAllocation": {
+      "weapon": "物攻",
+      "head": "气血",
+      "robe": "物防",
+      "boots": "速度",
+      "jade": "物攻",
+      "bracelet": "法防"
+    },
+    "affixPool": ["speed", "hp", "atkPhys", "critRate", "critDamage", "hit"],
+    "affixPoolNames": ["速度", "气血", "物攻", "暴击率", "暴击伤害", "命中"],
+    "pieces": 6,
+    "triggerPieces": [2, 4, 6],
+    "tierMode": "highest",
+    "category": "secret",
+    "secretOnly": true,
+    "acquisition": "仅秘境 Boss 掉落，不可声望直购",
+    "dropScene": "秘境 Boss 掉落",
+    "element": "fire",
+    "positioning": "火·爆发（物理爆发、灼烧）",
+    "powerBonus": { "2": 0.03, "4": 0.06, "6": 0.10 },
+    "effects": {
+      "2": { "name": "2件效果", "desc": "暴击率 +8%" },
+      "4": { "name": "4件效果", "desc": "暴击时 40% 概率使目标灼烧层数翻倍" },
+      "6": { "name": "6件效果", "desc": "击杀目标后立即对敌方全体附加 1 层灼烧" }
+    },
+    "desc": "秘境专属套装（仅秘境 Boss 掉落、不可声望直购），6部位：焚炎刀/烈阳冠/赤焰袍/奔火靴/流火佩/灼心镯；主属性分配：武器物攻、头冠气血、法袍物防、鞋子速度、玉佩物攻、护镯法防；可选副词条池（6选）：速度、气血、物攻、暴击率、暴击伤害、命中。品质只影响主属性数值与副词条数，套装效果固定不随品质改变；2/4/6件触发，取最高档生效，有效战力加成 +3%/+6%/+10%。2件：暴击率 +8%；4件：暴击时 40% 概率使目标灼烧层数翻倍；6件：击杀目标后立即对敌方全体附加 1 层灼烧。",
+    "hooks": [
+      { "hook": "ON_BATTLE_INIT", "pieces": 2, "when": { "expr": "true" }, "oncePer": "battle", "priorityClass": "DAMAGE_MOD", "ops": [{ "op": "MOD_STAT", "stat": "critRate", "mode": "add", "value": 0.08, "desc": "暴击率 +8%" }], "desc": "2件效果：暴击率 +8%" },
+      { "hook": "ON_HP_LOSS", "pieces": 4, "when": { "expr": "has('burn') >= 1" }, "oncePer": "turn", "priorityClass": "OTHER", "ops": [{ "op": "STACK_STATUS", "statusId": "burn", "mode": "double", "chance": 0.4, "trigger": "crit", "desc": "暴击时 40% 概率使目标灼烧层数翻倍" }], "desc": "4件效果：暴击时 40% 概率使目标灼烧层数翻倍" },
+      { "hook": "ON_ACTION_DONE", "pieces": 6, "when": { "expr": "flag('targetKilled') >= 1" }, "oncePer": "turn", "priorityClass": "OTHER", "ops": [{ "op": "ADD_STATUS", "statusId": "burn", "stacks": 1, "turns": 3, "targetScope": "enemyAll", "desc": "击杀目标后立即对敌方全体附加 1 层灼烧（3 回合可刷新）" }], "desc": "6件效果：击杀目标后立即对敌方全体附加 1 层灼烧" }
+    ]
+  },
+  {
+    "id": "set_secret_05",
+    "name": "磐岩守心套",
+    "quality": null,
+    "slot": null,
+    "slots": ["weapon", "head", "robe", "boots", "jade", "bracelet"],
+    "equipmentNames": {
+      "weapon": "磐岩杵",
+      "head": "镇岳冠",
+      "robe": "厚土袍",
+      "boots": "踏山靴",
+      "jade": "镇地佩",
+      "bracelet": "磐石镯"
+    },
+    "mainStat": null,
+    "mainValue": 0,
+    "mainStatAllocation": {
+      "weapon": "物攻",
+      "head": "气血",
+      "robe": "物防",
+      "boots": "速度",
+      "jade": "气血",
+      "bracelet": "法防"
+    },
+    "affixPool": ["hp", "defPhys", "defMag", "statusResist", "tauntTurns", "shieldAbsorb"],
+    "affixPoolNames": ["气血", "物防", "法防", "状态抵抗", "嘲讽持续回合", "护盾吸收量"],
+    "pieces": 6,
+    "triggerPieces": [2, 4, 6],
+    "tierMode": "highest",
+    "category": "secret",
+    "secretOnly": true,
+    "acquisition": "仅秘境普通层掉落，不可声望直购",
+    "dropScene": "秘境普通层",
+    "element": "earth",
+    "positioning": "土·坦克（坦克、护盾、嘲讽）",
+    "powerBonus": { "2": 0.03, "4": 0.06, "6": 0.10 },
+    "effects": {
+      "2": { "name": "2件效果", "desc": "最大气血 +12%" },
+      "4": { "name": "4件效果", "desc": "护盾被打破时反震攻击者 10% 最大气血伤害" },
+      "6": { "name": "6件效果", "desc": "嘲讽期间自身受到伤害 −20%，且每回合回复 5% 气血" }
+    },
+    "desc": "秘境专属套装（仅秘境普通层掉落、不可声望直购），6部位：磐岩杵/镇岳冠/厚土袍/踏山靴/镇地佩/磐石镯；主属性分配：武器物攻、头冠气血、法袍物防、鞋子速度、玉佩气血、护镯法防；可选副词条池（6选）：气血、物防、法防、状态抵抗、嘲讽持续回合、护盾吸收量。品质只影响主属性数值与副词条数，套装效果固定不随品质改变；2/4/6件触发，取最高档生效，有效战力加成 +3%/+6%/+10%。2件：最大气血 +12%；4件：护盾被打破时反震攻击者 10% 最大气血伤害；6件：嘲讽期间自身受到伤害 −20%，且每回合回复 5% 气血。",
+    "hooks": [
+      { "hook": "ON_BATTLE_INIT", "pieces": 2, "when": { "expr": "true" }, "oncePer": "battle", "priorityClass": "DEFENSE_IMMUNE", "ops": [{ "op": "MOD_STAT", "stat": "maxHp", "mode": "mul", "value": 0.12, "desc": "最大气血 +12%" }], "desc": "2件效果：最大气血 +12%" },
+      { "hook": "APPLY_SHIELD", "pieces": 4, "when": { "expr": "flag('shieldBroken') >= 1" }, "oncePer": "round", "priorityClass": "SHIELD", "ops": [{ "op": "DAMAGE", "targetScope": "attacker", "basis": "targetMaxHp", "ratio": 0.10, "desc": "护盾被打破时反震攻击者 10% 最大气血伤害" }], "desc": "4件效果：护盾被打破时反震攻击者 10% 最大气血伤害" },
+      { "hook": "PRE_DAMAGE", "pieces": 6, "when": { "expr": "has('taunt') >= 1" }, "oncePer": "turn", "priorityClass": "DAMAGE_MOD", "ops": [{ "op": "MOD_STAT", "stat": "damageTaken", "mode": "mul", "value": 0.80, "desc": "嘲讽期间自身受到伤害 −20%" }], "desc": "6件效果：嘲讽期间自身受到伤害 −20%" },
+      { "hook": "ON_TURN_END", "pieces": 6, "when": { "expr": "has('taunt') >= 1" }, "oncePer": "turn", "priorityClass": "OTHER", "ops": [{ "op": "HEAL", "target": "self", "basis": "selfMaxHp", "ratio": 0.05, "desc": "嘲讽期间每回合回复 5% 气血" }], "desc": "6件效果：嘲讽期间每回合回复 5% 气血" }
+    ]
+  },
+  {
+    "id": "set_secret_06",
+    "name": "猎血追命套",
+    "quality": null,
+    "slot": null,
+    "slots": ["weapon", "head", "robe", "boots", "jade", "bracelet"],
+    "equipmentNames": {
+      "weapon": "追命刃",
+      "head": "猎血冠",
+      "robe": "夜行袍",
+      "boots": "疾风靴",
+      "jade": "噬魂佩",
+      "bracelet": "锁魂镯"
+    },
+    "mainStat": null,
+    "mainValue": 0,
+    "mainStatAllocation": {
+      "weapon": "双攻",
+      "head": "气血",
+      "robe": "双防",
+      "boots": "速度",
+      "jade": "双攻",
+      "bracelet": "双防"
+    },
+    "affixPool": ["critRate", "critDamage", "lifesteal", "speed", "hit", "hp"],
+    "affixPoolNames": ["暴击率", "暴击伤害", "吸血率", "速度", "命中", "气血"],
+    "pieces": 6,
+    "triggerPieces": [2, 4, 6],
+    "tierMode": "highest",
+    "category": "secret",
+    "secretOnly": true,
+    "acquisition": "仅秘境 Boss 掉落，不可声望直购",
+    "dropScene": "秘境 Boss 掉落",
+    "element": "none",
+    "positioning": "通用·暴击吸血（全输出通用）",
+    "powerBonus": { "2": 0.03, "4": 0.06, "6": 0.10 },
+    "effects": {
+      "2": { "name": "2件效果", "desc": "暴击伤害 +15%" },
+      "4": { "name": "4件效果", "desc": "造成伤害的 15% 转化为自身气血" },
+      "6": { "name": "6件效果", "desc": "击杀目标后立即回复 20% 最大气血与 20 点 RP" }
+    },
+    "desc": "秘境专属套装（仅秘境 Boss 掉落、不可声望直购），6部位：追命刃/猎血冠/夜行袍/疾风靴/噬魂佩/锁魂镯；主属性分配：武器双攻、头冠气血、法袍双防、鞋子速度、玉佩双攻、护镯双防；可选副词条池（6选）：暴击率、暴击伤害、吸血率、速度、命中、气血。品质只影响主属性数值与副词条数，套装效果固定不随品质改变；2/4/6件触发，取最高档生效，有效战力加成 +3%/+6%/+10%。2件：暴击伤害 +15%；4件：造成伤害的 15% 转化为自身气血；6件：击杀目标后立即回复 20% 最大气血与 20 点 RP（行动外 RP 来源，不受「≥100 不再增加」限制，受 200 上限钳制）。",
+    "hooks": [
+      { "hook": "ON_BATTLE_INIT", "pieces": 2, "when": { "expr": "true" }, "oncePer": "battle", "priorityClass": "DAMAGE_MOD", "ops": [{ "op": "MOD_STAT", "stat": "critDamage", "mode": "add", "value": 0.15, "desc": "暴击伤害 +15%" }], "desc": "2件效果：暴击伤害 +15%" },
+      { "hook": "ON_HP_LOSS", "pieces": 4, "when": { "expr": "true" }, "oncePer": "turn", "priorityClass": "OTHER", "ops": [{ "op": "HEAL", "target": "self", "basis": "damageDealt", "ratio": 0.15, "desc": "造成伤害的 15% 转化为自身气血" }], "desc": "4件效果：造成伤害的 15% 转化为自身气血" },
+      { "hook": "ON_ACTION_DONE", "pieces": 6, "when": { "expr": "flag('targetKilled') >= 1" }, "oncePer": "turn", "priorityClass": "OTHER", "ops": [{ "op": "HEAL", "target": "self", "basis": "selfMaxHp", "ratio": 0.20, "desc": "击杀目标后立即回复 20% 最大气血" }, { "op": "GAIN_RP", "value": 20, "outOfAction": true, "cap": 200, "desc": "击杀目标后立即获得 20 点 RP（行动外来源，上限 200）" }], "desc": "6件效果：击杀目标后立即回复 20% 最大气血与 20 点 RP" }
+    ]
+  },
+  {
+    "id": "set_secret_07",
+    "name": "流云无相套",
+    "quality": null,
+    "slot": null,
+    "slots": ["weapon", "head", "robe", "boots", "jade", "bracelet"],
+    "equipmentNames": {
+      "weapon": "拂云帚",
+      "head": "无相冠",
+      "robe": "流云袍",
+      "boots": "步虚靴",
+      "jade": "清心佩",
+      "bracelet": "无尘镯"
+    },
+    "mainStat": null,
+    "mainValue": 0,
+    "mainStatAllocation": {
+      "weapon": "法攻",
+      "head": "气血",
+      "robe": "法防",
+      "boots": "速度",
+      "jade": "气血",
+      "bracelet": "物防"
+    },
+    "affixPool": ["statusResist", "healBonus", "speed", "hp", "dodgeRate", "maxMp"],
+    "affixPoolNames": ["状态抵抗", "治疗加成", "速度", "气血", "闪避率", "MP 上限"],
+    "pieces": 6,
+    "triggerPieces": [2, 4, 6],
+    "tierMode": "highest",
+    "category": "secret",
+    "secretOnly": true,
+    "acquisition": "仅秘境事件房掉落，不可声望直购",
+    "dropScene": "秘境事件房",
+    "element": "none",
+    "positioning": "通用·辅助（全门派辅助）",
+    "powerBonus": { "2": 0.03, "4": 0.06, "6": 0.10 },
+    "effects": {
+      "2": { "name": "2件效果", "desc": "状态抵抗 +15%" },
+      "4": { "name": "4件效果", "desc": "释放净化技能时额外回复目标 10% 最大气血" },
+      "6": { "name": "6件效果", "desc": "每回合开始时自动清除自身 1 个负面状态" }
+    },
+    "desc": "秘境专属套装（仅秘境事件房掉落、不可声望直购），6部位：拂云帚/无相冠/流云袍/步虚靴/清心佩/无尘镯；主属性分配：武器法攻、头冠气血、法袍法防、鞋子速度、玉佩气血、护镯物防；可选副词条池（6选）：状态抵抗、治疗加成、速度、气血、闪避率、MP 上限。品质只影响主属性数值与副词条数，套装效果固定不随品质改变；2/4/6件触发，取最高档生效，有效战力加成 +3%/+6%/+10%。2件：状态抵抗 +15%；4件：释放净化技能时额外回复目标 10% 最大气血；6件：每回合开始时自动清除自身 1 个负面状态（不含倒地／阵亡／灵契断绝）。",
+    "hooks": [
+      { "hook": "ON_BATTLE_INIT", "pieces": 2, "when": { "expr": "true" }, "oncePer": "battle", "priorityClass": "DEFENSE_IMMUNE", "ops": [{ "op": "MOD_STAT", "stat": "statusResist", "mode": "add", "value": 0.15, "desc": "状态抵抗 +15%" }], "desc": "2件效果：状态抵抗 +15%" },
+      { "hook": "ON_ACTION_DONE", "pieces": 4, "when": { "expr": "flag('cleanseSkill') >= 1" }, "oncePer": "turn", "priorityClass": "OTHER", "ops": [{ "op": "HEAL", "basis": "targetMaxHp", "ratio": 0.10, "desc": "释放净化技能时额外回复目标 10% 最大气血" }], "desc": "4件效果：释放净化技能时额外回复目标 10% 最大气血" },
+      { "hook": "ON_ROUND_START", "pieces": 6, "when": { "expr": "true" }, "oncePer": "round", "priorityClass": "DEFENSE_IMMUNE", "ops": [{ "op": "CLEANSE", "count": 1, "exclude": ["DOWNED", "DEAD", "SEVERED", "DORMANT"], "desc": "每回合开始时自动清除自身 1 个负面状态（不含倒地／阵亡／灵契断绝）" }], "desc": "6件效果：每回合开始时自动清除自身 1 个负面状态" }
+    ]
+  }
+]

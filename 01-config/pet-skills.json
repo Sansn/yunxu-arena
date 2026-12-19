@@ -1,0 +1,1864 @@
+[
+  {
+    "id": "pet_common_01",
+    "name": "灵爪击",
+    "side": "pet",
+    "elementOrCommon": "common",
+    "sectOrElement": "common",
+    "type": "普攻",
+    "target": "敌单",
+    "cost": 0,
+    "costType": "spirit",
+    "multiplier": 1,
+    "hits": 1,
+    "statusChance": 0,
+    "attachStatus": null,
+    "perBattleLimit": null,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "100% 对应攻击、必中；无异常附着；所有灵宠默认普攻，行动 +15 RP 照常。",
+    "hooks": []
+  },
+  {
+    "id": "pet_common_02",
+    "name": "凝神",
+    "side": "pet",
+    "elementOrCommon": "common",
+    "sectOrElement": "common",
+    "type": "辅助",
+    "target": "自身",
+    "cost": 2,
+    "costType": "spirit",
+    "multiplier": 0,
+    "hits": 1,
+    "statusChance": 0,
+    "attachStatus": null,
+    "perBattleLimit": 2,
+    "duration": 2,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "自身状态命中 +15%，持续 2 回合，每场 2 次；提高 4.3 附着掷骰阈值；与装备状态命中副词条相加，仍受 5%~95% 钳制。",
+    "hooks": [
+      {
+        "hook": "ON_ACTION_DONE",
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "MOD_STAT",
+            "stat": "statusHit",
+            "value": 0.15,
+            "turns": 2,
+            "desc": "自身状态命中 +15%，持续 2 回合"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_common_03",
+    "name": "蓄灵",
+    "side": "pet",
+    "elementOrCommon": "common",
+    "sectOrElement": "common",
+    "type": "辅助",
+    "target": "自身",
+    "cost": 0,
+    "costType": "spirit",
+    "multiplier": 0,
+    "hits": 1,
+    "statusChance": 0,
+    "attachStatus": null,
+    "perBattleLimit": null,
+    "perTurnLimit": 1,
+    "maxConsecutiveRounds": 2,
+    "chargingStacksGain": 2,
+    "chargingStacksMax": 3,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "蓄灵质押：以放弃本回合行动换取 +2 层蓄势（上限 3），每回合 1 次、最多连续 2 回合，连续 2 回合后须正常行动 1 回合方可再蓄。① 放弃行动不产行动 RP、不提供防御与守势收益，受击 RP 按 4.6 正常产出；② 蓄势为独立计数，不占灵力槽、不被清浊散清除、每场重置，也不受灵力上限 5 约束；③ 灵爆消耗全部蓄势，每层 +25%（上限 3 层＝225%），无蓄势不可释放；④ 蓄灵回合被控／倒地不影响已获层数，但被控回合不能新质押。",
+    "hooks": [
+      {
+        "hook": "ON_COMMAND",
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "SUBSTITUTE_ACTION",
+            "action": "skip",
+            "desc": "放弃本回合行动，不产行动 RP、不提供防御与守势收益"
+          },
+          {
+            "op": "MOD_STAT",
+            "stat": "chargingStacks",
+            "value": 2,
+            "cap": 3,
+            "desc": "+2 层蓄势（上限 3），独立计数、不占灵力槽、不被清浊散清除、每场重置"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_common_04",
+    "name": "灵爆",
+    "side": "pet",
+    "elementOrCommon": "common",
+    "sectOrElement": "common",
+    "type": "单体",
+    "target": "敌单",
+    "cost": 2,
+    "costType": "spirit",
+    "multiplier": 1.5,
+    "hits": 1,
+    "statusChance": 0,
+    "attachStatus": null,
+    "perBattleLimit": null,
+    "requiresChargingStacks": true,
+    "chargeBonusPerStack": 0.25,
+    "maxMultiplier": 2.25,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "基础 150% 对应攻击 + 消耗全部蓄势，每层蓄势 +25%（1/2/3 层＝175%/200%/225%）；无蓄势不可释放；每层伤害按 4.3 完整结算、暴击另判，与五行克制乘算。",
+    "hooks": [
+      {
+        "hook": "PRE_DAMAGE",
+        "when": {
+          "expr": "attr('chargingStacks') >= 1"
+        },
+        "oncePer": "turn",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          {
+            "op": "MOD_STAT",
+            "stat": "damageBonus",
+            "expr": "attr('chargingStacks') * 0.25",
+            "desc": "每层蓄势 +25%（1/2/3 层＝175%/200%/225%）"
+          },
+          {
+            "op": "MOD_STAT",
+            "stat": "chargingStacks",
+            "value": 0,
+            "desc": "消耗全部蓄势"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_common_05",
+    "name": "易行",
+    "side": "pet",
+    "elementOrCommon": "common",
+    "sectOrElement": "common",
+    "type": "辅助",
+    "target": "自身",
+    "cost": 2,
+    "costType": "spirit",
+    "multiplier": 0,
+    "hits": 1,
+    "statusChance": 0,
+    "attachStatus": null,
+    "perBattleLimit": 2,
+    "duration": 2,
+    "elementChoices": [
+      "metal",
+      "wood",
+      "water",
+      "fire",
+      "earth"
+    ],
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "五行易行：施放时指定金/木/水/火/土之一，自身战斗五行临时变更，持续 2 回合、每场 2 次。① 攻防两端均以当前战斗五行判定 4.3 五行修正（克制 1.25／被克 0.8），日志须公示「原五行→新五行」；② 只改克制判定，不改变技能附着的异常类型、不改变品种五行，因此不影响 B.2 羁绊激活与推荐加点；③ 多只灵宠各自独立易行，同类效果不叠乘；④ 生成端「五行混编约束」只约束战前阵容，玩家战斗中易行不受该约束。",
+    "hooks": [
+      {
+        "hook": "ON_ACTION_DONE",
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "TRANSFORM_ELEMENT",
+            "target": "self",
+            "turns": 2,
+            "choices": [
+              "metal",
+              "wood",
+              "water",
+              "fire",
+              "earth"
+            ],
+            "desc": "临时变更自身战斗五行，只改 4.3 克制判定，不改异常类型与品种五行；日志公示「原五行→新五行」"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_common_06",
+    "name": "归元",
+    "side": "pet",
+    "elementOrCommon": "common",
+    "sectOrElement": "common",
+    "type": "辅助",
+    "target": "自身",
+    "cost": 2,
+    "costType": "spirit",
+    "multiplier": 0,
+    "hits": 1,
+    "statusChance": 0,
+    "attachStatus": null,
+    "perBattleLimit": 1,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "清除自身 1 个负面状态（不含倒地／灵契断绝），每场 1 次；与清浊散同类效果不叠乘、按 3.4 编组序号取先。",
+    "hooks": [
+      {
+        "hook": "ON_ACTION_DONE",
+        "oncePer": "battle",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "CLEANSE",
+            "target": "self",
+            "count": 1,
+            "exclude": [
+              "downed",
+              "severed"
+            ],
+            "desc": "清除自身 1 个负面状态（不含倒地／灵契断绝）"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_common_07",
+    "name": "护主",
+    "side": "pet",
+    "elementOrCommon": "common",
+    "sectOrElement": "common",
+    "type": "辅助",
+    "target": "主人",
+    "cost": 2,
+    "costType": "spirit",
+    "multiplier": 0,
+    "hits": 1,
+    "statusChance": 0,
+    "attachStatus": null,
+    "perBattleLimit": null,
+    "perTurnLimit": 1,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "本回合替主人承担下一次单体攻击 50% 伤害，每回合 1 次；承担部分照常产主人受击 RP；与魂链共损协战并存时按 3.4 优先级判定、同类取最高。",
+    "hooks": [
+      {
+        "hook": "PRE_DAMAGE",
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "LIFELINK",
+            "target": "owner",
+            "share": 0.5,
+            "desc": "替主人承担下一次单体攻击 50% 伤害；承担部分照常产主人受击 RP"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_common_08",
+    "name": "灵契标记",
+    "side": "pet",
+    "elementOrCommon": "common",
+    "sectOrElement": "common",
+    "type": "辅助",
+    "target": "敌单",
+    "cost": 2,
+    "costType": "spirit",
+    "multiplier": 0,
+    "hits": 1,
+    "statusChance": 0,
+    "attachStatus": null,
+    "perBattleLimit": null,
+    "duration": 2,
+    "maxTargetsPerBattle": 2,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "标记目标，持续 2 回合，主人对该目标伤害 +10%；同名标记不叠乘、每场最多 2 个目标；与剑意、思潮侵蚀独立结算。",
+    "hooks": [
+      {
+        "hook": "ON_ACTION_DONE",
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "ADD_MARK",
+            "markId": "spiritContractMark",
+            "stacks": 1,
+            "turns": 2,
+            "ownerDamageBonus": 0.1,
+            "desc": "主人对该目标伤害 +10%；同名标记不叠乘、每场最多 2 个目标；与剑意、思潮侵蚀独立结算"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_common_09",
+    "name": "疾行",
+    "side": "pet",
+    "elementOrCommon": "common",
+    "sectOrElement": "common",
+    "type": "辅助",
+    "target": "自身",
+    "cost": 2,
+    "costType": "spirit",
+    "multiplier": 0,
+    "hits": 1,
+    "statusChance": 0,
+    "attachStatus": null,
+    "perBattleLimit": null,
+    "duration": 1,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "自身速度 +20%，持续 1 回合；影响 4.1 行动序列；不改变「先后手仅影响初始状态」口径。",
+    "hooks": [
+      {
+        "hook": "BUILD_ACTION_QUEUE",
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "MOD_STAT",
+            "stat": "speedBonus",
+            "value": 0.2,
+            "turns": 1,
+            "desc": "自身速度 +20%，持续 1 回合，影响 4.1 行动序列"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_common_10",
+    "name": "灵光护体",
+    "side": "pet",
+    "elementOrCommon": "common",
+    "sectOrElement": "common",
+    "type": "辅助",
+    "target": "自身",
+    "cost": 2,
+    "costType": "spirit",
+    "multiplier": 0,
+    "hits": 1,
+    "statusChance": 0,
+    "attachStatus": "shield",
+    "perBattleLimit": 2,
+    "duration": 2,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "护盾＝最大气血 15% × 治疗系数，持续 2 回合，每场 2 次；按 4.4 护盾规则：等额吸收、吸收部分不产 RP、打破触发一次。",
+    "hooks": [
+      {
+        "hook": "APPLY_SHIELD",
+        "oncePer": "battle",
+        "priorityClass": "SHIELD",
+        "ops": [
+          {
+            "op": "SHIELD",
+            "statusId": "shield",
+            "valuePctMaxHp": 0.15,
+            "healCoeffScale": true,
+            "turns": 2,
+            "desc": "护盾＝最大气血 15% × 治疗系数，持续 2 回合；等额吸收、吸收部分不产 RP、打破触发一次"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_metal_01",
+    "name": "锐爪",
+    "side": "pet",
+    "elementOrCommon": "metal",
+    "sectOrElement": "metal",
+    "type": "普攻",
+    "target": "敌单",
+    "cost": 0,
+    "costType": "spirit",
+    "multiplier": 1,
+    "hits": 1,
+    "statusChance": 0,
+    "attachStatus": null,
+    "perBattleLimit": null,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "100% 物攻、必中；无异常附着；金系默认物攻。",
+    "hooks": []
+  },
+  {
+    "id": "pet_metal_02",
+    "name": "裂甲爪",
+    "side": "pet",
+    "elementOrCommon": "metal",
+    "sectOrElement": "metal",
+    "type": "单体",
+    "target": "敌单",
+    "cost": 2,
+    "costType": "spirit",
+    "multiplier": 1.6,
+    "hits": 1,
+    "statusChance": 1,
+    "attachStatus": "armorBreak",
+    "perBattleLimit": null,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "160% 物攻 +1 层裂甲；裂甲每层双防 −10%、上限 3 层、每层 2 回合（4.4）。",
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "ADD_STATUS",
+            "statusId": "armorBreak",
+            "stacks": 1,
+            "turns": 2,
+            "chance": 1,
+            "desc": "+1 层裂甲：每层双防 −10%、上限 3 层、每层 2 回合"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_metal_03",
+    "name": "剑影连斩",
+    "side": "pet",
+    "elementOrCommon": "metal",
+    "sectOrElement": "metal",
+    "type": "单体",
+    "target": "敌单",
+    "cost": 2,
+    "costType": "spirit",
+    "multiplier": 0.9,
+    "hits": 2,
+    "statusChance": 0,
+    "attachStatus": null,
+    "perBattleLimit": null,
+    "secondHitBonusIfStatus": "armorBreak",
+    "secondHitBonus": 0.15,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "2 段各 90% 物攻；第二段对有裂甲目标 +15% 伤害；每段独立判命中／闪避／暴击；反噬链深度按 4.3（≤2）。",
+    "hooks": [
+      {
+        "hook": "PRE_DAMAGE",
+        "when": {
+          "expr": "stacks('armorBreak') >= 1"
+        },
+        "oncePer": "turn",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          {
+            "op": "MOD_STAT",
+            "stat": "damageBonus",
+            "value": 0.15,
+            "desc": "第二段对有裂甲目标 +15% 伤害"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_metal_04",
+    "name": "破军裁决",
+    "side": "pet",
+    "elementOrCommon": "metal",
+    "sectOrElement": "metal",
+    "type": "单体",
+    "target": "敌单",
+    "cost": 2,
+    "costType": "spirit",
+    "multiplier": 2,
+    "hits": 1,
+    "statusChance": 0,
+    "attachStatus": null,
+    "perBattleLimit": null,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "200% 物攻；目标已有裂甲 ≥2 层时伤害 +25%（不消耗层）；增伤与裂甲减防分属不同结算步骤、可叠加；高倍率单体克制低防目标。",
+    "hooks": [
+      {
+        "hook": "PRE_DAMAGE",
+        "when": {
+          "expr": "stacks('armorBreak') >= 2"
+        },
+        "oncePer": "turn",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          {
+            "op": "MOD_STAT",
+            "stat": "damageBonus",
+            "value": 0.25,
+            "desc": "目标已有裂甲 ≥2 层时伤害 +25%（不消耗层）"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_metal_05",
+    "name": "金锋阵",
+    "side": "pet",
+    "elementOrCommon": "metal",
+    "sectOrElement": "metal",
+    "type": "群攻",
+    "target": "敌全体",
+    "cost": 3,
+    "costType": "spirit",
+    "multiplier": 0.9,
+    "hits": 1,
+    "statusChance": 1,
+    "attachStatus": "armorBreak",
+    "perBattleLimit": null,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "90% 物攻全体 +1 层裂甲；群体附着按 4.3 逐目标掷骰；与青藤「春风化雨」的再叠规则独立。",
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "ADD_STATUS",
+            "statusId": "armorBreak",
+            "stacks": 1,
+            "turns": 2,
+            "chance": 1,
+            "desc": "全体 +1 层裂甲，逐目标按 4.3 附着掷骰"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_metal_06",
+    "name": "守锐",
+    "side": "pet",
+    "elementOrCommon": "metal",
+    "sectOrElement": "metal",
+    "type": "被动",
+    "target": "自身",
+    "cost": 0,
+    "costType": "spirit",
+    "multiplier": 0,
+    "hits": 1,
+    "statusChance": 0,
+    "attachStatus": null,
+    "perBattleLimit": null,
+    "isPassive": true,
+    "activeCast": false,
+    "occupiesCarrySlot": true,
+    "desc": "占技能槽、战斗中常驻生效、不主动释放：怒气共生充能效率 +20%（主人获 RP 时灵宠同步量 30%→36%）；仅在选择「怒气共生」协战时生效；不改变主人 RP 产出与 200 上限。",
+    "hooks": [
+      {
+        "hook": "ON_ACTION_DONE",
+        "when": {
+          "expr": "flag('coop_nuqiGongsheng') == 1"
+        },
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "MOD_STAT",
+            "stat": "rpSyncRatio",
+            "value": 0.36,
+            "desc": "怒气共生同步量 30%→36%（充能效率 +20%）"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_metal_07",
+    "name": "反射壁",
+    "side": "pet",
+    "elementOrCommon": "metal",
+    "sectOrElement": "metal",
+    "type": "辅助",
+    "target": "自身",
+    "cost": 2,
+    "costType": "spirit",
+    "multiplier": 0,
+    "hits": 1,
+    "statusChance": 0,
+    "attachStatus": null,
+    "perBattleLimit": null,
+    "duration": 2,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "受击时反弹 30% 伤害，持续 2 回合；标记 isReflect=true，深度 ≤2、第 2 层概率与倍率减半（4.3）；反弹不触发法宝；控制类不可由反噬附着。",
+    "hooks": [
+      {
+        "hook": "ON_REFLECT",
+        "oncePer": "turn",
+        "priorityClass": "DEFENSE_IMMUNE",
+        "ops": [
+          {
+            "op": "REFLECT",
+            "ratio": 0.3,
+            "desc": "受击时反弹 30% 伤害；isReflect=true，深度 ≤2、第 2 层概率与倍率减半；反弹不触发法宝"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_metal_08",
+    "name": "破甲嚎",
+    "side": "pet",
+    "elementOrCommon": "metal",
+    "sectOrElement": "metal",
+    "type": "控制",
+    "target": "敌单",
+    "cost": 2,
+    "costType": "spirit",
+    "multiplier": 0,
+    "hits": 1,
+    "statusChance": 1,
+    "attachStatus": "armorBreak",
+    "perBattleLimit": null,
+    "hitCheck": true,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "带命中判定，为目标附加 2 层裂甲；附着走 4.3 阈值（钳制 5%~95%）；不附加眩晕／冰封。",
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "STACK_STATUS",
+            "statusId": "armorBreak",
+            "stacks": 2,
+            "turns": 2,
+            "chance": 1,
+            "desc": "附加 2 层裂甲；附着走 4.3 阈值（钳制 5%~95%）；不附加眩晕／冰封"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_water_01",
+    "name": "澜击",
+    "side": "pet",
+    "elementOrCommon": "water",
+    "sectOrElement": "water",
+    "type": "普攻",
+    "target": "敌单",
+    "cost": 0,
+    "costType": "spirit",
+    "multiplier": 1,
+    "hits": 1,
+    "statusChance": 0,
+    "attachStatus": null,
+    "perBattleLimit": null,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "100% 法攻、必中；无异常附着；水系默认法攻。",
+    "hooks": []
+  },
+  {
+    "id": "pet_water_02",
+    "name": "寒潮刺",
+    "side": "pet",
+    "elementOrCommon": "water",
+    "sectOrElement": "water",
+    "type": "单体",
+    "target": "敌单",
+    "cost": 2,
+    "costType": "spirit",
+    "multiplier": 1.5,
+    "hits": 1,
+    "statusChance": 1,
+    "attachStatus": "frost",
+    "perBattleLimit": null,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "150% 法攻 +1 层寒霜；寒霜每层速度 −8%、上限 3 层；≥2 层的冰封转化按 4.4 掷骰。",
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "ADD_STATUS",
+            "statusId": "frost",
+            "stacks": 1,
+            "chance": 1,
+            "desc": "+1 层寒霜：每层速度 −8%、上限 3 层；≥2 层 65% 转冰封"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_water_03",
+    "name": "冰牢",
+    "side": "pet",
+    "elementOrCommon": "water",
+    "sectOrElement": "water",
+    "type": "控制",
+    "target": "敌单",
+    "cost": 2,
+    "costType": "spirit",
+    "multiplier": 1,
+    "hits": 1,
+    "statusChance": 1,
+    "attachStatus": "freeze",
+    "perBattleLimit": 1,
+    "hitCheck": true,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "带命中判定，100% 法攻 + 冰封 1 回合，每场 1 次；冰封跳过行动、受伤 −80%；结束保留 1 层寒霜（法宝冰封除外）。",
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "oncePer": "battle",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "ADD_STATUS",
+            "statusId": "freeze",
+            "stacks": 1,
+            "turns": 1,
+            "chance": 1,
+            "desc": "冰封 1 回合：跳过行动、受伤 −80%；结束保留 1 层寒霜（法宝冰封除外）"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_water_04",
+    "name": "沧浪涌",
+    "side": "pet",
+    "elementOrCommon": "water",
+    "sectOrElement": "water",
+    "type": "群攻",
+    "target": "敌全体",
+    "cost": 3,
+    "costType": "spirit",
+    "multiplier": 0.9,
+    "hits": 1,
+    "statusChance": 1,
+    "attachStatus": "frost",
+    "perBattleLimit": null,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "90% 法攻全体 +1 层寒霜；逐目标掷骰；元素反应按 4.3 固定顺序判定、每目标每回合最多 1 次。",
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "ADD_STATUS",
+            "statusId": "frost",
+            "stacks": 1,
+            "chance": 1,
+            "desc": "全体 +1 层寒霜，逐目标掷骰；元素反应按 4.3 固定顺序判定"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_water_05",
+    "name": "双潮叠",
+    "side": "pet",
+    "elementOrCommon": "water",
+    "sectOrElement": "water",
+    "type": "单体",
+    "target": "敌单",
+    "cost": 2,
+    "costType": "spirit",
+    "multiplier": 1.3,
+    "hits": 1,
+    "statusChance": 1,
+    "attachStatus": "frost",
+    "perBattleLimit": null,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "130% 法攻 +2 层寒霜；寒霜上限 3 层；达 2 层的冰封转化掷骰在反应结算后。",
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "STACK_STATUS",
+            "statusId": "frost",
+            "stacks": 2,
+            "chance": 1,
+            "desc": "+2 层寒霜，上限 3 层；冰封转化掷骰在反应结算后"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_water_06",
+    "name": "蚀念波",
+    "side": "pet",
+    "elementOrCommon": "water",
+    "sectOrElement": "water",
+    "type": "单体",
+    "target": "敌单",
+    "cost": 2,
+    "costType": "spirit",
+    "multiplier": 1.2,
+    "hits": 1,
+    "statusChance": 1,
+    "attachStatus": "thoughtErosion",
+    "perBattleLimit": null,
+    "hitCheck": true,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "带命中判定，120% 法攻 +1 层思潮侵蚀；思潮侵蚀状态抵抗 −5%/层、上限 3 层、2 回合；与沧澜人物被动同源、同类不叠乘。",
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "ADD_STATUS",
+            "statusId": "thoughtErosion",
+            "stacks": 1,
+            "turns": 2,
+            "chance": 1,
+            "desc": "+1 层思潮侵蚀：状态抵抗 −5%/层、上限 3 层、2 回合；同源同类不叠乘"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_water_07",
+    "name": "水镜",
+    "side": "pet",
+    "elementOrCommon": "water",
+    "sectOrElement": "water",
+    "type": "被动",
+    "target": "自身",
+    "cost": 0,
+    "costType": "spirit",
+    "multiplier": 0,
+    "hits": 1,
+    "statusChance": 0,
+    "attachStatus": null,
+    "perBattleLimit": null,
+    "isPassive": true,
+    "activeCast": false,
+    "occupiesCarrySlot": true,
+    "desc": "占技能槽、战斗中常驻生效、不主动释放：自身状态抵抗 +10%；作用于 4.3 附着阈值，最终仍钳制 5%~95%；与装备状态抵抗副词条相加。",
+    "hooks": [
+      {
+        "hook": "ON_BATTLE_INIT",
+        "oncePer": "battle",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "MOD_STAT",
+            "target": "self",
+            "stat": "statusResist",
+            "value": 0.1,
+            "desc": "自身状态抵抗 +10%，最终附着阈值钳制 5%~95%"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_water_08",
+    "name": "冰棱甲",
+    "side": "pet",
+    "elementOrCommon": "water",
+    "sectOrElement": "water",
+    "type": "辅助",
+    "target": "自身",
+    "cost": 2,
+    "costType": "spirit",
+    "multiplier": 0,
+    "hits": 1,
+    "statusChance": 0,
+    "attachStatus": "shield",
+    "perBattleLimit": 2,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "护盾＝最大气血 15% × 治疗系数，每场 2 次；被打破时对攻击者附 1 层寒霜；护盾按 4.4，附着走反噬链、固定 1 层。",
+    "hooks": [
+      {
+        "hook": "APPLY_SHIELD",
+        "oncePer": "battle",
+        "priorityClass": "SHIELD",
+        "ops": [
+          {
+            "op": "SHIELD",
+            "statusId": "shield",
+            "valuePctMaxHp": 0.15,
+            "healCoeffScale": true,
+            "desc": "护盾＝最大气血 15% × 治疗系数"
+          }
+        ]
+      },
+      {
+        "hook": "ON_REFLECT",
+        "when": {
+          "expr": "flag('shieldBroken') == 1"
+        },
+        "oncePer": "battle",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "ADD_STATUS",
+            "target": "attacker",
+            "statusId": "frost",
+            "stacks": 1,
+            "chance": 1,
+            "desc": "护盾被打破时对攻击者附 1 层寒霜，走反噬链、固定 1 层"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_wood_01",
+    "name": "藤击",
+    "side": "pet",
+    "elementOrCommon": "wood",
+    "sectOrElement": "wood",
+    "type": "普攻",
+    "target": "敌单",
+    "cost": 0,
+    "costType": "spirit",
+    "multiplier": 1,
+    "hits": 1,
+    "statusChance": 0,
+    "attachStatus": null,
+    "perBattleLimit": null,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "100% 法攻、必中；无异常附着；木系默认法攻。",
+    "hooks": []
+  },
+  {
+    "id": "pet_wood_02",
+    "name": "毒藤鞭",
+    "side": "pet",
+    "elementOrCommon": "wood",
+    "sectOrElement": "wood",
+    "type": "单体",
+    "target": "敌单",
+    "cost": 2,
+    "costType": "spirit",
+    "multiplier": 1.5,
+    "hits": 1,
+    "statusChance": 1,
+    "attachStatus": "vinePoison",
+    "perBattleLimit": null,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "150% 法攻 +1 层藤毒；藤毒每层每回合损失最大气血 8% 法伤、上限 3 层、每层独立 3 回合（4.4）。",
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "ADD_STATUS",
+            "statusId": "vinePoison",
+            "stacks": 1,
+            "turns": 3,
+            "chance": 1,
+            "desc": "+1 层藤毒：每层每回合损失最大气血 8% 法伤、上限 3 层、每层独立 3 回合"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_wood_03",
+    "name": "回春露",
+    "side": "pet",
+    "elementOrCommon": "wood",
+    "sectOrElement": "wood",
+    "type": "辅助",
+    "target": "友单",
+    "cost": 2,
+    "costType": "spirit",
+    "multiplier": 0,
+    "hits": 1,
+    "statusChance": 0,
+    "attachStatus": null,
+    "perBattleLimit": null,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "治疗＝法攻 ×180% × 治疗系数，不扶起倒地；与人物「回春术」同口径；治疗系数 1 + 灵 ×0.02。",
+    "hooks": [
+      {
+        "hook": "ON_ACTION_DONE",
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "HEAL",
+            "target": "allySingle",
+            "formula": "atkMag * 1.8 * healCoeff",
+            "reviveDowned": false,
+            "desc": "治疗＝法攻 ×180% × 治疗系数，不扶起倒地"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_wood_04",
+    "name": "春风拂",
+    "side": "pet",
+    "elementOrCommon": "wood",
+    "sectOrElement": "wood",
+    "type": "群攻",
+    "target": "敌全体",
+    "cost": 3,
+    "costType": "spirit",
+    "multiplier": 0.9,
+    "hits": 1,
+    "statusChance": 1,
+    "attachStatus": "vinePoison",
+    "perBattleLimit": null,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "90% 法攻全体 +1 层藤毒；已有藤毒者 50% 概率再叠 1 层；群体附着逐目标掷骰；藤毒上限仍为 3 层。",
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "ADD_STATUS",
+            "statusId": "vinePoison",
+            "stacks": 1,
+            "turns": 3,
+            "chance": 1,
+            "desc": "全体 +1 层藤毒，逐目标掷骰"
+          },
+          {
+            "op": "STACK_STATUS",
+            "statusId": "vinePoison",
+            "stacks": 1,
+            "turns": 3,
+            "chance": 0.5,
+            "desc": "已有藤毒者 50% 概率再叠 1 层，上限 3 层"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_wood_05",
+    "name": "寄生根",
+    "side": "pet",
+    "elementOrCommon": "wood",
+    "sectOrElement": "wood",
+    "type": "辅助",
+    "target": "敌单",
+    "cost": 2,
+    "costType": "spirit",
+    "multiplier": 0,
+    "hits": 1,
+    "statusChance": 1,
+    "attachStatus": "vinePoison",
+    "perBattleLimit": 2,
+    "hitCheck": true,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "带命中判定，每场 2 次，为目标叠加 2 层藤毒；与毒藤鞭共享藤毒层数上限，不另起新状态。",
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "oncePer": "battle",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "STACK_STATUS",
+            "statusId": "vinePoison",
+            "stacks": 2,
+            "turns": 3,
+            "chance": 1,
+            "desc": "叠加 2 层藤毒，与毒藤鞭共享层数上限"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_wood_06",
+    "name": "万木回春",
+    "side": "pet",
+    "elementOrCommon": "wood",
+    "sectOrElement": "wood",
+    "type": "群攻",
+    "target": "友全体",
+    "cost": 3,
+    "costType": "spirit",
+    "multiplier": 0,
+    "hits": 1,
+    "statusChance": 0,
+    "attachStatus": null,
+    "perBattleLimit": null,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "全体治疗＝法攻 ×90% × 治疗系数，不扶起倒地；与人物「万木复苏」区别：灵宠版无 RP 消耗、无溢出加成。",
+    "hooks": [
+      {
+        "hook": "ON_ACTION_DONE",
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "HEAL",
+            "target": "allyAll",
+            "formula": "atkMag * 0.9 * healCoeff",
+            "reviveDowned": false,
+            "desc": "全体治疗＝法攻 ×90% × 治疗系数，不扶起倒地；无 RP 消耗、无溢出加成"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_wood_07",
+    "name": "清蕙",
+    "side": "pet",
+    "elementOrCommon": "wood",
+    "sectOrElement": "wood",
+    "type": "被动",
+    "target": "自身",
+    "cost": 0,
+    "costType": "spirit",
+    "multiplier": 0,
+    "hits": 1,
+    "statusChance": 0,
+    "attachStatus": null,
+    "perBattleLimit": null,
+    "isPassive": true,
+    "activeCast": false,
+    "occupiesCarrySlot": true,
+    "desc": "占技能槽、战斗中常驻生效、不主动释放：自身被治疗时回复量 +10%；在治疗系数乘算之后生效；与捣药玉兔特有被动「捣药」（治疗他人额外）不重复。",
+    "hooks": [
+      {
+        "hook": "ON_ACTION_DONE",
+        "oncePer": "battle",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "MOD_STAT",
+            "target": "self",
+            "stat": "healReceivedBonus",
+            "value": 0.1,
+            "desc": "自身被治疗时回复量 +10%，在治疗系数乘算之后生效"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_wood_08",
+    "name": "荆棘甲",
+    "side": "pet",
+    "elementOrCommon": "wood",
+    "sectOrElement": "wood",
+    "type": "辅助",
+    "target": "自身",
+    "cost": 2,
+    "costType": "spirit",
+    "multiplier": 0,
+    "hits": 1,
+    "statusChance": 1,
+    "attachStatus": "vinePoison",
+    "perBattleLimit": null,
+    "perTurnLimit": 1,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "每回合 1 次，受击时对攻击者附 1 层藤毒；走 4.3 反噬链；异常固定 1 层且受原层数上限约束。",
+    "hooks": [
+      {
+        "hook": "ON_REFLECT",
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "ADD_STATUS",
+            "target": "attacker",
+            "statusId": "vinePoison",
+            "stacks": 1,
+            "turns": 3,
+            "chance": 1,
+            "desc": "受击时对攻击者附 1 层藤毒；走 4.3 反噬链、固定 1 层"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_fire_01",
+    "name": "焰爪",
+    "side": "pet",
+    "elementOrCommon": "fire",
+    "sectOrElement": "fire",
+    "type": "普攻",
+    "target": "敌单",
+    "cost": 0,
+    "costType": "spirit",
+    "multiplier": 1,
+    "hits": 1,
+    "statusChance": 0,
+    "attachStatus": null,
+    "perBattleLimit": null,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "100% 物攻、必中；无异常附着；火系普攻默认物攻。",
+    "hooks": []
+  },
+  {
+    "id": "pet_fire_02",
+    "name": "炎弹",
+    "side": "pet",
+    "elementOrCommon": "fire",
+    "sectOrElement": "fire",
+    "type": "单体",
+    "target": "敌单",
+    "cost": 2,
+    "costType": "spirit",
+    "multiplier": 1.6,
+    "hits": 1,
+    "statusChance": 1,
+    "attachStatus": "burn",
+    "perBattleLimit": null,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "160% 法攻 + 灼烧；灼烧每回合损失最大气血 8% 物伤、3 回合可刷新、受暴击直伤 +20%（4.4）。",
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "ADD_STATUS",
+            "statusId": "burn",
+            "stacks": 1,
+            "turns": 3,
+            "chance": 1,
+            "desc": "附加灼烧：每回合损失最大气血 8% 物伤、3 回合可刷新、受暴击直伤 +20%"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_fire_03",
+    "name": "烈焰风暴",
+    "side": "pet",
+    "elementOrCommon": "fire",
+    "sectOrElement": "fire",
+    "type": "群攻",
+    "target": "敌全体",
+    "cost": 3,
+    "costType": "spirit",
+    "multiplier": 0.95,
+    "hits": 1,
+    "statusChance": 1,
+    "attachStatus": "burn",
+    "perBattleLimit": null,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "95% 法攻全体 + 灼烧；逐目标掷骰；灼烧 DOT 不受五行／浮动／暴击、不产受击 RP。",
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "ADD_STATUS",
+            "statusId": "burn",
+            "stacks": 1,
+            "turns": 3,
+            "chance": 1,
+            "desc": "全体 + 灼烧，逐目标掷骰；DOT 不受五行／浮动／暴击、不产受击 RP"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_fire_04",
+    "name": "双焰斩",
+    "side": "pet",
+    "elementOrCommon": "fire",
+    "sectOrElement": "fire",
+    "type": "单体",
+    "target": "敌单",
+    "cost": 2,
+    "costType": "spirit",
+    "multiplier": 0.85,
+    "hits": 2,
+    "statusChance": 0,
+    "attachStatus": null,
+    "perBattleLimit": null,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "2 段各 85% 物攻，每段独立判暴击；暴击按 5%/×1.5；人物「连续攻击叠暴击」为门派被动，灵宠双段不叠。",
+    "hooks": [
+      {
+        "hook": "CALC_DAMAGE",
+        "oncePer": "turn",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          {
+            "op": "MOD_STAT",
+            "stat": "critRate",
+            "value": 0.05,
+            "desc": "每段独立判暴击（5%/×1.5）；灵宠双段不叠人物连续攻击暴击"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_fire_05",
+    "name": "焚心",
+    "side": "pet",
+    "elementOrCommon": "fire",
+    "sectOrElement": "fire",
+    "type": "辅助",
+    "target": "自身",
+    "cost": 2,
+    "costType": "spirit",
+    "multiplier": 0,
+    "hits": 1,
+    "statusChance": 0,
+    "attachStatus": null,
+    "perBattleLimit": 2,
+    "duration": 2,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "每场 2 次，自身物攻 +20%、2 回合；自损最大气血 10%（最低保留 1 点）；自损不致死、不产受击 RP、不触发法宝与反噬。",
+    "hooks": [
+      {
+        "hook": "ON_ACTION_DONE",
+        "oncePer": "battle",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "MOD_STAT",
+            "stat": "atkPhysBonus",
+            "value": 0.2,
+            "turns": 2,
+            "desc": "自身物攻 +20%、2 回合"
+          },
+          {
+            "op": "TRUE_DAMAGE",
+            "target": "self",
+            "valuePctMaxHp": 0.1,
+            "minHp": 1,
+            "desc": "自损最大气血 10%（最低保留 1 点）；护盾不拦、不产受击 RP、不触发法宝与反噬"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_fire_06",
+    "name": "余烬",
+    "side": "pet",
+    "elementOrCommon": "fire",
+    "sectOrElement": "fire",
+    "type": "被动",
+    "target": "自身",
+    "cost": 0,
+    "costType": "spirit",
+    "multiplier": 0,
+    "hits": 1,
+    "statusChance": 0,
+    "attachStatus": null,
+    "perBattleLimit": null,
+    "isPassive": true,
+    "activeCast": false,
+    "occupiesCarrySlot": true,
+    "desc": "占技能槽、战斗中常驻生效、不主动释放：自身攻击灼烧目标时伤害 +12%；与赤焰灵狐特有被动「狐火」（暴击附灼烧）分工；灼烧 DOT 不受此加成。",
+    "hooks": [
+      {
+        "hook": "PRE_DAMAGE",
+        "when": {
+          "expr": "has('burn') == 1"
+        },
+        "oncePer": "turn",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          {
+            "op": "MOD_STAT",
+            "stat": "damageBonus",
+            "value": 0.12,
+            "desc": "攻击灼烧目标时伤害 +12%；灼烧 DOT 不受此加成"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_fire_07",
+    "name": "炽燃阵",
+    "side": "pet",
+    "elementOrCommon": "fire",
+    "sectOrElement": "fire",
+    "type": "群攻",
+    "target": "敌全体",
+    "cost": 3,
+    "costType": "spirit",
+    "multiplier": 0.85,
+    "hits": 1,
+    "statusChance": 1,
+    "attachStatus": "burn",
+    "perBattleLimit": null,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "85% 法攻全体 + 灼烧；对已灼烧目标伤害 +10%；与「烈焰风暴」区别在已灼烧压制；元素反应优先于本技能增伤结算。",
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "ADD_STATUS",
+            "statusId": "burn",
+            "stacks": 1,
+            "turns": 3,
+            "chance": 1,
+            "desc": "全体 + 灼烧"
+          }
+        ]
+      },
+      {
+        "hook": "PRE_DAMAGE",
+        "when": {
+          "expr": "has('burn') == 1"
+        },
+        "oncePer": "turn",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          {
+            "op": "MOD_STAT",
+            "stat": "damageBonus",
+            "value": 0.1,
+            "desc": "对已灼烧目标伤害 +10%；元素反应优先于本技能增伤结算"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_fire_08",
+    "name": "火盾",
+    "side": "pet",
+    "elementOrCommon": "fire",
+    "sectOrElement": "fire",
+    "type": "辅助",
+    "target": "自身",
+    "cost": 2,
+    "costType": "spirit",
+    "multiplier": 0,
+    "hits": 1,
+    "statusChance": 0,
+    "attachStatus": "shield",
+    "perBattleLimit": 2,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "护盾＝最大气血 15% × 治疗系数，每场 2 次；被打破时对攻击者附灼烧；走反噬链、固定 1 层；灼烧按 4.4 结算。",
+    "hooks": [
+      {
+        "hook": "APPLY_SHIELD",
+        "oncePer": "battle",
+        "priorityClass": "SHIELD",
+        "ops": [
+          {
+            "op": "SHIELD",
+            "statusId": "shield",
+            "valuePctMaxHp": 0.15,
+            "healCoeffScale": true,
+            "desc": "护盾＝最大气血 15% × 治疗系数"
+          }
+        ]
+      },
+      {
+        "hook": "ON_REFLECT",
+        "when": {
+          "expr": "flag('shieldBroken') == 1"
+        },
+        "oncePer": "battle",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "ADD_STATUS",
+            "target": "attacker",
+            "statusId": "burn",
+            "stacks": 1,
+            "turns": 3,
+            "chance": 1,
+            "desc": "护盾被打破时对攻击者附灼烧，走反噬链、固定 1 层"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_earth_01",
+    "name": "岩击",
+    "side": "pet",
+    "elementOrCommon": "earth",
+    "sectOrElement": "earth",
+    "type": "普攻",
+    "target": "敌单",
+    "cost": 0,
+    "costType": "spirit",
+    "multiplier": 1,
+    "hits": 1,
+    "statusChance": 0,
+    "attachStatus": null,
+    "perBattleLimit": null,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "100% 物攻、必中；无异常附着；土系默认物攻。",
+    "hooks": []
+  },
+  {
+    "id": "pet_earth_02",
+    "name": "碎岩击",
+    "side": "pet",
+    "elementOrCommon": "earth",
+    "sectOrElement": "earth",
+    "type": "单体",
+    "target": "敌单",
+    "cost": 2,
+    "costType": "spirit",
+    "multiplier": 1.5,
+    "hits": 1,
+    "statusChance": 1,
+    "attachStatus": "rockPress",
+    "perBattleLimit": null,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "150% 物攻 + 岩压；岩压伤害 −15%、2 回合可刷新（4.4）。",
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "ADD_STATUS",
+            "statusId": "rockPress",
+            "stacks": 1,
+            "turns": 2,
+            "chance": 1,
+            "desc": "岩压：伤害 −15%、2 回合可刷新"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_earth_03",
+    "name": "地动",
+    "side": "pet",
+    "elementOrCommon": "earth",
+    "sectOrElement": "earth",
+    "type": "群攻",
+    "target": "敌全体",
+    "cost": 3,
+    "costType": "spirit",
+    "multiplier": 0.9,
+    "hits": 1,
+    "statusChance": 1,
+    "attachStatus": "rockPress",
+    "perBattleLimit": null,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "90% 物攻全体 + 岩压；逐目标掷骰；岩压可刷新、不叠层。",
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "ADD_STATUS",
+            "statusId": "rockPress",
+            "stacks": 1,
+            "turns": 2,
+            "chance": 1,
+            "desc": "全体 + 岩压，逐目标掷骰；可刷新、不叠层"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_earth_04",
+    "name": "嘲讽吼",
+    "side": "pet",
+    "elementOrCommon": "earth",
+    "sectOrElement": "earth",
+    "type": "控制",
+    "target": "敌全体",
+    "cost": 2,
+    "costType": "spirit",
+    "multiplier": 0,
+    "hits": 1,
+    "statusChance": 1,
+    "attachStatus": "taunt",
+    "perBattleLimit": 1,
+    "hitCheck": true,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "敌方全体嘲讽 1 回合，每场 1 次；嘲讽强制以最高伤害倍数的单体技能锁定该灵宠、防御可解；与人物「狮子吼」（单体 2 回合）区分。",
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "oncePer": "battle",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "TAUNT",
+            "statusId": "taunt",
+            "stacks": 1,
+            "turns": 1,
+            "chance": 1,
+            "desc": "敌方全体嘲讽 1 回合；防御可解嘲（仅免目标锁定）"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_earth_05",
+    "name": "磐石甲",
+    "side": "pet",
+    "elementOrCommon": "earth",
+    "sectOrElement": "earth",
+    "type": "辅助",
+    "target": "自身",
+    "cost": 2,
+    "costType": "spirit",
+    "multiplier": 0,
+    "hits": 1,
+    "statusChance": 0,
+    "attachStatus": "shield",
+    "perBattleLimit": 2,
+    "duration": 3,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "护盾＝最大气血 20% × 治疗系数，持续 3 回合，每场 2 次；按 4.4 护盾规则结算。",
+    "hooks": [
+      {
+        "hook": "APPLY_SHIELD",
+        "oncePer": "battle",
+        "priorityClass": "SHIELD",
+        "ops": [
+          {
+            "op": "SHIELD",
+            "statusId": "shield",
+            "valuePctMaxHp": 0.2,
+            "healCoeffScale": true,
+            "turns": 3,
+            "desc": "护盾＝最大气血 20% × 治疗系数，持续 3 回合"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_earth_06",
+    "name": "陷地",
+    "side": "pet",
+    "elementOrCommon": "earth",
+    "sectOrElement": "earth",
+    "type": "控制",
+    "target": "敌单",
+    "cost": 2,
+    "costType": "spirit",
+    "multiplier": 0,
+    "hits": 1,
+    "statusChance": 1,
+    "attachStatus": "rockPress",
+    "perBattleLimit": null,
+    "hitCheck": true,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "带命中判定，目标附加岩压并延长至 3 回合；岩压可刷新、不叠层；伤害 −15% 按 4.4 单一状态结算。",
+    "hooks": [
+      {
+        "hook": "ON_STATUS_ATTACH",
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "REFRESH_STATUS",
+            "statusId": "rockPress",
+            "stacks": 1,
+            "turns": 3,
+            "chance": 1,
+            "desc": "附加岩压并延长至 3 回合；可刷新、不叠层"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_earth_07",
+    "name": "厚土",
+    "side": "pet",
+    "elementOrCommon": "earth",
+    "sectOrElement": "earth",
+    "type": "被动",
+    "target": "自身",
+    "cost": 0,
+    "costType": "spirit",
+    "multiplier": 0,
+    "hits": 1,
+    "statusChance": 0,
+    "attachStatus": null,
+    "perBattleLimit": null,
+    "isPassive": true,
+    "activeCast": false,
+    "occupiesCarrySlot": true,
+    "desc": "占技能槽、战斗中常驻生效、不主动释放：自身受到 DOT（藤毒／灼烧）伤害时减伤 30%；DOT 仍受守势与伤害下限 1 约束；与玄甲小龟「玄甲」（气血 >50% 减伤）分工。",
+    "hooks": [
+      {
+        "hook": "PRE_DAMAGE",
+        "when": {
+          "expr": "flag('isDot') == 1"
+        },
+        "oncePer": "turn",
+        "priorityClass": "DAMAGE_MOD",
+        "ops": [
+          {
+            "op": "MOD_STAT",
+            "stat": "dotDamageReduction",
+            "value": 0.3,
+            "desc": "受到 DOT（藤毒／灼烧）伤害时减伤 30%"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pet_earth_08",
+    "name": "岩刺",
+    "side": "pet",
+    "elementOrCommon": "earth",
+    "sectOrElement": "earth",
+    "type": "辅助",
+    "target": "自身",
+    "cost": 2,
+    "costType": "spirit",
+    "multiplier": 0,
+    "hits": 1,
+    "statusChance": 1,
+    "attachStatus": "rockPress",
+    "perBattleLimit": null,
+    "perTurnLimit": 1,
+    "isPassive": false,
+    "activeCast": true,
+    "occupiesCarrySlot": true,
+    "desc": "每回合 1 次，受击时对攻击者附加岩压；走 4.3 反噬链；岩压按 4.4 单次附着、2 回合可刷新。",
+    "hooks": [
+      {
+        "hook": "ON_REFLECT",
+        "oncePer": "turn",
+        "priorityClass": "OTHER",
+        "ops": [
+          {
+            "op": "ADD_STATUS",
+            "target": "attacker",
+            "statusId": "rockPress",
+            "stacks": 1,
+            "turns": 2,
+            "chance": 1,
+            "desc": "受击时对攻击者附加岩压；走 4.3 反噬链、2 回合可刷新"
+          }
+        ]
+      }
+    ]
+  }
+]
