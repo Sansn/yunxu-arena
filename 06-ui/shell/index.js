@@ -1230,6 +1230,7 @@ export function createShell({ root, cfg, progression, BattleSession, createTeamB
         clientEvents: [], deltaCount: 0, queueSize: 1, acceptableDiff: 0.08, waitedSec: 0
       };
       S.pvp = P;
+      render(); // S.pvp 赋值后须重建 PVP 工具栏与战斗挂载点
       // 注入匹配回调：masterSeed 仅转交 BattleSession 与服务端，不落客户端状态
       const rawPoll = gateway.poll.bind(gateway);
       gateway.poll = dt => {
@@ -1272,6 +1273,7 @@ export function createShell({ root, cfg, progression, BattleSession, createTeamB
     P.mySide = myIsA ? 'A' : 'B';
     P.clientVersion = 0;
     P.status = 'MATCHED';
+    P.queueSize = 0; // 配对成功后队列已清空，避免残留排队人数
     const mine = myIsA ? m.a : m.b;
     const theirs = myIsA ? m.b : m.a;
     // 注意：不保存 m.masterSeed，直接转交 BattleSession 构造与服务端 addSession
@@ -1307,7 +1309,7 @@ export function createShell({ root, cfg, progression, BattleSession, createTeamB
     // 战前公示：双方有效战力/差距/先后手（master_seed 不下发）
     toast(`PVP 配对成功：先后手 ${P.matchInfo.firstMoverIsMe ? '我方先手' : '对方先手'}，有效战力差 ${pct(P.matchInfo.powerDiff)}`, 'success');
     applyPvpResponse(sendPvp('HEARTBEAT', { battleId: m.battleId, lastVersion: 0, includeSnapshot: true }));
-    if (S.view === 'pvp') mountPvpBattleView();
+    if (S.view === 'pvp') render(); // 重建工具栏（含断线/重连）并挂载 PVP 战斗视图
   }
   function mountPvpBattleView() {
     const mount = stageEl?.querySelector('#yx-pvp-battle-mount');

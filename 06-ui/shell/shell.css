@@ -249,7 +249,7 @@
 .yx-pvp-metrics b { font-size: 13px; color: var(--yx-gold); overflow-wrap: anywhere; }
 .yx-pvp-status { margin: 10px 0; }
 .yx-pvp-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0; padding: 8px 10px; border: 1px solid var(--yx-line); border-radius: 3px; }
-.yx-pvp-battle-mount { min-height: 360px; max-height: 520px; }
+.yx-pvp-battle-mount { height: 520px; min-height: 360px; max-height: 520px; }
 .yx-interact-card { padding: 12px 14px; border: 1px solid var(--yx-cinnabar); border-radius: 3px; background: rgba(224, 100, 77, .1); margin: 10px 0; }
 .yx-interact-card b { color: var(--yx-cinnabar); }
 .yx-interact-card > div { margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; }

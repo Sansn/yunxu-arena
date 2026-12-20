@@ -833,7 +833,9 @@ export function createBattleView({ mount, cfg, onCommand, onFinish, onToast } = 
         break;
       }
       case 'REACTION': {
-        const reaction = index.reactions.find(r => r.name === p.reactionName || r.id === p.reactionId);
+        const reaction = (p.reactionId && index.reactions.get(p.reactionId))
+          || (p.reactionName && index.reactions.get(p.reactionName))
+          || [...index.reactions.values()].find(r => r.id === p.reactionId || r.name === p.reactionName);
         summary = `${prefix} ${tName} 触发元素反应「${p.reactionName || reaction?.name || p.reactionId || '元素反应'}」${p.cost ? `（额外消耗 ${p.cost} ${p.costType === 'spirit' ? '灵力' : 'MP'}）` : ''}`;
         tags.push('元素反应');
         details = `<div class="bv-extra">${esc(reaction?.desc || reaction?.effect || '需两状态达层数门槛；每目标每回合最多 1 次反应，多反应按 金→水→木→火→土（R4）')}</div>`;
@@ -1342,7 +1344,7 @@ export function createBattleView({ mount, cfg, onCommand, onFinish, onToast } = 
   function pumpLive() {
     if (destroyed || mode !== 'live' || !livePumping) return;
     if (pendingInteract) {
-      const hasResolveAhead = liveQueue.slice(liveHead, liveHead + 24).some(e => e.type === 'INTERACT_RESOLVE');
+      const hasResolveAhead = liveQueue.slice(liveHead).some(e => e.type === 'INTERACT_RESOLVE' || e.type === 'BATTLE_END');
       if (!hasResolveAhead) { livePumpTimer = later(pumpLive, 250); return; }
     }
     if (liveHead >= liveQueue.length) {
@@ -1362,8 +1364,10 @@ export function createBattleView({ mount, cfg, onCommand, onFinish, onToast } = 
     renderBoard();
     renderCommandDeck();
     playBeatFx(beat);
-    const duration = meta ? META_BEAT_MS : BEAT_MS;
-    livePumpTimer = later(pumpLive, duration / speed);
+    const unit = (meta ? META_BEAT_MS : BEAT_MS) / speed;
+    const backlog = liveQueue.length - liveHead;
+    const duration = backlog > 24 ? Math.max(35, unit / 8) : unit;
+    livePumpTimer = later(pumpLive, duration);
   }
   function startLivePump() {
     if (livePumping || destroyed || mode !== 'live') return;
