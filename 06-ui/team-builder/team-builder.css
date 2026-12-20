@@ -226,6 +226,7 @@
 .tb-point-gain { font-size: 9px; color: var(--muted, #95a6c4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tb-row-actions { display: flex; align-items: center; gap: 6px; margin-top: 7px; flex-wrap: wrap; }
 .tb-borrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 7px; padding-top: 6px; border-top: 1px dashed var(--tb-line); }
+.tb-pool-stat { flex: 1 1 100%; line-height: 1.45; color: var(--gold, #e8c37a); }
 .tb-borrow-note { flex: 1 1 100%; line-height: 1.4; }
 
 /* 技能槽 */

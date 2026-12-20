@@ -52,6 +52,29 @@ check('默认构筑与合法校验', () => {
   return `A/B 均合法`;
 });
 
+check('灵脉池：注入/借入守恒与透支拦截', () => {
+  const b = JSON.parse(JSON.stringify(buildA));
+  const zero = slot => { for (const k of Object.keys(slot.points)) slot.points[k] = 0; };
+  zero(b.heroSlots[0]); zero(b.heroSlots[1]);
+  const apply = (deposits, borrows) => {
+    const c = JSON.parse(JSON.stringify(b));
+    c.spiritPool = { deposits, borrows };
+    c.borrowOut = deposits.map((times, i) => times > 0 ? { fromIndex: i, toIndex: -1, times } : null).filter(Boolean);
+    c.heroSlots.forEach((h, i) => {
+      h.lendCount = deposits[i] || 0;
+      delete h.borrowed;
+      if (borrows[i] > 0) h.borrowed = { times: borrows[i], points: borrows[i] * 2, includedInPoints: false, fromPool: true };
+    });
+    return derive.validateBuild(c, 'SINGLE', CONFIG);
+  };
+  const ok = apply([2, 0, 0, 0, 0], [0, 2, 0, 0, 0]);
+  assert.equal(ok.valid, true, '合法池分配应通过: ' + ok.errors.join('; '));
+  const bad = apply([2, 0, 0, 0, 0], [0, 3, 0, 0, 0]);
+  assert.equal(bad.valid, false, '池透支应判非法');
+  assert.ok(bad.errors.some(e => e.includes('灵脉池借入')), '应给出灵脉池透支提示: ' + bad.errors.join('; '));
+  return `注入 2 次→池 4 点 / 借入 2 次合法 / 借入 3 次拦截`;
+});
+
 let hash1, hash2, lastState;
 check('单人完整对局 + 确定性回放', () => {
   const run = () => {

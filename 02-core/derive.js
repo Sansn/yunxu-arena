@@ -696,6 +696,15 @@ export function validateBuild(build, source, cfg) {
     if (!isObj(rec)) continue;
     addLend(num(rec.fromIndex ?? rec.fromHeroIndex ?? rec.heroIndex ?? rec.ownerIndex, -1), num(rec.times ?? rec.count, 0));
   }
+  // 灵脉池：借入总量不得透支池内可用修为
+  if (isObj(b.spiritPool)) {
+    const depositTimes = asArray(b.spiritPool.deposits).reduce((n, v) => n + Math.max(0, Math.round(num(v, 0))), 0);
+    const poolBorrowTimes = asArray(b.spiritPool.borrows).reduce((n, v) => n + Math.max(0, Math.round(num(v, 0))), 0);
+    const inGain = num(C.attributes.borrow?.inGain, 2);
+    if (poolBorrowTimes * inGain > depositTimes * inGain) {
+      errors.push(`灵脉池借入 ${poolBorrowTimes * inGain} 点超过池内可用 ${depositTimes * inGain} 点`);
+    }
+  }
 
   heroes.forEach((slot, i) => {
     const tag = `${idPrefix}${i}`;

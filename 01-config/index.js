@@ -1793,8 +1793,8 @@ export const CONFIG = {
       }
     ],
     "borrow": {
-      "name": "借用修为",
-      "desc": "可借点数 = 50 − 当前已分配点数；借出方扣 3 点、借入方得 2 点（1 点蒸发）；境界按已分配（含借入）点数实时判定；借出方因借点掉境界时保留原境界被动，仅被动保留（R6 默认同时保留原战力加成系数）。",
+      "name": "灵脉池",
+      "desc": "角色可将未分配修为按 3 点/次注入灵脉池，池得 2 点/次（1 点蒸发）；其他角色可按 2 点/次从池借入。境界按已分配（含借入）点数实时判定；注入方因扣点掉境界时保留原境界被动与战力加成系数（R6 默认同时保留原战力加成系数）。",
       "source": "3.2/2.3/R6",
       "outCost": 3,
       "inGain": 2,
@@ -1804,13 +1804,13 @@ export const CONFIG = {
       "judgeRealmByAllocatedIncludingBorrowed": true,
       "maxBorrow": {
         "name": "借点上限口径",
-        "desc": "可借点数 = 50 − 当前已分配点数；借出方可借点数 ≥ 3 × 借出次数（2.3 战前校验）；借入方已分配（含借入）点数不超过 50 点。",
+        "desc": "注入上限 floor((50 − 自有点)/3)；借入 ≤ 50 − 自有点；灵脉池借入总量不得超过池内可用修为（2.3 战前校验）。",
         "source": "3.2/2.3",
         "availableToLendFormula": "50 − 当前已分配点数",
         "maxLendTimesFormula": "floor((50 − 当前已分配点数) / 3)",
         "maxBorrowInPointsFormula": "50 − 当前已分配点数",
         "maxBorrowInTimesFormula": "floor((50 − 当前已分配点数) / 2)",
-        "validationRule": "借出方可借点数 ≥ 3 × 借出次数",
+        "validationRule": "灵脉池借入总量 ≤ 池内可用修为；注入方自有点 ≥ 3 × 注入次数",
         "sources": {
           "availableToLendFormula": "3.2",
           "maxLendTimesFormula": "3.2/2.3",
