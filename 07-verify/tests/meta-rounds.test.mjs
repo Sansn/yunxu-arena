@@ -18,7 +18,7 @@ test('境界被动：每满 10 点触发，战力加成系数上限 +50%', () =>
   eq(realms.length, rc.realmCount, '境界档数应与配置一致');
   eq(rc.stepPoints, 10, '每 10 点分配触发一次境界');
   eq(rc.powerBonusCap, 0.5, '有效战力加成系数上限应为 +50%');
-  const thresholds = [10, 20, 30, 40, 50];
+  const thresholds = [10, 20, 30, 40, 50, 60, 70, 80];
   for (let i = 0; i < realms.length; i++) {
     const r = realms[i];
     eq(r.minAllocatedPoints, thresholds[i], `${r.key} 触发点数应为 ${thresholds[i]}`);
@@ -46,6 +46,20 @@ test('R6 借出修为掉境界：retainedRealm 保留原境界被动与战力加
   eq(snap.realm, 'huashen', '保留原境界');
   eq(snap.powerCoef, Number(huashen.powerCoef), '保留原境界战力系数');
   eq(snap.passive?.name, huashen.passive.name, '保留原境界被动');
+});
+
+test('灵脉池新增三境：60/70/80 被动与系数生效（含借入跨档）', () => {
+  const s60 = deriveHeroAttributes({ points: pts(60, 0, 0, 0, 0), sectId: 'lingxiao' }, cfg);
+  eq(s60.realm, 'lianxu', '60 点应进入炼虚');
+  near(s60.critDamageBonus, 0.08, 1e-9, '炼虚应 +8% 暴击伤害');
+  const s70 = deriveHeroAttributes({ points: pts(70, 0, 0, 0, 0), sectId: 'lingxiao' }, cfg);
+  eq(s70.realm, 'heti', '70 点应进入合体');
+  near(s70.healEffect, 0.10, 1e-9, '合体应 +10% 治疗增效');
+  const s80 = deriveHeroAttributes({ points: pts(50, 0, 0, 0, 0), borrowed: { points: 30 }, sectId: 'lingxiao' }, cfg);
+  eq(s80.realm, 'dacheng', '50 自有点 + 30 借入应进入大乘');
+  near(s80.statusHit - Number(cfg.constants.combat.statusHitBase ?? 0), 0.06, 1e-9, '大乘应 +6% 状态命中');
+  near(s80.statusResist - Number(cfg.constants.combat.statusResistBase ?? 0), 0.06, 1e-9, '大乘应 +6% 状态抵抗');
+  assert(s80.powerCoef <= Number(cfg.attributes.realmConfig.powerBonusCap), '战力系数不得超过上限');
 });
 
 test('治疗系数：base + 灵有效点数×perSpirit，且随借入灵点提升', () => {

@@ -72,7 +72,11 @@ check('灵脉池：注入/借入守恒与透支拦截', () => {
   const bad = apply([2, 0, 0, 0, 0], [0, 3, 0, 0, 0]);
   assert.equal(bad.valid, false, '池透支应判非法');
   assert.ok(bad.errors.some(e => e.includes('灵脉池借入')), '应给出灵脉池透支提示: ' + bad.errors.join('; '));
-  return `注入 2 次→池 4 点 / 借入 2 次合法 / 借入 3 次拦截`;
+  const overInject = apply([11, 0, 0, 0, 0], [0, 0, 0, 0, 0]);
+  assert.ok(overInject.errors.some(e => e.includes('超过上限 10 次')), '注入 11 次应拦截: ' + overInject.errors.join('; '));
+  const overAlloc = apply([0, 0, 0, 0, 0], [0, 41, 0, 0, 0]);
+  assert.ok(overAlloc.errors.some(e => e.includes('超过可借点数')), '自有点+借入 82 点应拦截: ' + overAlloc.errors.join('; '));
+  return `注入 2 次→池 4 点 / 借入 2 次合法 / 透支·11次注入·82点借入均拦截`;
 });
 
 let hash1, hash2, lastState;

@@ -738,20 +738,25 @@ export function validateBuild(build, source, cfg) {
       const inPoints = borrowed.points != null ? num(borrowed.points, 0) : times * num(C.attributes.borrow?.inGain, 0);
       const included = borrowed.includedInPoints === true || borrowed.points == null && borrowed.times == null && borrowed.count == null;
       const baseOwn = included ? ownPoints - inPoints : ownPoints;
-      const available = heroFree - baseOwn;
+      const allocCap = num(C.attributes.borrow?.maxAllocatedPoints, 80);
+      const available = allocCap - baseOwn;
       if (inPoints > available) {
-        errors.push(`${tag} 借入 ${inPoints} 点超过可借点数 ${available}（50 − 当前已分配点数）`);
+        errors.push(`${tag} 借入 ${inPoints} 点超过可借点数 ${available}（${allocCap} − 当前自有点）`);
       }
       if (Number.isInteger(borrowed.fromIndex ?? borrowed.fromHeroIndex ?? borrowed.ownerIndex)) {
         addLend(num(borrowed.fromIndex ?? borrowed.fromHeroIndex ?? borrowed.ownerIndex, -1), times);
       }
     }
     const lendCount = getLendCount(slot);
+    const maxInjectTimes = num(C.attributes.borrow?.maxInjectTimes, 10);
+    if (lendCount > maxInjectTimes) {
+      errors.push(`${tag} 灵脉池注入 ${lendCount} 次超过上限 ${maxInjectTimes} 次`);
+    }
     if (lendCount > 0) {
       const available = heroFree - ownPoints;
       const need = lendCount * num(C.attributes.borrow?.outCost, 3);
       if (available < need) {
-        errors.push(`${tag} 借出方可借点数 ${available} 不足 ${need}（3 × ${lendCount} 次借出）`);
+        errors.push(`${tag} 可注入点数 ${available} 不足 ${need}（3 × ${lendCount} 次注入）`);
       }
     }
     if (slot.realm && !validRealms.has(slot.realm)) errors.push(`${tag} 原境界「${slot.realm}」非法`);

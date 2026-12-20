@@ -513,17 +513,17 @@
   },
   "realmConfig": {
     "name": "境界判定与战力加成通则",
-    "desc": "每角色 50 点自由分配，每满 10 点分配触发境界（炼气/筑基/金丹/元婴/化神）；境界按已分配（含借入）点数实时判定；借出方因借点掉境界时保留原境界被动（R6 默认同时保留战力加成系数）；有效战力加成系数上限 +50%。",
+    "desc": "每角色 50 点自由分配，借入后已分配（含借入）最高 80 点；每满 10 点分配触发境界（炼气/筑基/金丹/元婴/化神/炼虚/合体/大乘，共 8 境）；境界按已分配（含借入）点数实时判定；注入方因扣点掉境界时保留原境界被动（R6 默认同时保留战力加成系数）；有效战力加成系数上限 +50%。",
     "source": "3.2/3.6/R6",
     "stepPoints": 10,
-    "realmCount": 5,
+    "realmCount": 8,
     "powerBonusCap": 0.5,
     "judgeByAllocatedIncludingBorrowed": true,
     "keepOriginalPassiveOnBorrowOut": true,
     "keepOriginalPowerCoefOnBorrowOut": true,
     "sources": {
       "stepPoints": "3.2",
-      "realmCount": "3.2",
+      "realmCount": "3.2/灵脉池扩展",
       "powerBonusCap": "3.6",
       "judgeByAllocatedIncludingBorrowed": "3.2",
       "keepOriginalPassiveOnBorrowOut": "3.2",
@@ -728,11 +728,132 @@
         "powerCoef": "3.6",
         "passive.value": "3.2"
       }
+    },
+    {
+      "key": "lianxu",
+      "name": "炼虚",
+      "desc": "已分配点数 ≥60 触发；被动 +8% 暴击伤害；战力加成系数 +8%。",
+      "minAllocatedPoints": 60,
+      "powerCoef": 0.08,
+      "passive": {
+        "name": "炼虚被动·暴击伤害 +8%",
+        "desc": "自身暴击伤害 +8%（作用于 4.3 暴伤加成）。",
+        "stat": "critDamage",
+        "value": 0.08,
+        "mode": "add",
+        "source": "灵脉池扩展",
+        "hooks": [
+          {
+            "hook": "ON_BATTLE_INIT",
+            "oncePer": "battle",
+            "priorityClass": "OTHER",
+            "ops": [
+              {
+                "op": "MOD_STAT",
+                "stat": "critDamage",
+                "value": 0.08,
+                "mode": "add",
+                "desc": "炼虚 +8% 暴击伤害"
+              }
+            ]
+          }
+        ]
+      },
+      "source": "灵脉池扩展/3.2/3.6",
+      "sources": {
+        "minAllocatedPoints": "灵脉池扩展",
+        "powerCoef": "灵脉池扩展",
+        "passive.value": "灵脉池扩展"
+      }
+    },
+    {
+      "key": "heti",
+      "name": "合体",
+      "desc": "已分配点数 ≥70 触发；被动 +10% 治疗增效；战力加成系数 +8%。",
+      "minAllocatedPoints": 70,
+      "powerCoef": 0.08,
+      "passive": {
+        "name": "合体被动·治疗增效 +10%",
+        "desc": "自身治疗生效 +10%。",
+        "stat": "healEffect",
+        "value": 0.1,
+        "mode": "add",
+        "source": "灵脉池扩展",
+        "hooks": [
+          {
+            "hook": "ON_BATTLE_INIT",
+            "oncePer": "battle",
+            "priorityClass": "OTHER",
+            "ops": [
+              {
+                "op": "MOD_STAT",
+                "stat": "healEffect",
+                "value": 0.1,
+                "mode": "add",
+                "desc": "合体 +10% 治疗增效"
+              }
+            ]
+          }
+        ]
+      },
+      "source": "灵脉池扩展/3.2/3.6",
+      "sources": {
+        "minAllocatedPoints": "灵脉池扩展",
+        "powerCoef": "灵脉池扩展",
+        "passive.value": "灵脉池扩展"
+      }
+    },
+    {
+      "key": "dacheng",
+      "name": "大乘",
+      "desc": "已分配点数 ≥80 触发；被动 +6% 状态命中与 +6% 状态抵抗；战力加成系数 +9%。",
+      "minAllocatedPoints": 80,
+      "powerCoef": 0.09,
+      "passive": {
+        "name": "大乘被动·状态命中/抵抗 +6%",
+        "desc": "自身状态命中 +6%、状态抵抗 +6%。",
+        "stats": [
+          "statusHit",
+          "statusResist"
+        ],
+        "value": 0.06,
+        "mode": "add",
+        "source": "灵脉池扩展",
+        "hooks": [
+          {
+            "hook": "ON_BATTLE_INIT",
+            "oncePer": "battle",
+            "priorityClass": "OTHER",
+            "ops": [
+              {
+                "op": "MOD_STAT",
+                "stat": "statusHit",
+                "value": 0.06,
+                "mode": "add",
+                "desc": "大乘 +6% 状态命中"
+              },
+              {
+                "op": "MOD_STAT",
+                "stat": "statusResist",
+                "value": 0.06,
+                "mode": "add",
+                "desc": "大乘 +6% 状态抵抗"
+              }
+            ]
+          }
+        ]
+      },
+      "source": "灵脉池扩展/3.2/3.6",
+      "sources": {
+        "minAllocatedPoints": "灵脉池扩展",
+        "powerCoef": "灵脉池扩展",
+        "passive.value": "灵脉池扩展"
+      }
     }
   ],
   "borrow": {
     "name": "灵脉池",
-    "desc": "角色可将未分配修为按 3 点/次注入灵脉池，池得 2 点/次（1 点蒸发）；其他角色可按 2 点/次从池借入。境界按已分配（含借入）点数实时判定；注入方因扣点掉境界时保留原境界被动与战力加成系数（R6 默认同时保留原战力加成系数）。",
+    "desc": "角色可将未分配修为按 3 点/次注入灵脉池，池得 2 点/次（1 点蒸发），每角色最多注入 10 次；其他角色可按 2 点/次从池借入，自有点 + 借入点 ≤ 80。境界按已分配（含借入）点数每满 10 点实时判定（共 8 境，至 80 点）；注入方因扣点掉境界时保留原境界被动与战力加成系数（R6）。",
     "source": "3.2/2.3/R6",
     "outCost": 3,
     "inGain": 2,
@@ -742,19 +863,19 @@
     "judgeRealmByAllocatedIncludingBorrowed": true,
     "maxBorrow": {
       "name": "借点上限口径",
-      "desc": "注入上限 floor((50 − 自有点)/3)；借入 ≤ 50 − 自有点；灵脉池借入总量不得超过池内可用修为（2.3 战前校验）。",
+      "desc": "注入次数上限 10 次/角色（每次扣未分配 3 点、池得 2 点）；借入 ≤ 80 − 自有点；灵脉池借入总量不得超过池内可用修为（战前校验）。",
       "source": "3.2/2.3",
       "availableToLendFormula": "50 − 当前已分配点数",
-      "maxLendTimesFormula": "floor((50 − 当前已分配点数) / 3)",
-      "maxBorrowInPointsFormula": "50 − 当前已分配点数",
-      "maxBorrowInTimesFormula": "floor((50 − 当前已分配点数) / 2)",
-      "validationRule": "灵脉池借入总量 ≤ 池内可用修为；注入方自有点 ≥ 3 × 注入次数",
+      "maxLendTimesFormula": "min(10, floor((50 − 当前已分配点数) / 3))",
+      "maxBorrowInPointsFormula": "80 − 当前自有点",
+      "maxBorrowInTimesFormula": "floor((80 − 当前自有点) / 2)",
+      "validationRule": "注入次数 ≤ 10 且自有点 ≥ 3 × 注入次数；自有点 + 借入点 ≤ 80；灵脉池借入总量 ≤ 池内可用修为",
       "sources": {
         "availableToLendFormula": "3.2",
-        "maxLendTimesFormula": "3.2/2.3",
-        "maxBorrowInPointsFormula": "3.2",
-        "maxBorrowInTimesFormula": "3.2",
-        "validationRule": "2.3"
+        "maxLendTimesFormula": "灵脉池扩展",
+        "maxBorrowInPointsFormula": "灵脉池扩展",
+        "maxBorrowInTimesFormula": "灵脉池扩展",
+        "validationRule": "灵脉池扩展/2.3"
       }
     },
     "sources": {
@@ -782,7 +903,9 @@
           }
         ]
       }
-    ]
+    ],
+    "maxInjectTimes": 10,
+    "maxAllocatedPoints": 80
   },
   "healCoeff": {
     "name": "治疗系数",
