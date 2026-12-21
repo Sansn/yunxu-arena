@@ -106,7 +106,16 @@ check('灵脉池：注入/借入守恒与透支拦截', () => {
   zero(overTimes.heroSlots[0]); zero(overTimes.heroSlots[2]);
   const overTimesRes = derive.validateBuild(overTimes, 'SINGLE', CONFIG);
   assert.ok(overTimesRes.errors.some(e => e.includes('超过上限 15 次')), '借入 16 次应拦截: ' + overTimesRes.errors.join('; '));
-  return `注入 2 次→池 4 点 / 借入 2 次并入加点提升属性 / 未借入 60 点·透支·11次注入·82点借入·16次借入均拦截 / 15次借入(50+30=80)合法`;
+  // 注入掉境界：随已分配点数实时降境，旧境界被动与战力系数不再保留
+  const injected = derive.deriveHeroAttributes({
+    ...buildA.heroSlots[0], points: { li: 20, ling: 0, ti: 0, min: 0, nai: 0 },
+    realm: 'huashen', lendCount: 10
+  }, CONFIG);
+  const liveRealm = CONFIG.attributes.realms.find(r => r.key === injected.realm);
+  assert.equal(injected.retainedRealm, false, '注入掉境不得保留原境界');
+  assert.equal(injected.powerCoef, Number(liveRealm.powerCoef), '战力系数应随实时境界');
+  assert.equal(injected.passive?.name, liveRealm.passive?.name, '被动应随实时境界');
+  return `注入 2 次→池 4 点 / 借入 2 次并入加点提升属性 / 未借入 60 点·透支·11次注入·82点借入·16次借入均拦截 / 15次借入(50+30=80)合法 / 注入掉境实时降境且不保留原加成`;
 });
 
 let hash1, hash2, lastState;

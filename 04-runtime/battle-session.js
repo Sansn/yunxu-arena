@@ -500,8 +500,6 @@ export class BattleSession {
     }
     const chosen = this.waveConfig?.eventChoice ?? waveFlags.eventChoice ?? this.waveConfig?.eventChoices?.[0] ?? null;
     if (chosen != null) flags.eventChoice = chosen;
-    // R6：借出修为掉境界的修士保留原境界被动（derive 已写入 retainedRealm）
-    if (units.some(u => u.retainedRealm)) flags.realmDowngradedByBorrow = 1;
     this.state = createBattleState({
       battleId: this.battleId, seed, masterSeed: this.masterSeed,
       units, flags, waveConfig: this.waveConfig,

@@ -1575,21 +1575,21 @@ export const CONFIG = {
     },
     "realmConfig": {
       "name": "境界判定与战力加成通则",
-      "desc": "每角色 50 点自由分配，借入后已分配（含借入）最高 80 点；每满 10 点分配触发境界（炼气/筑基/金丹/元婴/化神/炼虚/合体/大乘，共 8 境）；境界按已分配（含借入）点数实时判定；注入方因扣点掉境界时保留原境界被动（R6 默认同时保留战力加成系数）；有效战力加成系数上限 +50%。",
+      "desc": "每角色 50 点自有点，借入后已分配（含借入）最高 80 点；每满 10 点分配触发境界（炼气/筑基/金丹/元婴/化神/炼虚/合体/大乘，共 8 境）；境界按已分配（含借入）点数实时判定，注入/借入导致点数变化时立即升降境；注入掉境界不再保留原境界被动与战力加成系数；有效战力加成系数上限 +50%。",
       "source": "3.2/3.6/R6",
       "stepPoints": 10,
       "realmCount": 8,
       "powerBonusCap": 0.5,
       "judgeByAllocatedIncludingBorrowed": true,
-      "keepOriginalPassiveOnBorrowOut": true,
-      "keepOriginalPowerCoefOnBorrowOut": true,
+      "keepOriginalPassiveOnBorrowOut": false,
+      "keepOriginalPowerCoefOnBorrowOut": false,
       "sources": {
         "stepPoints": "3.2",
         "realmCount": "3.2/灵脉池扩展",
         "powerBonusCap": "3.6",
         "judgeByAllocatedIncludingBorrowed": "3.2",
-        "keepOriginalPassiveOnBorrowOut": "3.2",
-        "keepOriginalPowerCoefOnBorrowOut": "R6"
+        "keepOriginalPassiveOnBorrowOut": "R6 裁决回改",
+        "keepOriginalPowerCoefOnBorrowOut": "R6 裁决回改"
       }
     },
     "realms": [
@@ -1915,13 +1915,13 @@ export const CONFIG = {
     ],
     "borrow": {
       "name": "灵脉池",
-      "desc": "角色可将未分配自有点按 3 点/次注入灵脉池，池得 2 点/次（1 点蒸发），每角色最多注入 10 次；其他角色可按 2 点/次从池借入，借入点直接并入五维加点与属性派生，每角色最多借入 15 次（≤ 30 借入点），可分配点数 = 50 点自有点 + 借入点数（无独立上限，由借入次数与池内余额约束），池不可透支。境界按已分配（含借入）点数每满 10 点实时判定（共 8 境，至 80 点）；注入方因扣点掉境界时保留原境界被动与战力加成系数（R6）。",
+      "desc": "角色可将未分配自有点按 3 点/次注入灵脉池，池得 2 点/次（1 点蒸发），每角色最多注入 10 次；其他角色可按 2 点/次从池借入，借入点直接并入五维加点与属性派生，每角色最多借入 15 次（≤ 30 借入点），可分配点数 = 50 点自有点 + 借入点数（无独立上限，由借入次数与池内余额约束），池不可透支。境界按已分配（含借入）点数每满 10 点实时判定（共 8 境，至 80 点）；注入/借入后点数变化时立即升降境，注入掉境界不再保留原境界被动与战力加成系数（R6 裁决回改）。",
       "source": "3.2/2.3/R6",
       "outCost": 3,
       "inGain": 2,
       "evaporation": 1,
-      "keepOriginalRealmPassive": true,
-      "keepOriginalPowerCoef": true,
+      "keepOriginalRealmPassive": false,
+      "keepOriginalPowerCoef": false,
       "judgeRealmByAllocatedIncludingBorrowed": true,
       "maxBorrow": {
         "name": "借点上限口径",
@@ -1944,28 +1944,10 @@ export const CONFIG = {
         "outCost": "3.2",
         "inGain": "3.2",
         "evaporation": "3.2",
-        "keepOriginalRealmPassive": "3.2",
-        "keepOriginalPowerCoef": "R6",
+        "keepOriginalRealmPassive": "R6 裁决回改",
+        "keepOriginalPowerCoef": "R6 裁决回改",
         "judgeRealmByAllocatedIncludingBorrowed": "3.2"
       },
-      "hooks": [
-        {
-          "hook": "ON_BATTLE_INIT",
-          "when": {
-            "expr": "flag('realmDowngradedByBorrow') == 1"
-          },
-          "oncePer": "battle",
-          "priorityClass": "DEFENSE_IMMUNE",
-          "ops": [
-            {
-              "op": "SET_FLAG",
-              "key": "keepOriginalRealmPassive",
-              "value": true,
-              "desc": "借出方因借点掉境界时保留原境界被动与战力加成系数"
-            }
-          ]
-        }
-      ],
       "maxInjectTimes": 10,
       "maxBorrowTimes": 15
     },

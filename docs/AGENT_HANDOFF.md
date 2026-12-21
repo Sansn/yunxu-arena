@@ -59,7 +59,7 @@ node 07-verify/browser-e2e.mjs      # 需先起本地服；无头 Edge + CDP 实
 | 事件 `evt_01..03` | `battle-session.start()` 新增 `_applyEventGrants`：随机祝福抽取（同局已选不再出现 / 叠加层数上限）、秘境套装部件解锁、攻击 +10% 增量正确折算 | `04-runtime/battle-session.js` |
 | 灵波 `P1..P5 / C1..C5 / L1..L7` | 开关型 op 误跳过、C2 `swapWith`、C4/L6 行动 RP "取代"语义、C5/L1/L3/L4/L5 标志自洽、L1 对本次指令即时生效、L5 `rollStatusAttach` 统一拦截 | `effect-dsl.js`、`battle-session.js`、`status-reactions.js` |
 | 玄冰鉴 | 持有方阵营判定修正（在受击单位的敌方阵营找持有者）；PVP 挂起 `INTERACT_CHOICE`、超时放弃、SINGLE 下 AI 自动选速高/法高目标 | `battle-session.js` `_checkInteractiveArtifacts` / `_resolvePendingInteraction` |
-| 境界 | `passiveOps` 按 stat 去重避免与 `ON_BATTLE_INIT` 双算；复制配置数组避免引用污染；`retainedRealm` 借出保留原被动 | `02-core/derive.js` |
+| 境界 | `passiveOps` 按 stat 去重避免与 `ON_BATTLE_INIT` 双算；复制配置数组避免引用污染；R6 回改后境界按已分配点数实时升降，注入掉境不保留原被动/系数 | `02-core/derive.js` |
 | 套装/反应/道韵 | 套装 `setPiecesOf` 对象读取、档位回落、非基础属性派生、`HEAL target:self`、灼烧翻倍、寒汐 4 件、灵波 code 匹配与防双算；反应 `extendTurns`、禁疗、冻土禁暴/减速；道韵 15% 削弱与钩子参数 | `effect-dsl.js`、`derive.js`、`calc-damage.js`、`status-reactions.js`、`sets.json`、`bonds.json` 等 |
 | 测试 | 新增 `reactions.test.mjs`(11)、`sets.test.mjs`(11)、`blessings-events.test.mjs`(15)、`waves.test.mjs`(16) → 合计 **212/212 通过** | `07-verify/tests/` |
 | 玄冰鉴死钩子（2026-12-19 续修） | 原 `ON_COMMAND` 钩子依赖从未写入的 `interactChosen`；改为 `limits.statusSpec` 显式声明冰封规格并删除该死钩子，避免双施加风险 | `01-config/artifacts.json`、`04-runtime/battle-session.js` `_artifactStatusSpec` |
@@ -99,10 +99,10 @@ node 07-verify/browser-e2e.mjs      # 需先起本地服；无头 Edge + CDP 实
 
 ### P1-2　境界被动 / 借出降境界 / 派生常量 的测试缺口
 
-- **现状**：实现存在于 `02-core/derive.js`（`passiveOps`、`realm` 降级与 `retainedRealm`、`healCoeff`、`critRate` 基础 5%、`critDamageBonus`）与 `02-core/calc-damage.js`（`defendDefBonus` 防御双防 +50%）；但 `07-verify/tests/` 中**没有**断言覆盖（grep `retainedRealm|realmDowngraded|defendDefBonus` 为空）。
+- **现状**：实现存在于 `02-core/derive.js`（`passiveOps`、`realm` 按已分配点数实时降级、`healCoeff`、`critRate` 基础 5%、`critDamageBonus`）与 `02-core/calc-damage.js`（`defendDefBonus` 防御双防 +50%）；`07-verify/tests/meta-rounds.test.mjs` 已覆盖境界跨档、注入掉境不保留与派生常量。
 - **做法**：新建 `07-verify/tests/progression-realm.test.mjs`（或加到 `combat.test.mjs`），覆盖：
   1. 五境界（炼气 0 / 筑基 10 / 金丹 20 / 元婴 30 / 化神 40 灵点数）各自被动的属性与服务端派生值（用 `rawBuild()` 改 `points` 后调用 `derive.deriveHeroAttributes(h, CONFIG)` 断言 `realm/maxHp/atk*/speed/critRate/ultDamage`）。
-  2. 借出降境界：`lendCount>0` 时境界按配置下调，但带 `retainedRealm` 时保留原境界被动（对照带/不带 `retainedRealm` 的差值）。
+  2. 借出降境界：`lendCount>0` 时境界按扣减后已分配点数实时下调，原境界被动与战力加成系数均不再保留（对照降境前后差值）。
   3. `healCoeff = 1 + 灵×0.02 + 套装加成`，并验证实际治疗量按系数放大。
   4. 防御指令：`defendFlag=true` 时有效防御 ×(1+50%)（`calc-damage.js:458` 的 `defendDefBonus`）。
   5. 暴击基础 5% / 暴伤 ×1.5 的基线断言（固定种子 + `dodgeRate=0`，或直接检查派生字段）。

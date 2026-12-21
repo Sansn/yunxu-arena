@@ -571,8 +571,6 @@ export function createTeamBuilder({ mount, cfg, progression, derive, onStart, on
     }).join('');
     const poolDir = depositTimes > 0 ? 'out' : borrowTimes > 0 ? 'in' : 'none';
     const shownTimes = poolDir === 'none' ? 1 : (poolDir === 'out' ? depositTimes : borrowTimes);
-    const realmNow = realms.find(r => allocated >= num(r.minAllocatedPoints, Infinity)) || realms[0] || {};
-    const realmRetained = s.realm && s.realm !== realmNow.key;
 
     // 技能槽
     const skillGroups = ['common', ...sects.filter(x => x.id !== 'common').map(x => x.id)].map(sid => {
@@ -630,8 +628,8 @@ export function createTeamBuilder({ mount, cfg, progression, derive, onStart, on
           <label>人物名 <input class="tb-input" type="text" value="${esc(s.name || '')}" data-act="hero-name" data-index="${i}" maxlength="16"></label>
           <label>主修门派 <select class="tb-select" data-act="hero-sect" data-index="${i}" data-tip="${esc(`${sect.desc || ''}｜五行${ELEMENT_CN[sect.element] || '无'}｜异常${sect.weakness?.anomaly || '无'}`)}">${sects.filter(x => x.id !== 'common').map(x => `<option value="${x.id}" ${x.id === s.sectId ? 'selected' : ''}>${esc(x.name)} · ${ELEMENT_CN[x.element]}</option>`).join('')}</select></label>
           <label>副修道韵 <select class="tb-select" data-act="hero-subsect" data-index="${i}" data-tip="${esc(dy ? dy.desc : '无副修：主修招牌机制不削弱；副修不提供新技能，改写主修核心机制')}"><option value="">无副修（不削弱）</option>${sects.filter(x => x.id !== 'common' && x.id !== s.sectId).map(x => `<option value="${x.id}" ${x.id === s.subSectId ? 'selected' : ''}>${esc(x.name)} · ${esc(daoyunDef(s.sectId, x.id)?.daoyunName || '')}</option>`).join('')}</select></label>
-          <label>原境界 <select class="tb-select" data-act="hero-realm" data-index="${i}" data-tip="注入灵脉池导致掉境界时保留原境界被动与战力加成系数（R6）；境界按已分配（含借入）点数每满 ${C.attributes?.realmConfig?.stepPoints ?? 10} 点实时判定，最高 ${realms[realms.length - 1]?.name || '大乘'}（${realms[realms.length - 1]?.minAllocatedPoints ?? heroFree + maxBorrowTimes * borrowInGain} 点）">${realms.map(r => `<option value="${r.key}" ${r.key === s.realm ? 'selected' : ''}>${esc(r.name)}（≥${r.minAllocatedPoints}点 · ${signedPct(r.powerCoef)}）</option>`).join('')}</select></label>
         </div>
+        <div class="tb-sub tb-realm-auto" data-tip="境界按已分配（含借入）点数每满 ${C.attributes?.realmConfig?.stepPoints ?? 10} 点实时判定，最高 ${realms[realms.length - 1]?.name || '大乘'}（${realms[realms.length - 1]?.minAllocatedPoints ?? heroFree + maxBorrowTimes * borrowInGain} 点）；注入/借入后立即升降境，不保留原境界被动与战力加成系数（R6 回改）">当前境界：<b>${esc(snap.realmName || '未触发')}</b>（被动 ${esc(snap.passive?.name || '无')}）· 随已分配点数实时判定，注入掉境不保留原加成</div>
         <div class="tb-daoyun-box">
           <div class="tb-daoyun-line"><span>主修招牌</span><b>${esc(sect.signatureMechanic || sect.passive?.name || '—')}</b></div>
           <div class="tb-daoyun-line"><span>门派被动</span><span>${esc(sect.passive?.name || '—')}：${esc(sect.passive?.desc || '')}</span></div>
@@ -648,7 +646,7 @@ export function createTeamBuilder({ mount, cfg, progression, derive, onStart, on
         <div class="tb-row-actions">
           <button type="button" class="tb-btn tb-btn-sm" data-act="apply-recommended" data-kind="HERO" data-index="${i}">套用推荐加点</button>
           <button type="button" class="tb-btn tb-btn-sm" data-act="reset-points" data-kind="HERO" data-index="${i}">一键重置</button>
-          <span class="tb-sub">当前境界：${esc(snap.realmName || '未触发')}（被动 ${esc(snap.passive?.name || '无')}）${realmRetained ? ' · 注入掉境界保留原境界' : ''}</span>
+          <span class="tb-sub">境界随已分配点数实时判定：${esc(snap.realmName || '未触发')}（被动 ${esc(snap.passive?.name || '无')}）</span>
         </div>
         <div class="tb-borrow">
           <div class="tb-sub tb-pool-stat">${esc(poolName)}：可用 <b>${totals.balance}</b> 点（累计注入 ${totals.supply} / 借出 ${totals.used} / 蒸发 ${totals.evaporated} 点）｜本角色已注入 ${depositTimes} 次 / 借入 ${borrowTimes} 次，最多可注入 ${maxDeposit} 次、借入 ${maxBorrow} 次</div>
@@ -659,7 +657,7 @@ export function createTeamBuilder({ mount, cfg, progression, derive, onStart, on
           </select></label>
           <label>次数 <input class="tb-input tb-input-xs" type="number" min="1" max="${maxBorrowTimes}" value="${shownTimes}" data-act="borrow-times" data-index="${i}" ${poolDir === 'none' ? 'disabled' : ''}></label>
           <button type="button" class="tb-btn tb-btn-sm" data-act="borrow-apply" data-index="${i}">应用</button>
-          <div class="tb-sub tb-borrow-note">规则：注入 ≤ ${maxInjectTimes} 次，每次消耗未分配自有点 ${borrowOutCost} 点、池得 ${borrowInGain} 点（蒸发 ${borrowOutCost - borrowInGain} 点）；借入 ≤ ${maxBorrowTimes} 次，每次池 −${borrowInGain} 点、借入方可分配额度 +${borrowInGain} 点（最多 +${maxBorrowTimes * borrowInGain} 点）；可分配点数 = ${free} 自有点 + 借入点数，由借入次数与池内余额限制（池不可透支）；借入点直接计入五维加点与属性派生，境界按已分配（含借入）点数每满 ${C.attributes?.realmConfig?.stepPoints ?? 10} 点实时判定（至 ${realms[realms.length - 1]?.name || '大乘'}），注入掉境界保留原境界被动与战力系数（R6）。</div>
+          <div class="tb-sub tb-borrow-note">规则：注入 ≤ ${maxInjectTimes} 次，每次消耗未分配自有点 ${borrowOutCost} 点、池得 ${borrowInGain} 点（蒸发 ${borrowOutCost - borrowInGain} 点）；借入 ≤ ${maxBorrowTimes} 次，每次池 −${borrowInGain} 点、借入方可分配额度 +${borrowInGain} 点（最多 +${maxBorrowTimes * borrowInGain} 点）；可分配点数 = ${free} 自有点 + 借入点数，由借入次数与池内余额限制（池不可透支）；借入点直接计入五维加点与属性派生，境界按已分配（含借入）点数每满 ${C.attributes?.realmConfig?.stepPoints ?? 10} 点实时判定（至 ${realms[realms.length - 1]?.name || '大乘'}），注入/借入后立即升降境，不保留原境界被动与战力系数（R6 回改）。</div>
         </div>
       </div>
 
@@ -970,7 +968,7 @@ export function createTeamBuilder({ mount, cfg, progression, derive, onStart, on
     all.push(sec(`3.2 加点 · 境界 · ${poolName}`,
       lines([`角色 ${heroFree} 点自有点，可分配点数 = 自有点 + 借入点数（由借入次数限制，最多 ${maxBorrowTimes} 次 × ${borrowInGain} 点 = ${maxBorrowTimes * borrowInGain} 点，无独立上限）；灵宠 ${petFree} 点；每 ${C.attributes?.realmConfig?.stepPoints ?? 10} 点触发境界`,
         ...realms.map(r => `${r.name}（≥${r.minAllocatedPoints}点）：${r.passive?.desc || ''}；战力系数 ${signedPct(r.powerCoef)}`),
-        `${poolName}：角色将未分配自有点按 ${borrowOutCost} 点/次注入池中，池得 ${borrowInGain} 点/次（蒸发 ${borrowOutCost - borrowInGain} 点），每角色最多注入 ${maxInjectTimes} 次；其他角色可按 ${borrowInGain} 点/次从池借入并直接计入五维加点与属性派生，借入 ≤ ${maxBorrowTimes} 次（≤ ${maxBorrowTimes * borrowInGain} 借入点）、池不可透支；境界按已分配（含借入）点数每满 ${C.attributes?.realmConfig?.stepPoints ?? 10} 点实时判定（${realms.map(r => `${r.name}≥${r.minAllocatedPoints}`).join('/')}），注入掉境界保留原境界被动与战力系数（R6）`,
+        `${poolName}：角色将未分配自有点按 ${borrowOutCost} 点/次注入池中，池得 ${borrowInGain} 点/次（蒸发 ${borrowOutCost - borrowInGain} 点），每角色最多注入 ${maxInjectTimes} 次；其他角色可按 ${borrowInGain} 点/次从池借入并直接计入五维加点与属性派生，借入 ≤ ${maxBorrowTimes} 次（≤ ${maxBorrowTimes * borrowInGain} 借入点）、池不可透支；境界按已分配（含借入）点数每满 ${C.attributes?.realmConfig?.stepPoints ?? 10} 点实时判定（${realms.map(r => `${r.name}≥${r.minAllocatedPoints}`).join('/')}），注入/借入后立即升降境，不保留原境界被动与战力系数（R6 回改）`,
         `推荐加点：${asArray(C.attributes?.recommendedPoints?.heroes).map(r => r.desc).join('；')}`]), '3.2/2.3/R6'));
     all.push(sec('3.3 门派 · 副修道韵 20 组（削弱前后）',
       lines(asArray(C.sects).filter(s => s.id !== 'common').map(s => `${s.name}（${ELEMENT_CN[s.element]}）：${s.passive?.desc || ''}｜异常 ${s.weakness?.anomaly || ''}`)) +
@@ -1362,9 +1360,6 @@ export function createTeamBuilder({ mount, cfg, progression, derive, onStart, on
       build.heroSlots[i].subSectId = t.value || null;
       const dy = daoyunDef(build.heroSlots[i].sectId, build.heroSlots[i].subSectId);
       build.heroSlots[i].daoyunId = dy?.id || null;
-      recalcAndPaint({ full: true });
-    } else if (act === 'hero-realm') {
-      build.heroSlots[i].realm = t.value;
       recalcAndPaint({ full: true });
     } else if (act === 'hero-skill') {
       const slot = num(t.dataset.slot, 0);

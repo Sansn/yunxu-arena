@@ -1,4 +1,4 @@
-// 07-verify/tests/meta-rounds.test.mjs — 境界被动/retainedRealm/healCoeff、100 回合三级判定、补天玉顺序、RP200 保留
+// 07-verify/tests/meta-rounds.test.mjs — 境界被动/实时升降境/healCoeff、100 回合三级判定、补天玉顺序、RP200 保留
 import { cfg, assert, eq, near, test } from './harness.mjs';
 import { deriveHeroAttributes } from '../../02-core/derive.js';
 import { checkWipeAndRoundCap, syncOverflowHold, castUltimate } from '../../02-core/lifecycle.js';
@@ -36,16 +36,19 @@ test('境界被动：每满 10 点触发，战力加成系数上限 +50%', () =>
   eq(borrowed.realm, 'zhuji', '含借入 20 点应实时升为筑基');
 });
 
-test('R6 借出修为掉境界：retainedRealm 保留原境界被动与战力加成系数', () => {
+test('R6 回改：注入掉境界按已分配点数实时降境，不保留原境界被动与战力系数', () => {
   const huashen = cfg.attributes.realms.find(r => r.key === 'huashen');
+  const lianqi = cfg.attributes.realms.find(r => r.key === 'lianqi');
   const snap = deriveHeroAttributes({
     points: pts(10, 0, 0, 0, 0), realm: 'huashen', lendCount: 1, sectId: 'lingxiao'
   }, cfg);
   eq(snap.computedRealm, 'lianqi', '按当前分配应降为炼气');
-  eq(snap.retainedRealm, true, '借出掉境应置 retainedRealm');
-  eq(snap.realm, 'huashen', '保留原境界');
-  eq(snap.powerCoef, Number(huashen.powerCoef), '保留原境界战力系数');
-  eq(snap.passive?.name, huashen.passive.name, '保留原境界被动');
+  eq(snap.retainedRealm, false, '注入掉境不得保留原境界');
+  eq(snap.realm, 'lianqi', '境界应实时取降境后的结果');
+  eq(snap.powerCoef, Number(lianqi.powerCoef), '战力系数应取降境后的境界');
+  eq(snap.passive?.name, lianqi.passive.name, '被动应取降境后的境界');
+  assert(snap.powerCoef !== Number(huashen.powerCoef), '不得保留原境界战力系数');
+  assert(snap.passive?.name !== huashen.passive.name, '不得保留原境界被动');
 });
 
 test('灵脉池新增三境：60/70/80 被动与系数生效（含借入跨档）', () => {

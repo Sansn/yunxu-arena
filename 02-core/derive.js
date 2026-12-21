@@ -260,14 +260,6 @@ function realmByPoints(allocated, C) {
   for (const r of list) if (allocated >= num(r.minAllocatedPoints, Infinity)) hit = r;
   return hit;
 }
-function realmByKey(key, C) {
-  if (!key) return null;
-  return realmList(C).find(r => r.key === key || r.name === key) || null;
-}
-function realmRank(key, C) {
-  const idx = realmList(C).findIndex(r => r.key === key);
-  return idx < 0 ? -1 : idx;
-}
 function passiveOps(passive) {
   const ops = [];
   if (!isObj(passive)) return ops;
@@ -342,23 +334,14 @@ function estimateHealPerRound(skillIds, atkMag, healCoeff, C) {
   return (sum(values) / values.length) * healCoeff;
 }
 
-/** 角色属性快照（R6 借点掉境界保留原境界被动与战力加成系数） */
+/** 角色属性快照：境界按已分配（含借入/扣减后）点数实时判定，注入掉境界不保留被动与战力系数 */
 export function deriveHeroAttributes(slot, cfg) {
   const C = cfgOf(cfg);
   const s = isObj(slot) ? slot : {};
   const points = effectivePoints(s.points);
-  const rc = C.attributes.realmConfig || {};
   const allocated = pointTotal(points) + borrowInExtraPoints(C, s.borrowed);
-  const computedRealm = realmByPoints(allocated, C);
-  const originalRealm = realmByKey(s.realm ?? s.originalRealm, C);
+  const realmDef = realmByPoints(allocated, C);
   const lendCount = getLendCount(s);
-  const keepOriginal = Boolean(
-    (lendCount > 0 || s.retainedRealm === true)
-    && originalRealm && rc.keepOriginalPassiveOnBorrowOut !== false
-    && rc.keepOriginalPowerCoefOnBorrowOut !== false
-    && realmRank(originalRealm.key, C) > realmRank(computedRealm?.key, C)
-  );
-  const realmDef = keepOriginal ? originalRealm : computedRealm;
 
   const base = deriveBaseStats(points, C);
   const stats = { ...base };
@@ -418,8 +401,8 @@ export function deriveHeroAttributes(slot, cfg) {
     daoyunId: s.daoyunId ?? resolveDaoyunId(s.sectId, s.subSectId, C), element: sectDef?.element || 'none',
     points, allocatedPoints: allocated,
     realm: realmDef?.key || null, realmName: realmDef?.name || null,
-    computedRealm: computedRealm?.key || null, originalRealm: originalRealm?.key || null,
-    retainedRealm: keepOriginal, powerCoef: num(realmDef?.powerCoef, 0),
+    computedRealm: realmDef?.key || null, originalRealm: s.realm ?? s.originalRealm ?? null,
+    retainedRealm: false, powerCoef: num(realmDef?.powerCoef, 0),
     passive: realmDef?.passive || null,
     borrowed: s.borrowed || null, lendCount,
     base: Object.fromEntries(attrKeys.map(k => [k, roundN(base[k], 4)])),
