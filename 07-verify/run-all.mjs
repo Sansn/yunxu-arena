@@ -90,7 +90,23 @@ check('灵脉池：注入/借入守恒与透支拦截', () => {
   overUse.heroSlots[1].points.ling += 76; // 自有点 50 + 借入 4 = 54，却分配 80
   const overUseRes = derive.validateBuild(overUse, 'SINGLE', CONFIG);
   assert.ok(overUseRes.errors.some(e => e.includes('超过额度 54')), '加点超出借入额度应拦截: ' + overUseRes.errors.join('; '));
-  return `注入 2 次→池 4 点 / 借入 2 次并入加点提升属性 / 透支·11次注入·82点借入均拦截`;
+  // 可分配额度由借入次数决定，借入前不得分配超过 50 自有点
+  const noBorrow = JSON.parse(JSON.stringify(buildA));
+  for (const k of Object.keys(noBorrow.heroSlots[0].points)) noBorrow.heroSlots[0].points[k] = 0;
+  noBorrow.heroSlots[0].points.li = 60;
+  const noBorrowRes = derive.validateBuild(noBorrow, 'SINGLE', CONFIG);
+  assert.ok(noBorrowRes.errors.some(e => e.includes('超过自有点上限 50')), '未借入分配 60 点应拦截: ' + noBorrowRes.errors.join('; '));
+  // 15 次 × 2 点 = 30 借入点，50 + 30 = 80 合法；16 次超限
+  const maxBorrowOk = apply([10, 0, 8, 0, 0], [0, 15, 0, 0, 0], true);
+  zero(maxBorrowOk.heroSlots[0]); zero(maxBorrowOk.heroSlots[2]);
+  maxBorrowOk.heroSlots[1].points = { li: 80, ling: 0, ti: 0, min: 0, nai: 0 };
+  const maxBorrowRes = derive.validateBuild(maxBorrowOk, 'SINGLE', CONFIG);
+  assert.equal(maxBorrowRes.valid, true, '15 次借入 + 50 自有点应合法: ' + maxBorrowRes.errors.join('; '));
+  const overTimes = apply([10, 0, 10, 0, 0], [0, 16, 0, 0, 0], true);
+  zero(overTimes.heroSlots[0]); zero(overTimes.heroSlots[2]);
+  const overTimesRes = derive.validateBuild(overTimes, 'SINGLE', CONFIG);
+  assert.ok(overTimesRes.errors.some(e => e.includes('超过上限 15 次')), '借入 16 次应拦截: ' + overTimesRes.errors.join('; '));
+  return `注入 2 次→池 4 点 / 借入 2 次并入加点提升属性 / 未借入 60 点·透支·11次注入·82点借入·16次借入均拦截 / 15次借入(50+30=80)合法`;
 });
 
 let hash1, hash2, lastState;
