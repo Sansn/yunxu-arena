@@ -714,7 +714,9 @@ export function validateBuild(build, source, cfg) {
     }
     const points = effectivePoints(slot.points);
     const ownPoints = pointTotal(points);
-    if (ownPoints > heroFree) errors.push(`${tag} 人物已分配点数 ${ownPoints} 超过上限 ${heroFree}`);
+    const allocCapHero = num(C.attributes.borrow?.maxAllocatedPoints, 80);
+    let selfUsed = ownPoints;
+    if (ownPoints > allocCapHero) errors.push(`${tag} 人物已分配点数 ${ownPoints} 超过上限 ${allocCapHero}`);
     if (Object.values(points).some(v => v < 0 || !Number.isInteger(v))) errors.push(`${tag} 人物加点必须为非负整数`);
     if (ownPoints < heroFree) warnings.push(`${tag} 人物已分配 ${ownPoints} 点，未达 ${heroFree} 点`);
 
@@ -737,11 +739,24 @@ export function validateBuild(build, source, cfg) {
       const times = num(borrowed.times ?? borrowed.count, 0);
       const inPoints = borrowed.points != null ? num(borrowed.points, 0) : times * num(C.attributes.borrow?.inGain, 0);
       const included = borrowed.includedInPoints === true || borrowed.points == null && borrowed.times == null && borrowed.count == null;
-      const baseOwn = included ? ownPoints - inPoints : ownPoints;
       const allocCap = num(C.attributes.borrow?.maxAllocatedPoints, 80);
-      const available = allocCap - baseOwn;
-      if (inPoints > available) {
-        errors.push(`${tag} 借入 ${inPoints} 点超过可借点数 ${available}（${allocCap} − 当前自有点）`);
+      const maxBorrowPoints = Math.max(0, allocCap - heroFree);
+      if (inPoints > maxBorrowPoints) {
+        errors.push(`${tag} 借入 ${inPoints} 点超过上限 ${maxBorrowPoints} 点`);
+      }
+      if (included) {
+        // 借入点已并入五维加点：先耗自有点至 heroFree，再耗借入点
+        const maxAlloc = Math.min(allocCap, heroFree + inPoints);
+        if (ownPoints > maxAlloc) {
+          errors.push(`${tag} 已分配点数 ${ownPoints} 超过额度 ${maxAlloc}（自有点 ${heroFree} + 借入 ${inPoints}）`);
+        }
+        selfUsed = Math.min(heroFree, ownPoints);
+      } else {
+        const available = allocCap - ownPoints;
+        if (inPoints > available) {
+          errors.push(`${tag} 借入 ${inPoints} 点超过可借点数 ${available}（${allocCap} − 当前自有点）`);
+        }
+        selfUsed = ownPoints;
       }
       if (Number.isInteger(borrowed.fromIndex ?? borrowed.fromHeroIndex ?? borrowed.ownerIndex)) {
         addLend(num(borrowed.fromIndex ?? borrowed.fromHeroIndex ?? borrowed.ownerIndex, -1), times);
@@ -753,7 +768,7 @@ export function validateBuild(build, source, cfg) {
       errors.push(`${tag} 灵脉池注入 ${lendCount} 次超过上限 ${maxInjectTimes} 次`);
     }
     if (lendCount > 0) {
-      const available = heroFree - ownPoints;
+      const available = heroFree - selfUsed;
       const need = lendCount * num(C.attributes.borrow?.outCost, 3);
       if (available < need) {
         errors.push(`${tag} 可注入点数 ${available} 不足 ${need}（3 × ${lendCount} 次注入）`);

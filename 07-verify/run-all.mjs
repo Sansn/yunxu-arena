@@ -56,27 +56,41 @@ check('灵脉池：注入/借入守恒与透支拦截', () => {
   const b = JSON.parse(JSON.stringify(buildA));
   const zero = slot => { for (const k of Object.keys(slot.points)) slot.points[k] = 0; };
   zero(b.heroSlots[0]); zero(b.heroSlots[1]);
-  const apply = (deposits, borrows) => {
+  const apply = (deposits, borrows, allocateBorrowed = false) => {
     const c = JSON.parse(JSON.stringify(b));
     c.spiritPool = { deposits, borrows };
     c.borrowOut = deposits.map((times, i) => times > 0 ? { fromIndex: i, toIndex: -1, times } : null).filter(Boolean);
     c.heroSlots.forEach((h, i) => {
       h.lendCount = deposits[i] || 0;
       delete h.borrowed;
-      if (borrows[i] > 0) h.borrowed = { times: borrows[i], points: borrows[i] * 2, includedInPoints: false, fromPool: true };
+      if (borrows[i] > 0) {
+        h.borrowed = { times: borrows[i], points: borrows[i] * 2, includedInPoints: true, fromPool: true };
+        if (allocateBorrowed) h.points.ling += borrows[i] * 2;
+      }
     });
-    return derive.validateBuild(c, 'SINGLE', CONFIG);
+    return c;
   };
-  const ok = apply([2, 0, 0, 0, 0], [0, 2, 0, 0, 0]);
+  const okBuild = apply([2, 0, 0, 0, 0], [0, 2, 0, 0, 0], true);
+  const ok = derive.validateBuild(okBuild, 'SINGLE', CONFIG);
   assert.equal(ok.valid, true, '合法池分配应通过: ' + ok.errors.join('; '));
-  const bad = apply([2, 0, 0, 0, 0], [0, 3, 0, 0, 0]);
+  const plain = { ...okBuild.heroSlots[1], borrowed: null, points: { ...okBuild.heroSlots[1].points, ling: 0 } };
+  const withBorrow = derive.deriveHeroAttributes(okBuild.heroSlots[1], CONFIG);
+  const withoutBorrow = derive.deriveHeroAttributes(plain, CONFIG);
+  assert.ok(withBorrow.allocatedPoints === 4 && withoutBorrow.allocatedPoints === 0, '借入点应计入已分配点数');
+  assert.ok(withBorrow.atkMag > withoutBorrow.atkMag && withBorrow.healCoeff > withoutBorrow.healCoeff,
+    '借入点应真正参与五维属性与治疗系数派生');
+  const bad = derive.validateBuild(apply([2, 0, 0, 0, 0], [0, 3, 0, 0, 0]), 'SINGLE', CONFIG);
   assert.equal(bad.valid, false, '池透支应判非法');
   assert.ok(bad.errors.some(e => e.includes('灵脉池借入')), '应给出灵脉池透支提示: ' + bad.errors.join('; '));
-  const overInject = apply([11, 0, 0, 0, 0], [0, 0, 0, 0, 0]);
+  const overInject = derive.validateBuild(apply([11, 0, 0, 0, 0], [0, 0, 0, 0, 0]), 'SINGLE', CONFIG);
   assert.ok(overInject.errors.some(e => e.includes('超过上限 10 次')), '注入 11 次应拦截: ' + overInject.errors.join('; '));
-  const overAlloc = apply([0, 0, 0, 0, 0], [0, 41, 0, 0, 0]);
-  assert.ok(overAlloc.errors.some(e => e.includes('超过可借点数')), '自有点+借入 82 点应拦截: ' + overAlloc.errors.join('; '));
-  return `注入 2 次→池 4 点 / 借入 2 次合法 / 透支·11次注入·82点借入均拦截`;
+  const overAlloc = derive.validateBuild(apply([10, 10, 10, 10, 1], [0, 41, 0, 0, 0]), 'SINGLE', CONFIG);
+  assert.ok(overAlloc.errors.some(e => e.includes('超过上限 30 点')), '借入 82 点应拦截: ' + overAlloc.errors.join('; '));
+  const overUse = apply([2, 0, 0, 0, 0], [0, 2, 0, 0, 0], true);
+  overUse.heroSlots[1].points.ling += 76; // 自有点 50 + 借入 4 = 54，却分配 80
+  const overUseRes = derive.validateBuild(overUse, 'SINGLE', CONFIG);
+  assert.ok(overUseRes.errors.some(e => e.includes('超过额度 54')), '加点超出借入额度应拦截: ' + overUseRes.errors.join('; '));
+  return `注入 2 次→池 4 点 / 借入 2 次并入加点提升属性 / 透支·11次注入·82点借入均拦截`;
 });
 
 let hash1, hash2, lastState;

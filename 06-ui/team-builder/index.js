@@ -58,7 +58,7 @@ export function createTeamBuilder({ mount, cfg, progression, derive, onStart, on
   const borrowInGain = num(C.attributes?.borrow?.inGain, 2);
   const maxInjectTimes = num(C.attributes?.borrow?.maxInjectTimes, 10);
   const allocCap = num(C.attributes?.borrow?.maxAllocatedPoints, 80);
-  const maxBorrowTimes = Math.max(maxInjectTimes, Math.floor(allocCap / borrowInGain));
+  const maxBorrowTimes = Math.max(maxInjectTimes, Math.floor((allocCap - heroFree) / borrowInGain));
   const poolName = '灵脉池';
   const qualityRows = asArray(C.equipment?.qualities);
   const slotRows = asArray(C.equipment?.slots);
@@ -262,7 +262,7 @@ export function createTeamBuilder({ mount, cfg, progression, derive, onStart, on
       h.lendCount = deposits[i];
       delete h.borrowed;
       if (borrows[i] > 0) {
-        h.borrowed = { times: borrows[i], points: borrows[i] * borrowInGain, includedInPoints: false, fromPool: true };
+        h.borrowed = { times: borrows[i], points: borrows[i] * borrowInGain, includedInPoints: true, fromPool: true };
       }
       if (deposits[i] > 0) b.borrowOut.push({ fromIndex: i, toIndex: -1, times: deposits[i] });
     });
@@ -274,6 +274,18 @@ export function createTeamBuilder({ mount, cfg, progression, derive, onStart, on
     const supply = depositTimes * borrowInGain;
     const used = borrowTimes * borrowInGain;
     return { depositTimes, borrowTimes, supply, used, balance: supply - used, evaporated: depositTimes * Math.max(0, borrowOutCost - borrowInGain) };
+  }
+  function clampPoints(slot, limit) {
+    let total = pointTotal(slot.points);
+    if (total <= limit) return 0;
+    let excess = total - limit;
+    for (let k = POINT_KEYS.length - 1; k >= 0 && excess > 0; k -= 1) {
+      const key = POINT_KEYS[k];
+      const take = Math.min(Math.max(0, num(slot.points[key], 0)), excess);
+      slot.points[key] = Math.max(0, num(slot.points[key], 0)) - take;
+      excess -= take;
+    }
+    return total - limit;
   }
   function activePresetBuild(targetMode, idx) {
     const i = clamp(idx, 0, slotCount - 1);
@@ -334,6 +346,11 @@ export function createTeamBuilder({ mount, cfg, progression, derive, onStart, on
     ];
     const snap = { heroes, pets, potions: asArray(b.potions), bonusCoefs, name: b.name, presetId: b.presetId };
     const power = typeof D.computePower === 'function' ? D.computePower(snap, C) : { power: 0, effectivePower: 0, breakdown: [] };
+    const subtotals = new Map(asArray(power.breakdown)
+      .filter(r => r.group === 'subtotal' && r.unitId)
+      .map(r => [r.unitId, num(r.value, 0)]));
+    heroes.forEach(h => { h.power = { effectivePower: subtotals.get(h.id) || 0 }; });
+    pets.forEach(p => { p.power = { effectivePower: subtotals.get(p.id) || 0 }; });
     return { ...snap, ...power };
   }
   function validateCandidate(b) {
@@ -515,19 +532,21 @@ export function createTeamBuilder({ mount, cfg, progression, derive, onStart, on
     const free = heroFree;
     const own = pointTotal(s.points);
     const borrowIn = isObj(s.borrowed) ? num(s.borrowed.points, num(s.borrowed.times, 0) * borrowInGain) : 0;
-    const allocated = own + borrowIn;
+    const included = !isObj(s.borrowed) || s.borrowed.includedInPoints !== false;
+    const allocated = included ? own : own + borrowIn;
+    const selfUsed = included ? Math.min(free, own) : own;
     const dy = daoyunDef(s.sectId, s.subSectId);
     const sect = sectDef(s.sectId) || {};
 
-    // 加点滑块
+    // 加点滑块：借入点并入可分配点数，总额度上限 allocCap（80）
     const pointRows = POINT_KEYS.map((k, idx) => {
       const cn = cnAttrOrder(C)[idx] || POINT_CN[k];
       const v = num(s.points[k], 0);
-      const over = own > free;
+      const over = own > allocCap || selfUsed > free;
       return `<label class="tb-point-row">
         <span class="tb-point-name">${esc(cn)}</span>
-        <input class="tb-point-range" type="range" min="0" max="${free + 10}" step="1" value="${v}" data-act="point" data-kind="HERO" data-index="${i}" data-key="${k}" aria-label="${esc(cn)}属性加点">
-        <input class="tb-point-num" type="number" min="0" max="${free + 10}" step="1" value="${v}" data-act="point-num" data-kind="HERO" data-index="${i}" data-key="${k}">
+        <input class="tb-point-range" type="range" min="0" max="${allocCap}" step="1" value="${v}" data-act="point" data-kind="HERO" data-index="${i}" data-key="${k}" aria-label="${esc(cn)}属性加点">
+        <input class="tb-point-num" type="number" min="0" max="${allocCap}" step="1" value="${v}" data-act="point-num" data-kind="HERO" data-index="${i}" data-key="${k}">
         <span class="tb-point-gain">${esc(asArray(C.attributes?.attributeMeta?.perPoint).find(p => p.attribute === cn)?.desc || '')}</span>
       </label>`;
     }).join('');
@@ -537,9 +556,10 @@ export function createTeamBuilder({ mount, cfg, progression, derive, onStart, on
     const depositTimes = Math.max(0, Math.round(num(asArray(pool.deposits)[i], 0)));
     const borrowTimes = Math.max(0, Math.round(num(asArray(pool.borrows)[i], 0)));
     const totals = poolTotals(build);
-    const maxDeposit = Math.min(Math.max(0, maxInjectTimes - depositTimes),
-      Math.max(0, Math.floor((free - own - depositTimes * borrowOutCost) / borrowOutCost)));
-    const maxBorrow = Math.max(0, Math.floor(Math.min(allocCap - own - borrowTimes * borrowInGain, totals.balance) / borrowInGain));
+    const maxDeposit = Math.min(maxInjectTimes,
+      Math.max(0, Math.floor((free - selfUsed + depositTimes * borrowOutCost) / borrowOutCost)));
+    const maxBorrow = Math.min(Math.floor((allocCap - free) / borrowInGain),
+      Math.max(0, Math.floor((totals.balance + borrowTimes * borrowInGain) / borrowInGain)));
     const poolDir = depositTimes > 0 ? 'out' : borrowTimes > 0 ? 'in' : 'none';
     const shownTimes = poolDir === 'none' ? 1 : (poolDir === 'out' ? depositTimes : borrowTimes);
     const realmNow = realms.find(r => allocated >= num(r.minAllocatedPoints, Infinity)) || realms[0] || {};
@@ -612,9 +632,9 @@ export function createTeamBuilder({ mount, cfg, progression, derive, onStart, on
       </div>
 
       <div class="tb-sec" data-field="points">
-        ${sectionHead('加点与灵脉池', `已分配 ${allocated} / ${allocCap}`, `每角色 ${free} 点自由分配；自有点 + 借入 ≤ ${allocCap}；每满 ${C.attributes?.realmConfig?.stepPoints ?? 10} 点触发境界（共 ${realms.length} 境）；未分配点数可注入${esc(poolName)}（−${borrowOutCost} → 池 +${borrowInGain}，蒸发 ${borrowOutCost - borrowInGain} 点，≤ ${maxInjectTimes} 次），也可从池借入（−${borrowInGain} → +${borrowInGain}）`)}
+        ${sectionHead('加点与灵脉池', `已分配 ${allocated} / ${allocCap}`, `每角色 ${free} 点自有点，借入点并入可分配加点，总额度 ${allocCap}；每满 ${C.attributes?.realmConfig?.stepPoints ?? 10} 点触发境界（共 ${realms.length} 境）；未分配自有点可注入${esc(poolName)}（−${borrowOutCost} → 池 +${borrowInGain}，蒸发 ${borrowOutCost - borrowInGain} 点，≤ ${maxInjectTimes} 次），也可从池借入（−${borrowInGain} → +${borrowInGain} 可分配点）`)}
         ${errBox(fieldErrors(uidStr, ['点数', '加点', '借', '境界', '灵脉池']))}
-        <div class="tb-point-head"><span>力 / 灵 / 体 / 敏 / 耐</span><span class="${own > free || allocated > allocCap ? 'tb-bad' : ''}">自有点 ${own}/${free} · 借入 ${borrowIn} · 计入境界 ${allocated}/${allocCap}</span></div>
+        <div class="tb-point-head"><span>力 / 灵 / 体 / 敏 / 耐</span><span class="${selfUsed > free || allocated > allocCap ? 'tb-bad' : ''}">自有点 ${selfUsed}/${free} · 借入 ${borrowIn} · 可分配 ${allocated}/${allocCap}</span></div>
         <div class="tb-points">${pointRows}</div>
         <div class="tb-row-actions">
           <button type="button" class="tb-btn tb-btn-sm" data-act="apply-recommended" data-kind="HERO" data-index="${i}">套用推荐加点</button>
@@ -622,7 +642,7 @@ export function createTeamBuilder({ mount, cfg, progression, derive, onStart, on
           <span class="tb-sub">当前境界：${esc(snap.realmName || '未触发')}（被动 ${esc(snap.passive?.name || '无')}）${realmRetained ? ' · 注入掉境界保留原境界' : ''}</span>
         </div>
         <div class="tb-borrow">
-          <div class="tb-sub tb-pool-stat">${esc(poolName)}：可用 <b>${totals.balance}</b> 点（累计注入 ${totals.supply} / 借出 ${totals.used} / 蒸发 ${totals.evaporated} 点）｜本角色已注入 ${depositTimes} 次 / 借入 ${borrowTimes} 次，还可注入 ${maxDeposit} 次、借入 ${maxBorrow} 次</div>
+          <div class="tb-sub tb-pool-stat">${esc(poolName)}：可用 <b>${totals.balance}</b> 点（累计注入 ${totals.supply} / 借出 ${totals.used} / 蒸发 ${totals.evaporated} 点）｜本角色已注入 ${depositTimes} 次 / 借入 ${borrowTimes} 次，最多可注入 ${maxDeposit} 次、借入 ${maxBorrow} 次</div>
           <label>操作 <select class="tb-select" data-act="borrow-dir" data-index="${i}">
             <option value="none" ${poolDir === 'none' ? 'selected' : ''}>不参与</option>
             <option value="out" ${poolDir === 'out' ? 'selected' : ''}>注入${esc(poolName)}（−${borrowOutCost} 自有点 → 池 +${borrowInGain}）</option>
@@ -630,7 +650,7 @@ export function createTeamBuilder({ mount, cfg, progression, derive, onStart, on
           </select></label>
           <label>次数 <input class="tb-input tb-input-xs" type="number" min="1" max="${maxBorrowTimes}" value="${shownTimes}" data-act="borrow-times" data-index="${i}" ${poolDir === 'none' ? 'disabled' : ''}></label>
           <button type="button" class="tb-btn tb-btn-sm" data-act="borrow-apply" data-index="${i}">应用</button>
-          <div class="tb-sub tb-borrow-note">规则：注入 ≤ ${maxInjectTimes} 次，每次消耗未分配 ${borrowOutCost} 点、池得 ${borrowInGain} 点（蒸发 ${borrowOutCost - borrowInGain} 点）；借入每次池 −${borrowInGain} 点、借入方 +${borrowInGain} 点；自有点 + 借入点 ≤ ${allocCap}、池不可透支；境界按已分配（含借入）点数每满 ${C.attributes?.realmConfig?.stepPoints ?? 10} 点实时判定（至 ${realms[realms.length - 1]?.name || '大乘'}），注入掉境界保留原境界被动与战力系数（R6）。</div>
+          <div class="tb-sub tb-borrow-note">规则：注入 ≤ ${maxInjectTimes} 次，每次消耗未分配自有点 ${borrowOutCost} 点、池得 ${borrowInGain} 点（蒸发 ${borrowOutCost - borrowInGain} 点）；借入每次池 −${borrowInGain} 点、借入方 +${borrowInGain} 点可分配加点；自有点 ≤ ${free}、自有点 + 借入点 ≤ ${allocCap}、池不可透支；借入点直接计入五维加点与属性派生，境界按已分配（含借入）点数每满 ${C.attributes?.realmConfig?.stepPoints ?? 10} 点实时判定（至 ${realms[realms.length - 1]?.name || '大乘'}），注入掉境界保留原境界被动与战力系数（R6）。</div>
         </div>
       </div>
 
@@ -902,14 +922,18 @@ export function createTeamBuilder({ mount, cfg, progression, derive, onStart, on
     if (head) {
       const span = head.querySelector('span:last-child');
       const borrowIn = selected.kind === 'HERO' && isObj(s.borrowed) ? num(s.borrowed.points, num(s.borrowed.times, 0) * borrowInGain) : 0;
+      const included = !isObj(s.borrowed) || s.borrowed.includedInPoints !== false;
+      const selfUsed = selected.kind === 'HERO' ? (included ? Math.min(cap, own) : own) : own;
+      const totalAlloc = selected.kind === 'HERO' ? (included ? own : own + borrowIn) : own;
+      const limitCap = selected.kind === 'HERO' ? allocCap : cap;
       if (span) {
-        span.className = own > cap ? 'tb-bad' : '';
-        span.textContent = `自有点 ${own}/${cap} · 借入 ${borrowIn} · 计入境界 ${own + borrowIn}`;
+        span.className = selfUsed > cap || totalAlloc > limitCap ? 'tb-bad' : '';
+        span.textContent = `自有点 ${selfUsed}/${cap} · 借入 ${borrowIn} · 可分配 ${totalAlloc}/${limitCap}`;
       }
     }
     const errBoxes = el.detail.querySelectorAll('[data-field="points"] .tb-err-list');
     const unitIdStr = uid('A', selected.kind === 'HERO' ? selected.index : heroPerSide + selected.index);
-    const pErrs = fieldErrors(unitIdStr, ['点数', '加点', '借', '境界']);
+    const pErrs = fieldErrors(unitIdStr, ['点数', '加点', '借', '境界', '灵脉池']);
     if (errBoxes.length) errBoxes[0].outerHTML = errBox(pErrs);
     else if (pErrs.length) {
       const sec = el.detail.querySelector('[data-field="points"]');
@@ -935,9 +959,9 @@ export function createTeamBuilder({ mount, cfg, progression, derive, onStart, on
         `治疗系数 = ${C.attributes?.healCoeff?.base ?? 1} + 灵（借入后有效点数）× ${C.attributes?.healCoeff?.perSpirit ?? 0.02} + 套装加成`,
         `复苏固定 ${pct(downed.reviveTarget?.reviveSkillPct, 0.5)}，不受治疗系数影响；每角色每局 ${downed.reviveTarget?.reviveMaxPerHeroPerBattle ?? 2} 次`]), '3.1'));
     all.push(sec(`3.2 加点 · 境界 · ${poolName}`,
-      lines([`角色 ${heroFree} 点自由分配，灵宠 ${petFree} 点；每 ${C.attributes?.realmConfig?.stepPoints ?? 10} 点触发境界`,
+      lines([`角色 ${heroFree} 点自有点，借入点并入五维加点后总额度 ${allocCap}；灵宠 ${petFree} 点；每 ${C.attributes?.realmConfig?.stepPoints ?? 10} 点触发境界`,
         ...realms.map(r => `${r.name}（≥${r.minAllocatedPoints}点）：${r.passive?.desc || ''}；战力系数 ${signedPct(r.powerCoef)}`),
-        `${poolName}：角色将未分配修为按 ${borrowOutCost} 点/次注入池中，池得 ${borrowInGain} 点/次（蒸发 ${borrowOutCost - borrowInGain} 点），每角色最多注入 ${maxInjectTimes} 次；其他角色可按 ${borrowInGain} 点/次从池借入，自有点 + 借入点 ≤ ${allocCap}，池不可透支；境界按已分配（含借入）点数每满 ${C.attributes?.realmConfig?.stepPoints ?? 10} 点实时判定（${realms.map(r => `${r.name}≥${r.minAllocatedPoints}`).join('/')}），注入掉境界保留原境界被动与战力系数（R6）`,
+        `${poolName}：角色将未分配自有点按 ${borrowOutCost} 点/次注入池中，池得 ${borrowInGain} 点/次（蒸发 ${borrowOutCost - borrowInGain} 点），每角色最多注入 ${maxInjectTimes} 次；其他角色可按 ${borrowInGain} 点/次从池借入并直接计入五维加点与属性派生，自有点 ≤ ${heroFree}、自有点 + 借入点 ≤ ${allocCap}、池不可透支；境界按已分配（含借入）点数每满 ${C.attributes?.realmConfig?.stepPoints ?? 10} 点实时判定（${realms.map(r => `${r.name}≥${r.minAllocatedPoints}`).join('/')}），注入掉境界保留原境界被动与战力系数（R6）`,
         `推荐加点：${asArray(C.attributes?.recommendedPoints?.heroes).map(r => r.desc).join('；')}`]), '3.2/2.3/R6'));
     all.push(sec('3.3 门派 · 副修道韵 20 组（削弱前后）',
       lines(asArray(C.sects).filter(s => s.id !== 'common').map(s => `${s.name}（${ELEMENT_CN[s.element]}）：${s.passive?.desc || ''}｜异常 ${s.weakness?.anomaly || ''}`)) +
@@ -1246,36 +1270,39 @@ export function createTeamBuilder({ mount, cfg, progression, derive, onStart, on
     const borrows = asArray(pool.borrows).slice(0, build.heroSlots.length);
     while (deposits.length < build.heroSlots.length) deposits.push(0);
     while (borrows.length < build.heroSlots.length) borrows.push(0);
-    const own = pointTotal(build.heroSlots[i].points);
+    const h = build.heroSlots[i];
+    const total = pointTotal(h.points);
+    const oldBorrowIn = borrows[i] * borrowInGain;
     const totals = poolTotals(build);
+    let nextBorrowIn = 0;
     if (dir === 'out') {
       if (times > maxInjectTimes) {
         toast(`${poolName}注入失败：每角色最多注入 ${maxInjectTimes} 次`, 'error');
         return;
       }
       const need = times * borrowOutCost;
-      if (own + need > heroFree) {
-        toast(`${poolName}注入失败：需未分配 ${need} 点，当前仅余 ${heroFree - own} 点`, 'error');
+      const selfUsed = Math.min(heroFree, total);
+      if (selfUsed + need > heroFree) {
+        toast(`${poolName}注入失败：需未分配自有点 ${need} 点，当前仅余 ${heroFree - selfUsed} 点`, 'error');
         return;
       }
       deposits[i] = times; borrows[i] = 0;
     } else if (dir === 'in') {
       const gain = times * borrowInGain;
-      if (own + gain > allocCap) {
-        toast(`${poolName}借入失败：自有点 ${own} + 借入 ${gain} 超出 ${allocCap} 点上限`, 'error');
-        return;
-      }
-      const available = totals.balance + borrows[i] * borrowInGain;
+      const available = totals.balance + oldBorrowIn - deposits[i] * borrowInGain;
       if (gain > available) {
         toast(`${poolName}余额不足：需 ${gain} 点，当前可用 ${available} 点`, 'error');
         return;
       }
       borrows[i] = times; deposits[i] = 0;
+      nextBorrowIn = gain;
     } else {
       deposits[i] = 0; borrows[i] = 0;
     }
+    const trimmed = clampPoints(h, Math.min(allocCap, heroFree + nextBorrowIn));
     build.spiritPool = { deposits, borrows };
     rebuildBorrowRecords();
+    if (trimmed > 0) toast(`${poolName}额度调整后回收超出额度的 ${trimmed} 点五维加点`, 'info');
   }
 
   function onChange(e) {
@@ -1303,7 +1330,7 @@ export function createTeamBuilder({ mount, cfg, progression, derive, onStart, on
       toast(`预设已命名为「${build.name}」`, 'info');
     } else if (act === 'point-num') {
       const slot = t.dataset.kind === 'HERO' ? build.heroSlots[i] : build.petSlots[i];
-      slot.points[k] = clamp(Math.round(num(t.value, 0)), 0, (t.dataset.kind === 'HERO' ? heroFree : petFree) + 10);
+      slot.points[k] = clamp(Math.round(num(t.value, 0)), 0, t.dataset.kind === 'HERO' ? allocCap : petFree);
       recalcAndPaint({ full: true });
     } else if (act === 'hero-name') {
       build.heroSlots[i].name = t.value.trim() || sectName(build.heroSlots[i].sectId);
@@ -1390,7 +1417,7 @@ export function createTeamBuilder({ mount, cfg, progression, derive, onStart, on
     const t = e.target;
     if (t.dataset?.act === 'point' && t.type === 'range') {
       const slot = t.dataset.kind === 'HERO' ? build.heroSlots[num(t.dataset.index, 0)] : build.petSlots[num(t.dataset.index, 0)];
-      slot.points[t.dataset.key] = clamp(Math.round(num(t.value, 0)), 0, (t.dataset.kind === 'HERO' ? heroFree : petFree) + 10);
+      slot.points[t.dataset.key] = clamp(Math.round(num(t.value, 0)), 0, t.dataset.kind === 'HERO' ? allocCap : petFree);
       const numInput = t.parentElement?.querySelector('.tb-point-num');
       if (numInput) numInput.value = slot.points[t.dataset.key];
       recalcAndPaint({ full: false });

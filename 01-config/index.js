@@ -1297,7 +1297,7 @@ export const CONFIG = {
     ],
     "pointGain": {
       "name": "加点点数来源",
-      "desc": "每角色 50 点自由分配，可一键重置；每满 10 点分配触发境界；每只灵宠 30 点自由加点；升级不增加加点点数；属性重置首次免费，之后人物 30 声望/次、灵宠 15 声望/次。",
+      "desc": "每角色 50 点自有加点，从灵脉池借入的点数并入五维可分配加点，总额度 80（自有点 ≤ 50）；可一键重置；每满 10 点分配触发境界；每只灵宠 30 点自由加点；升级不增加加点点数；属性重置首次免费，之后人物 30 声望/次、灵宠 15 声望/次。",
       "source": "3.2/3.4/6.1/6.3",
       "perLevel": 0,
       "freePoints": 50,
@@ -1318,7 +1318,8 @@ export const CONFIG = {
         "firstResetFree": "6.1",
         "oneClickReset": "3.2",
         "petLevelCap": "6.1"
-      }
+      },
+      "allocatablePoints": 80
     },
     "recommendedPoints": {
       "name": "推荐加点",
@@ -1915,7 +1916,7 @@ export const CONFIG = {
     ],
     "borrow": {
       "name": "灵脉池",
-      "desc": "角色可将未分配修为按 3 点/次注入灵脉池，池得 2 点/次（1 点蒸发），每角色最多注入 10 次；其他角色可按 2 点/次从池借入，自有点 + 借入点 ≤ 80。境界按已分配（含借入）点数每满 10 点实时判定（共 8 境，至 80 点）；注入方因扣点掉境界时保留原境界被动与战力加成系数（R6）。",
+      "desc": "角色可将未分配自有点按 3 点/次注入灵脉池，池得 2 点/次（1 点蒸发），每角色最多注入 10 次；其他角色可按 2 点/次从池借入，借入点直接并入五维加点与属性派生，自有点 ≤ 50、总可分配点数（自有点 + 借入点）≤ 80、池不可透支。境界按已分配（含借入）点数每满 10 点实时判定（共 8 境，至 80 点）；注入方因扣点掉境界时保留原境界被动与战力加成系数（R6）。",
       "source": "3.2/2.3/R6",
       "outCost": 3,
       "inGain": 2,
@@ -1925,13 +1926,13 @@ export const CONFIG = {
       "judgeRealmByAllocatedIncludingBorrowed": true,
       "maxBorrow": {
         "name": "借点上限口径",
-        "desc": "注入次数上限 10 次/角色（每次扣未分配 3 点、池得 2 点）；借入 ≤ 80 − 自有点；灵脉池借入总量不得超过池内可用修为（战前校验）。",
+        "desc": "注入次数 ≤ 10 次/角色（每次扣未分配自有点 3 点、池得 2 点）；借入点并入加点，自有点 ≤ 50、自有点 + 借入点 ≤ 80；灵脉池借入总量不得超过池内可用修为（战前校验）。",
         "source": "3.2/2.3",
         "availableToLendFormula": "50 − 当前已分配点数",
         "maxLendTimesFormula": "min(10, floor((50 − 当前已分配点数) / 3))",
-        "maxBorrowInPointsFormula": "80 − 当前自有点",
-        "maxBorrowInTimesFormula": "floor((80 − 当前自有点) / 2)",
-        "validationRule": "注入次数 ≤ 10 且自有点 ≥ 3 × 注入次数；自有点 + 借入点 ≤ 80；灵脉池借入总量 ≤ 池内可用修为",
+        "maxBorrowInPointsFormula": "min(80 − 当前自有点, 30)",
+        "maxBorrowInTimesFormula": "min(floor((80 − 50) / 2), floor(池内可用 / 2)) = min(15, 池内可用/2)",
+        "validationRule": "注入次数 ≤ 10 且自有点未分配 ≥ 3 × 注入次数；自有点 ≤ 50、借入 ≤ 30、自有点 + 借入点 ≤ 80；灵脉池借入总量 ≤ 池内可用修为",
         "sources": {
           "availableToLendFormula": "3.2",
           "maxLendTimesFormula": "灵脉池扩展",
